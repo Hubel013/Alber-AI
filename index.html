@@ -1,54 +1,488 @@
-// Supabase Edge Function : proxy sécurisé vers Groq (la clé reste secrète côté serveur).
-// Seuls les utilisateurs connectés peuvent l'appeler (vérifié dans le code).
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (o: unknown, status = 200) =>
-  new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>NEXUS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#07111f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nexus">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{color-scheme:dark;--bg:#07111f;--side:#0a1626;--text:#edf5ff;--muted:#9aacc1;--line:#263951;--accent:#6bd6f4;--accent-t:#04111c;--ubg:#1d4960;--card:#0d1a2b;--hover:#142b45}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at top,#142b45 0,#07111f 55%) fixed;color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;overflow:hidden}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;width:100%}
+input:focus,textarea:focus{border-color:var(--accent)}
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+/* Connexion */
+#auth{margin:auto;width:min(380px,92%);padding:24px 0}
+#auth h1{font-size:22px;font-weight:700;letter-spacing:.2em;text-align:center;margin:0 0 28px}
+#auth .stack{display:grid;gap:10px}
+.btn{background:var(--accent);color:var(--accent-t);border-radius:12px;padding:12px 16px;font-weight:600}
+.btn.alt{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.sep{text-align:center;color:var(--muted);font-size:13px;margin:4px 0}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.link{color:var(--muted);text-decoration:underline;font-size:14px;justify-self:center}
+#err{color:#ff9e9e;min-height:22px;font-size:14px;text-align:center}
 
-  // Vérifie nous-mêmes que l'appelant est un utilisateur connecté (fonctionne avec les nouvelles clés Supabase).
-  const auth = req.headers.get("authorization") ?? "";
-  const apikey = req.headers.get("apikey") ?? "";
-  const who = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
-    headers: { Authorization: auth, apikey },
-  });
-  if (!who.ok) return json({ error: "non_connecte" }, 401);
+/* Application */
+#app{display:flex;width:100%;height:100%}
+#side{width:272px;background:var(--side);display:flex;flex-direction:column;border-right:1px solid var(--line);flex-shrink:0;transition:transform .2s}
+#side .head{padding:14px 12px 8px}
+#newc{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--accent)}
+#newc:hover,.ci:hover,.ci.on{background:var(--hover)}
+#list{flex:1;overflow:auto;padding:4px 8px}
+.lab{font-size:12px;color:var(--muted);padding:10px 8px 4px}
+.ci{display:flex;align-items:center;border-radius:10px}
+.ci button.t{flex:1;text-align:left;padding:9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-width:0}
+.ci button.x{padding:6px 10px;color:var(--muted);opacity:0}
+.ci:hover button.x,.ci.on button.x{opacity:1}
+@media (hover:none){.ci button.x{opacity:1}}
+#me{border-top:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+#me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#me button{text-decoration:underline;color:var(--muted)}
 
-  const key = Deno.env.get("GROQ_API_KEY");
-  if (!key) return json({ error: "GROQ_API_KEY manquante dans les secrets" }, 500);
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:52px}
+#menu{font-size:20px;padding:4px 8px;border-radius:8px}
+#menu:hover{background:var(--hover)}
+#ttl{font-size:14px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{font-size:12px;color:var(--muted);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scroll{flex:1;overflow:auto}
+#msgs{max-width:760px;margin:0 auto;padding:8px 18px 24px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+#hello{margin:auto;text-align:center;padding:40px 0}
+#hello h2{font-size:clamp(26px,6vw,36px);line-height:1.15;font-weight:700;margin:0 0 8px}
+#hello p{color:var(--muted);margin:0}
+.m .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;max-width:85%;background:var(--ubg);border-radius:18px;padding:10px 16px}
+.m.a{align-self:stretch}
+.m.a .act{margin-top:6px;font-size:13px;color:var(--muted)}
+.m.a .act button{color:var(--muted);padding:2px 0}
+.m.a .act button:hover{text-decoration:underline}
+.m code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--ubg);padding:1px 5px;border-radius:5px}
+.m pre{background:#081321;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;margin:8px 0;white-space:pre}
+.m pre code{background:none;padding:0}
+.m.err .t{color:#ff9e9e}
+#compwrap{padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+#comp{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 8px 8px 16px;display:flex;align-items:flex-end;gap:8px;box-shadow:0 10px 40px #0004}
+#comp:focus-within{border-color:var(--accent)}
+#m{border:0;background:none;resize:none;max-height:180px;padding:9px 0;border-radius:0}
+#send{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-t);font-size:18px;font-weight:700;flex-shrink:0}
+#send:disabled{opacity:.35;cursor:default}
+#fine{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 0}
+#bar{position:relative}
+#mdl{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap}
+#mdl:hover{background:var(--hover)}
+#mmenu{position:absolute;top:48px;left:48px;z-index:5;width:min(300px,86vw);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 40px #0006}
+#mmenu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px}
+#mmenu button:hover{background:var(--hover)}
+#mmenu b{display:block}#mmenu small{color:var(--muted)}
+#mmenu .on b::after{content:" ✓";color:var(--accent)}
+#back{display:none}
+@media (max-width:820px){
+  #side{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);width:min(300px,84vw)}
+  #side.open{transform:none}
+  #back.show{display:block;position:fixed;inset:0;background:#0006;z-index:10}
+}
+@media (min-width:821px){#side.shut{display:none}}
+  .t a{color:#5ee7ff;text-decoration:none}.t a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
 
-  let body: { messages?: { role: string; content: string }[] };
-  try { body = await req.json(); } catch { return json({ error: "json_invalide" }, 400); }
+<section id="auth" class="hidden">
+  <h1>NEXUS</h1>
+  <div class="stack">
+    <button id="google" class="btn alt">Continuer avec Google</button>
+    <div class="sep">ou</div>
+    <input id="email" type="email" placeholder="Adresse courriel" autocomplete="email">
+    <input id="pass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
+    <div class="row"><button id="login" class="btn">Se connecter</button><button id="signup" class="btn alt">Créer un compte</button></div>
+    <button id="reset" class="link">Mot de passe oublié ?</button>
+    <div id="err" role="alert"></div>
+  </div>
+</section>
 
-  const messages = (body.messages ?? [])
-    .filter((m) => ["system", "user", "assistant"].includes(m?.role) && typeof m?.content === "string")
-    .slice(-20)
-    .map((m) => ({ role: m.role, content: m.content.slice(0, 6000) }));
-  if (!messages.length) return json({ error: "aucun_message" }, 400);
+<div id="app" class="hidden">
+  <aside id="side">
+    <div class="head"><button id="newc">✎ Nouvelle conversation</button></div>
+    <div id="list"></div>
+    <div id="me"><span id="who"></span><button id="logout">Déconnexion</button></div>
+  </aside>
+  <div id="back"></div>
+  <main id="main">
+    <div id="bar"><button id="menu" aria-label="Menu">☰</button><button id="mdl" aria-label="Changer de modèle"><span id="mname">Nexus</span> ▾</button><div id="mmenu" class="hidden"></div><div id="ttl"></div><div id="status">Chargement du modèle…</div></div>
+    <div id="scroll"><div id="msgs"></div></div>
+    <div id="compwrap">
+      <form id="comp"><textarea id="m" rows="1" placeholder="Écris à NEXUS…" maxlength="6000"></textarea><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
+      <p id="fine">NEXUS tourne dans ton navigateur et peut se tromper.</p>
+    </div>
+  </main>
+</div>
 
-  const model = Deno.env.get("GROQ_MODEL") ?? "openai/gpt-oss-120b";
-  const payload: Record<string, unknown> = {
-    model, messages, stream: true, temperature: 0.7, max_tokens: 2048,
-  };
-  // Les modèles gpt-oss "réfléchissent" : on limite l'effort pour des réponses rapides.
-  if (model.startsWith("openai/gpt-oss")) payload.reasoning_effort = "low";
+<script type="module">
+import * as webllm from "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!r.ok || !r.body) {
-    const t = await r.text();
-    return json({ error: "groq_" + r.status, detail: t.slice(0, 300) }, r.status === 429 ? 429 : 502);
+const SUPABASE_URL = "https://tgucsggtiinwogvxdwws.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci";
+
+const MODES = {
+  cloud: {
+    name: "Nexus Lite", desc: "En ligne, rien à télécharger",
+    cloud: true, ids: [],
+    system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+  },
+  max: {
+    name: "Nexus Max", desc: "Le plus puissant hors ligne (~5 Go, PC)",
+    ids: ["Qwen2.5-7B-Instruct-q4f16_1-MLC", "Qwen2.5-7B-Instruct-q4f32_1-MLC", "Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f32_1-MLC"],
+    system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+  },
+  code: {
+    name: "Nexus Code", desc: "Programmation, hors ligne (~2 Go)",
+    ids: ["Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC", "Qwen2.5-Coder-3B-Instruct-q4f32_1-MLC", "Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-Coder-0.5B-Instruct-q4f32_1-MLC"],
+    system: "Tu es Nexus Code, un assistant spécialisé en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API."
   }
-  return new Response(r.body, {
-    headers: { ...CORS, "Content-Type": "text/event-stream", "Cache-Control": "no-cache" },
-  });
+};
+let modeKey = "cloud";
+try { const k = localStorage.getItem("nexus_mode"); if (MODES[k]) modeKey = k; } catch {}
+const $ = id => document.getElementById(id);
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const here = location.origin + location.pathname;
+
+const ERR = {
+  invalid_credentials: "Courriel ou mot de passe incorrect.",
+  email_not_confirmed: "Confirme d’abord ton courriel (lien envoyé dans ta boîte).",
+  user_already_exists: "Ce courriel a déjà un compte.", email_exists: "Ce courriel a déjà un compte.",
+  weak_password: "Mot de passe trop faible (6 caractères minimum).",
+  validation_failed: "Adresse courriel invalide.",
+  over_request_rate_limit: "Trop d’essais. Réessaie plus tard.",
+  over_email_send_rate_limit: "Trop de courriels envoyés. Réessaie plus tard.",
+  same_password: "Choisis un mot de passe différent de l’ancien."
+};
+const showErr = e => { $("err").textContent = ERR[e.code] || ("Erreur : " + (e.message || e.code)); };
+
+/* ---------- Connexion ---------- */
+let recovery = false;
+const creds = () => [$("email").value.trim(), $("pass").value];
+const attempt = fn => async () => { $("err").textContent = ""; try { const r = await fn(); if (r?.error) throw r.error; return r; } catch (e) { showErr(e); } };
+$("google").onclick = attempt(() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here } }));
+$("login").onclick = attempt(async () => {
+  const [email, password] = creds();
+  if (recovery) {
+    const r = await sb.auth.updateUser({ password });
+    if (!r.error) { recovery = false; $("login").textContent = "Se connecter"; await enter((await sb.auth.getSession()).data.session); }
+    return r;
+  }
+  return sb.auth.signInWithPassword({ email, password });
 });
+$("signup").onclick = attempt(async () => {
+  const [email, password] = creds();
+  const r = await sb.auth.signUp({ email, password, options: { emailRedirectTo: here } });
+  if (!r.error && !r.data.session) $("err").textContent = "Compte créé. Clique sur le lien reçu par courriel, puis reviens ici.";
+  return r;
+});
+$("reset").onclick = attempt(async () => {
+  const [email] = creds();
+  if (!email) { $("err").textContent = "Entre d’abord ton courriel."; return; }
+  const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: here });
+  if (!r.error) $("err").textContent = "Courriel de réinitialisation envoyé.";
+  return r;
+});
+$("logout").onclick = () => sb.auth.signOut();
+
+/* ---------- Mise en forme ---------- */
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function md(src) {
+  return src.split("```").map((p, i) => {
+    if (i % 2) { const nl = p.indexOf("\n"); return "<pre><code>" + esc((nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, "")) + "</code></pre>"; }
+    let h = esc(i ? p.replace(/^\n/, "") : p);
+    return h.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+            .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+            .replace(/(^|\n)#{1,3} ([^\n]+)/g, "$1<strong>$2</strong>")
+            .replace(/(^|\n)[-*] /g, "$1• ")
+            .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  }).join("");
+}
+
+/* ---------- État ---------- */
+let user = null, convs = [], cur = null, engine = null, loadingModel = false, generating = false;
+const msgs = $("msgs"), box = $("m"), sendBtn = $("send");
+
+const firstName = u => {
+  const n = u.user_metadata?.full_name || u.user_metadata?.name || (u.email || "").split("@")[0].replace(/[._\-\d]+/g, " ").trim();
+  const f = (n || "").split(" ")[0]; return f ? f[0].toUpperCase() + f.slice(1) : "";
+};
+
+/* ---------- Conversations ---------- */
+function newConv() {
+  cur = { id: crypto.randomUUID(), title: "Nouvelle conversation", messages: [] };
+  renderAll(); closeSide(); box.focus();
+}
+async function loadConvs() {
+  const { data, error } = await sb.from("conversations").select("id,title,updated_at").order("updated_at", { ascending: false }).limit(100);
+  if (error) console.error(error);
+  convs = data || [];
+}
+async function openConv(id) {
+  if (generating || (cur && cur.id === id)) { closeSide(); return; }
+  const { data, error } = await sb.from("conversations").select("id,title,messages").eq("id", id).maybeSingle();
+  if (error || !data) { console.error(error); return; }
+  cur = { id: data.id, title: data.title, messages: data.messages || [] };
+  renderAll(); closeSide();
+}
+async function persist() {
+  const row = { id: cur.id, user_id: user.id, title: cur.title, messages: cur.messages.slice(-100), updated_at: new Date().toISOString() };
+  const { error } = await sb.from("conversations").upsert(row);
+  if (error) { console.error(error); return; }
+  convs = [{ id: cur.id, title: cur.title, updated_at: row.updated_at }, ...convs.filter(c => c.id !== cur.id)];
+  renderList();
+}
+async function removeConv(id) {
+  if (generating) return;
+  const { error } = await sb.from("conversations").delete().eq("id", id);
+  if (error) { console.error(error); return; }
+  convs = convs.filter(c => c.id !== id);
+  if (cur && cur.id === id) newConv(); else renderList();
+}
+
+/* ---------- Affichage ---------- */
+function renderList() {
+  const list = $("list"); list.replaceChildren();
+  if (!convs.length) return;
+  const lab = document.createElement("div"); lab.className = "lab"; lab.textContent = "Récentes"; list.appendChild(lab);
+  for (const c of convs) {
+    const row = document.createElement("div"); row.className = "ci" + (cur && cur.id === c.id ? " on" : "");
+    const t = document.createElement("button"); t.className = "t"; t.textContent = c.title; t.onclick = () => openConv(c.id);
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "Supprimer");
+    x.onclick = e => { e.stopPropagation(); if (confirm("Supprimer cette conversation ?")) removeConv(c.id); };
+    row.append(t, x); list.appendChild(row);
+  }
+}
+function msgEl(role, content) {
+  const d = document.createElement("div"); d.className = "m " + (role === "user" ? "u" : "a");
+  const t = document.createElement("div"); t.className = "t";
+  if (role === "user") t.textContent = content; else t.innerHTML = md(content);
+  d.appendChild(t);
+  if (role !== "user" && content) addActions(d, content);
+  return d;
+}
+function addActions(d, content) {
+  const a = document.createElement("div"); a.className = "act";
+  const b = document.createElement("button"); b.textContent = "Copier";
+  b.onclick = async () => { try { await navigator.clipboard.writeText(content); b.textContent = "Copié"; setTimeout(() => b.textContent = "Copier", 1500); } catch {} };
+  a.appendChild(b); d.appendChild(a);
+}
+function renderMsgs() {
+  msgs.replaceChildren();
+  if (!cur.messages.length) {
+    const h = document.createElement("div"); h.id = "hello";
+    const n = firstName(user);
+    h.innerHTML = "<h2>" + (n ? "Bonjour, " + esc(n) : "Bonjour") + "</h2><p>Comment puis-je t’aider ?</p>";
+    msgs.appendChild(h); return;
+  }
+  cur.messages.forEach(m => msgs.appendChild(msgEl(m.role, m.content)));
+  $("scroll").scrollTop = $("scroll").scrollHeight;
+}
+function renderAll() { $("ttl").textContent = cur.messages.length ? cur.title : ""; renderMsgs(); renderList(); }
+
+/* ---------- Modèle ---------- */
+let loadedMode = null, ready = false;
+function setReady(ok) {
+  ready = ok; sendBtn.disabled = !ok && !generating;
+  box.placeholder = ok ? "Écris à " + MODES[loadedMode || modeKey].name + "…" : "Chargement du modèle…";
+}
+async function loadModel() {
+  if (loadingModel) return;
+  if (MODES[modeKey].cloud) { loadedMode = modeKey; $("status").textContent = ""; setReady(true); return; }
+  if (engine && loadedMode === modeKey) { $("status").textContent = ""; setReady(true); return; }
+  if (!navigator.gpu) { $("status").textContent = "WebGPU indisponible : mets Chrome à jour."; return; }
+  loadingModel = true; setReady(false);
+  const target = modeKey, progress = p => { $("status").textContent = p.text; };
+  for (const id of MODES[target].ids) {
+    try {
+      if (!engine) engine = await webllm.CreateMLCEngine(id, { initProgressCallback: progress });
+      else { engine.setInitProgressCallback(progress); await engine.reload(id); }
+      loadedMode = target; loadingModel = false;
+      if (modeKey !== target) return loadModel();
+      $("status").textContent = ""; setReady(true); return;
+    } catch (e) { console.error(id, e); }
+  }
+  loadedMode = null; loadingModel = false;
+  $("status").textContent = "Impossible de charger ce modèle (mémoire ou réseau).";
+}
+
+/* ---------- Choix du modèle ---------- */
+const mmenu = $("mmenu");
+function drawModes() {
+  mmenu.replaceChildren();
+  for (const [k, m] of Object.entries(MODES)) {
+    const b = document.createElement("button"); if (k === modeKey) b.className = "on";
+    b.innerHTML = "<b></b><small></small>"; b.firstChild.textContent = m.name; b.lastChild.textContent = m.desc;
+    b.onclick = () => { mmenu.classList.add("hidden"); chooseMode(k); };
+    mmenu.appendChild(b);
+  }
+  $("mname").textContent = MODES[modeKey].name;
+}
+function chooseMode(k) {
+  if (generating || k === modeKey) return;
+  modeKey = k; try { localStorage.setItem("nexus_mode", k); } catch {}
+  drawModes(); loadModel();
+}
+$("mdl").onclick = e => { e.stopPropagation(); mmenu.classList.toggle("hidden"); };
+document.addEventListener("click", () => mmenu.classList.add("hidden"));
+drawModes();
+
+/* ---------- Actualités (le modèle local n'a pas Internet) ---------- */
+const NEWS_RE = /(nouvelles?|actualit[ée]s?|\bactus?\b|manchettes?|\bnews\b|headlines?)/i;
+const PLACES = /(qu[ée]bec|montr[ée]al|ottawa|toronto|vancouver|calgary|edmonton|winnipeg|halifax|laval|gatineau|sherbrooke|trois-rivi[èe]res|saguenay|ontario|alberta|manitoba|saskatchewan|colombie-britannique|british columbia|nouveau-brunswick|nouvelle-[ée]cosse|terre-neuve)/i;
+const RSS_CORS = [
+  u => "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(u),
+  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u)
+];
+async function readFeed(url) {
+  for (const wrap of RSS_CORS) {
+    try {
+      const r = await fetch(wrap(url), { signal: AbortSignal.timeout(9000) });
+      if (!r.ok) continue;
+      const txt = await r.text(); let items = [];
+      try { const j = JSON.parse(txt); items = (j.items || []).map(i => ({ title: i.title, link: i.link })); }
+      catch { items = [...new DOMParser().parseFromString(txt, "text/xml").querySelectorAll("item")].map(i => ({ title: i.querySelector("title")?.textContent, link: i.querySelector("link")?.textContent })); }
+      items = items.filter(i => i.title && i.link);
+      if (items.length) return items;
+    } catch (e) { console.warn("feed", e); }
+  }
+  return null;
+}
+async function getNews(text) {
+  const en = /\b(news|headlines?)\b/i.test(text) && !/(nouvelles?|actualit)/i.test(text);
+  const loc = (text.match(PLACES) || [])[0];
+  const lang = en ? "hl=en-CA&gl=CA&ceid=CA:en" : "hl=fr-CA&gl=CA&ceid=CA:fr";
+  const url = loc ? "https://news.google.com/rss/search?q=" + encodeURIComponent(loc) + "&" + lang : "https://news.google.com/rss?" + lang;
+  let items = await readFeed(url);
+  if (!items && !loc) items = await readFeed(en ? "https://www.cbc.ca/webfeed/rss/rss-canada" : "https://ici.radio-canada.ca/rss/4159");
+  if (!items) return "Je n’arrive pas à joindre les sources de nouvelles pour le moment (réseau ou service indisponible). Réessaie dans un instant.";
+  const hm = new Date().toLocaleTimeString(en ? "en-CA" : "fr-CA", { hour: "2-digit", minute: "2-digit" });
+  const clean = t => t.replace(/[\[\]]/g, "(").replace(/[()]{2,}/g, "(");
+  const head = en ? "Top stories" : "Principales nouvelles";
+  return "**" + head + (loc ? " — " + loc : " — Canada") + "** (" + (en ? "as of " : "à ") + hm + ")\n\n" +
+    items.slice(0, 8).map(i => "- [" + clean(i.title) + "](" + i.link + ")").join("\n");
+}
+
+/* ---------- Cloud (Groq via Supabase Edge Function) ---------- */
+let abortCtl = null;
+async function cloudChat(messages, onText) {
+  const { data } = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Session expirée, reconnecte-toi.");
+  abortCtl = new AbortController();
+  const r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
+    method: "POST", signal: abortCtl.signal,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ messages })
+  });
+  if (!r.ok) {
+    if (r.status === 429) throw new Error("Limite gratuite atteinte, réessaie dans une minute.");
+    let d = ""; try { d = (await r.json()).error || ""; } catch {}
+    throw new Error("Service cloud indisponible (" + r.status + (d ? " : " + d : "") + ").");
+  }
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", acc = "";
+  try { for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i; while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith("data:")) continue;
+      const d = line.slice(5).trim(); if (d === "[DONE]") continue;
+      try { const t = JSON.parse(d).choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
+    }
+  } } catch (e) { if (e.name !== "AbortError") throw e; }
+  return acc;
+}
+
+/* ---------- Envoi ---------- */
+const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 180) + "px"; };
+box.addEventListener("input", grow);
+function setGen(on) { generating = on; sendBtn.textContent = on ? "■" : "↑"; sendBtn.disabled = on ? false : !ready; }
+
+async function ask() {
+  const text = box.value.trim(); if (!text || !ready || generating) return;
+  box.value = ""; grow();
+  cur.messages.push({ role: "user", content: text });
+  if (cur.messages.length === 1) cur.title = text.length > 48 ? text.slice(0, 48) + "…" : text;
+  $("ttl").textContent = cur.title; renderMsgs();
+  const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "Nexus réfléchit…"; el.style.color = "var(--muted)"; msgs.appendChild(el);
+  const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
+  setGen(true); let acc = "";
+  try {
+    if (NEWS_RE.test(text)) acc = await getNews(text);
+    else if (MODES[loadedMode || modeKey].cloud) {
+      const sys = { role: "system", content: MODES[loadedMode || modeKey].system };
+      acc = await cloudChat([sys, ...cur.messages.slice(-12)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; });
+    }
+    else {
+      const r = await engine.chat.completions.create({
+        messages: [{ role: "system", content: MODES[loadedMode || modeKey].system }, ...cur.messages.slice(-12)],
+        stream: false, temperature: 0.7
+      });
+      acc = r.choices[0]?.message?.content || "";
+    }
+    el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
+    el.style.color = "";
+    if (acc.trim()) { cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc); await persist(); }
+    else { el.remove(); cur.messages.pop(); box.value = text; }
+  } catch (e) {
+    el.style.color = ""; el.classList.add("err"); el.querySelector(".t").textContent = "Erreur : " + e.message;
+    cur.messages.pop(); box.value = text; grow();
+  }
+  setGen(false); renderList(); box.focus();
+}
+$("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) { engine?.interruptGenerate(); abortCtl?.abort(); } else ask(); });
+box.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!generating) ask(); }
+});
+
+/* ---------- Barre latérale ---------- */
+const side = $("side"), back = $("back");
+const closeSide = () => { side.classList.remove("open"); back.classList.remove("show"); };
+$("menu").onclick = () => {
+  if (matchMedia("(max-width:820px)").matches) { side.classList.toggle("open"); back.classList.toggle("show"); }
+  else side.classList.toggle("shut");
+};
+back.onclick = closeSide;
+$("newc").onclick = () => { if (!generating) newConv(); };
+
+/* ---------- Session ---------- */
+async function enter(session) {
+  user = session?.user || null;
+  if (user) {
+    $("auth").classList.add("hidden"); $("app").classList.remove("hidden");
+    $("who").textContent = user.email || "";
+    await loadConvs(); newConv(); loadModel();
+  } else {
+    convs = []; cur = null; $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); $("pass").value = "";
+  }
+}
+sb.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    if (event === "PASSWORD_RECOVERY") {
+      recovery = true; user = null;
+      $("app").classList.add("hidden"); $("auth").classList.remove("hidden");
+      $("pass").value = ""; $("pass").placeholder = "Nouveau mot de passe";
+      $("login").textContent = "Enregistrer"; $("err").textContent = "Entre ton nouveau mot de passe.";
+    } else if (!recovery) enter(session);
+  }, 0);
+});
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
