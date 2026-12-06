@@ -137,14 +137,14 @@ const SUPABASE_URL = "https://tgucsggtiinwogvxdwws.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci";
 
 const MODES = {
-  general: {
-    name: "Nexus", desc: "Polyvalent, rapide (~2,5 Go, téléphone ou PC)",
-    ids: ["Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-3B-Instruct-q4f32_1-MLC", "Llama-3.2-3B-Instruct-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-0.5B-Instruct-q4f32_1-MLC"],
-    system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
-  },
   fast: {
     name: "Nexus Rapide", desc: "Charge vite (~1 Go), réponses plus simples",
     ids: ["Qwen2.5-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-0.5B-Instruct-q4f32_1-MLC"],
+    system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+  },
+  general: {
+    name: "Nexus", desc: "Polyvalent, rapide (~2,5 Go, téléphone ou PC)",
+    ids: ["Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-3B-Instruct-q4f32_1-MLC", "Llama-3.2-3B-Instruct-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-0.5B-Instruct-q4f32_1-MLC"],
     system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
   max: {
@@ -158,7 +158,7 @@ const MODES = {
     system: "Tu es Nexus Code, un assistant spécialisé en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API."
   }
 };
-let modeKey = "general";
+let modeKey = "fast";
 try { const k = localStorage.getItem("nexus_mode"); if (MODES[k]) modeKey = k; } catch {}
 const $ = id => document.getElementById(id);
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
