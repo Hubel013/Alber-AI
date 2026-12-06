@@ -142,6 +142,11 @@ const MODES = {
     ids: ["Qwen2.5-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-0.5B-Instruct-q4f32_1-MLC"],
     system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
+  cloud: {
+    name: "Nexus Cloud", desc: "En ligne via Groq : très rapide, rien à télécharger",
+    cloud: true, ids: [],
+    system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+  },
   general: {
     name: "Nexus", desc: "Polyvalent, rapide (~2,5 Go, téléphone ou PC)",
     ids: ["Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-3B-Instruct-q4f32_1-MLC", "Llama-3.2-3B-Instruct-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-0.5B-Instruct-q4f32_1-MLC"],
@@ -308,6 +313,7 @@ function setReady(ok) {
 }
 async function loadModel() {
   if (loadingModel) return;
+  if (MODES[modeKey].cloud) { loadedMode = modeKey; $("status").textContent = ""; setReady(true); return; }
   if (engine && loadedMode === modeKey) { $("status").textContent = ""; setReady(true); return; }
   if (!navigator.gpu) { $("status").textContent = "WebGPU indisponible : mets Chrome à jour."; return; }
   loadingModel = true; setReady(false);
@@ -382,6 +388,37 @@ async function getNews(text) {
     items.slice(0, 8).map(i => "- [" + clean(i.title) + "](" + i.link + ")").join("\n");
 }
 
+/* ---------- Cloud (Groq via Supabase Edge Function) ---------- */
+let abortCtl = null;
+async function cloudChat(messages, onText) {
+  const { data } = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Session expirée, reconnecte-toi.");
+  abortCtl = new AbortController();
+  const r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
+    method: "POST", signal: abortCtl.signal,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ messages })
+  });
+  if (!r.ok) {
+    if (r.status === 429) throw new Error("Limite gratuite atteinte, réessaie dans une minute.");
+    let d = ""; try { d = (await r.json()).error || ""; } catch {}
+    throw new Error("Service cloud indisponible (" + r.status + (d ? " : " + d : "") + ").");
+  }
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", acc = "";
+  try { for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i; while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith("data:")) continue;
+      const d = line.slice(5).trim(); if (d === "[DONE]") continue;
+      try { const t = JSON.parse(d).choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
+    }
+  } } catch (e) { if (e.name !== "AbortError") throw e; }
+  return acc;
+}
+
 /* ---------- Envoi ---------- */
 const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 180) + "px"; };
 box.addEventListener("input", grow);
@@ -398,6 +435,10 @@ async function ask() {
   setGen(true); let acc = "";
   try {
     if (NEWS_RE.test(text)) acc = await getNews(text);
+    else if (MODES[loadedMode || modeKey].cloud) {
+      const sys = { role: "system", content: MODES[loadedMode || modeKey].system };
+      acc = await cloudChat([sys, ...cur.messages.slice(-12)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; });
+    }
     else {
       const r = await engine.chat.completions.create({
         messages: [{ role: "system", content: MODES[loadedMode || modeKey].system }, ...cur.messages.slice(-12)],
@@ -415,7 +456,7 @@ async function ask() {
   }
   setGen(false); renderList(); box.focus();
 }
-$("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) engine?.interruptGenerate(); else ask(); });
+$("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) { engine?.interruptGenerate(); abortCtl?.abort(); } else ask(); });
 box.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!generating) ask(); }
 });
