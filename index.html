@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>NEXUS</title>
+<title>Alber</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#07111f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Nexus">
+<meta name="apple-mobile-web-app-title" content="Alber">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 :root{color-scheme:dark;--bg:#07111f;--side:#0a1626;--text:#edf5ff;--muted:#9aacc1;--line:#263951;--accent:#6bd6f4;--accent-t:#04111c;--ubg:#1d4960;--card:#0d1a2b;--hover:#142b45}
@@ -100,7 +100,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
 <body>
 
 <section id="auth" class="hidden">
-  <h1>NEXUS</h1>
+  <h1>Alber</h1>
   <div class="stack">
     <button id="google" class="btn alt">Continuer avec Google</button>
     <div class="sep">ou</div>
@@ -120,11 +120,11 @@ input:focus,textarea:focus{border-color:var(--accent)}
   </aside>
   <div id="back"></div>
   <main id="main">
-    <div id="bar"><button id="menu" aria-label="Menu">☰</button><button id="mdl" aria-label="Changer de modèle"><span id="mname">Nexus</span> ▾</button><div id="mmenu" class="hidden"></div><div id="ttl"></div><div id="status">Chargement du modèle…</div></div>
+    <div id="bar"><button id="menu" aria-label="Menu">☰</button><button id="mdl" aria-label="Changer de modèle"><span id="mname">Alber</span> ▾</button><div id="mmenu" class="hidden"></div><div id="ttl"></div><div id="status">Chargement du modèle…</div></div>
     <div id="scroll"><div id="msgs"></div></div>
     <div id="compwrap">
-      <form id="comp"><textarea id="m" rows="1" placeholder="Écris à NEXUS…" maxlength="6000"></textarea><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
-      <p id="fine">NEXUS tourne dans ton navigateur et peut se tromper.</p>
+      <form id="comp"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
+      <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes.</p>
     </div>
   </main>
 </div>
@@ -138,19 +138,19 @@ const SUPABASE_ANON_KEY = "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci";
 
 const MODES = {
   cloud: {
-    name: "Nexus Lite", desc: "En ligne, rien à télécharger",
+    name: "Alber Lite", desc: "En ligne, rien à télécharger",
     cloud: true, ids: [],
-    system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+    system: "Tu es Alber, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
   max: {
-    name: "Nexus Max", desc: "Le plus puissant hors ligne (~5 Go, PC)",
+    name: "Alber Max", desc: "Le plus puissant hors ligne (~5 Go, PC)",
     ids: ["Qwen2.5-7B-Instruct-q4f16_1-MLC", "Qwen2.5-7B-Instruct-q4f32_1-MLC", "Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-1.5B-Instruct-q4f32_1-MLC"],
-    system: "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+    system: "Tu es Alber, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
   code: {
-    name: "Nexus Code", desc: "Programmation, hors ligne (~2 Go)",
+    name: "Alber Code", desc: "Programmation, hors ligne (~2 Go)",
     ids: ["Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC", "Qwen2.5-Coder-3B-Instruct-q4f32_1-MLC", "Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-Coder-0.5B-Instruct-q4f32_1-MLC"],
-    system: "Tu es Nexus Code, un assistant spécialisé en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API."
+    system: "Tu es Alber Code, un assistant spécialisé en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API."
   }
 };
 let modeKey = "cloud";
@@ -240,12 +240,25 @@ async function openConv(id) {
   cur = { id: data.id, title: data.title, messages: data.messages || [] };
   renderAll(); closeSide();
 }
-async function persist() {
-  const row = { id: cur.id, user_id: user.id, title: cur.title, messages: cur.messages.slice(-100), updated_at: new Date().toISOString() };
+async function persist(c = cur) {
+  const row = { id: c.id, user_id: user.id, title: c.title, messages: c.messages.slice(-100), updated_at: new Date().toISOString() };
   const { error } = await sb.from("conversations").upsert(row);
-  if (error) { console.error(error); return; }
-  convs = [{ id: cur.id, title: cur.title, updated_at: row.updated_at }, ...convs.filter(c => c.id !== cur.id)];
-  renderList();
+  if (error) { console.error(error); if (cur === c) $("ttl").textContent = "⚠ Historique non sauvegardé : " + String(error.message).slice(0, 70); return false; }
+  convs = [{ id: c.id, title: c.title, updated_at: row.updated_at }, ...convs.filter(x => x.id !== c.id)];
+  renderList(); return true;
+}
+async function makeTitle(userText, answer) {
+  const prompt = [
+    { role: "system", content: "Donne un titre très court (2 à 5 mots, sans guillemets, sans point final) à cette conversation, dans la langue de l’utilisateur. Réponds uniquement par le titre." },
+    { role: "user", content: "Question : " + userText.slice(0, 300) + "\nRéponse : " + answer.slice(0, 300) }
+  ];
+  try {
+    let t = "";
+    if (MODES[loadedMode || modeKey].cloud) t = await cloudChat(prompt, () => {});
+    else { const r = await engine.chat.completions.create({ messages: prompt, stream: false, temperature: 0.3, max_tokens: 20 }); t = r.choices[0]?.message?.content || ""; }
+    t = t.replace(/["«»*#_`\n]/g, " ").replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "");
+    return t.length >= 2 ? t.slice(0, 60) : null;
+  } catch (e) { console.warn("titre", e); return null; }
 }
 async function removeConv(id) {
   if (generating) return;
@@ -343,7 +356,7 @@ document.addEventListener("click", () => mmenu.classList.add("hidden"));
 drawModes();
 
 /* ---------- Actualités (le modèle local n'a pas Internet) ---------- */
-const NEWS_RE = /(nouvelles?|actualit[ée]s?|\bactus?\b|manchettes?|\bnews\b|headlines?)/i;
+const NEWS_RE = /(nouvelles?|actualit[ée]s?|\bactus?\b|manchettes?|\bnews\b|headlines?|quoi de neuf|ce qui se passe (dans le monde|en ce moment|aujourd))/i;
 const PLACES = /(qu[ée]bec|montr[ée]al|ottawa|toronto|vancouver|calgary|edmonton|winnipeg|halifax|laval|gatineau|sherbrooke|trois-rivi[èe]res|saguenay|ontario|alberta|manitoba|saskatchewan|colombie-britannique|british columbia|nouveau-brunswick|nouvelle-[ée]cosse|terre-neuve)/i;
 const RSS_CORS = [
   u => "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(u),
@@ -363,50 +376,77 @@ async function readFeed(url) {
   }
   return null;
 }
+const NEWSW = new RegExp("(?<![\\p{L}])(nouvelles?|actualit[ée]s?|actus?|manchettes?|news|headlines?|derni[èe]re?s?|latest|r[ée]centes?|r[ée]cents?|jour|top|dis|raconte|parle|parler|passe|quoi|neuf|monde|entier|enti[èe]re|mondiales?|internationa(?:l|ux|les)|world(?:wide)?|global|tout|toutes|tous|partout|about|concernant|sujet|infos?|information|informations|dans|sur|avec|par|et|ou|qui|se|moment|moments|maintenant|today|aujourd)(?![\\p{L}])", "giu");
+let lastNewsTitles = [];
 async function getNews(text) {
-  const en = /\b(news|headlines?)\b/i.test(text) && !/(nouvelles?|actualit)/i.test(text);
-  const loc = (text.match(PLACES) || [])[0];
+  const en = /\b(news|headlines?|latest|about|world(wide)?)\b/i.test(text) && !/(nouvelles?|actualit|infos?\b)/i.test(text);
+  let topic = placeFromText(text.replace(NEWSW, " "));
+  if (/^(le )?canada$/i.test(topic)) topic = "";
+  const world = !topic && /(monde|mondiales?|internationa(l|ux|les)|\bworld(wide)?\b|\bglobal\b|partout)/i.test(text);
   const lang = en ? "hl=en-CA&gl=CA&ceid=CA:en" : "hl=fr-CA&gl=CA&ceid=CA:fr";
-  const url = loc ? "https://news.google.com/rss/search?q=" + encodeURIComponent(loc) + "&" + lang : "https://news.google.com/rss?" + lang;
+  const url = topic ? "https://news.google.com/rss/search?q=" + encodeURIComponent(topic) + "&" + lang
+    : world ? "https://news.google.com/rss/headlines/section/topic/WORLD?" + lang
+    : "https://news.google.com/rss?" + lang;
   let items = await readFeed(url);
-  if (!items && !loc) items = await readFeed(en ? "https://www.cbc.ca/webfeed/rss/rss-canada" : "https://ici.radio-canada.ca/rss/4159");
-  if (!items) return "Je n’arrive pas à joindre les sources de nouvelles pour le moment (réseau ou service indisponible). Réessaie dans un instant.";
+  if (!items && !topic) items = await readFeed(world ? "https://feeds.bbci.co.uk/news/world/rss.xml" : en ? "https://www.cbc.ca/webfeed/rss/rss-canada" : "https://ici.radio-canada.ca/rss/4159");
+  lastNewsTitles = [];
+  if (!items) return topic ? (en ? "I found no recent news on “" + topic + "”." : "Je ne trouve pas de nouvelles récentes sur « " + topic + " ».") : "Je n’arrive pas à joindre les sources de nouvelles pour le moment (réseau ou service indisponible). Réessaie dans un instant.";
+  const top = items.slice(0, 8); lastNewsTitles = top.map(i => i.title);
   const hm = new Date().toLocaleTimeString(en ? "en-CA" : "fr-CA", { hour: "2-digit", minute: "2-digit" });
   const clean = t => t.replace(/[\[\]]/g, "(").replace(/[()]{2,}/g, "(");
   const head = en ? "Top stories" : "Principales nouvelles";
-  return "**" + head + (loc ? " — " + loc : " — Canada") + "** (" + (en ? "as of " : "à ") + hm + ")\n\n" +
-    items.slice(0, 8).map(i => "- [" + clean(i.title) + "](" + i.link + ")").join("\n");
+  return "**" + head + (topic ? " — " + topic : world ? (en ? " — World" : " — Monde") : " — Canada") + "** (" + (en ? "as of " : "à ") + hm + ")\n\n" +
+    top.map(i => "- [" + clean(i.title) + "](" + i.link + ")").join("\n");
 }
 
-/* ---------- Cloud (Groq via Supabase Edge Function) ---------- */
-let abortCtl = null;
-async function cloudChat(messages, onText) {
-  const { data } = await sb.auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) throw new Error("Session expirée, reconnecte-toi.");
-  abortCtl = new AbortController();
-  const r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
-    method: "POST", signal: abortCtl.signal,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
-    body: JSON.stringify({ messages })
+/* ---------- Connecteurs intégrés : météo, heure ---------- */
+const WEATHER_RE = /(m[ée]t[ée]o|\bweather\b|\bforecast\b|pr[ée]visions? m[ée]t|il fait (beau|chaud|froid)|va-t-il (pleuvoir|neiger)|va (t-il )?(pleuvoir|neiger)|quel temps (fait|il fait)|il fait quel temps)/i;
+const TIME_RE = /(quelle heure|what time|quelle est la date|date d.aujourd|on est quel jour|quel jour (on est|sommes))/i;
+const WMO = {0:"Ciel dégagé",1:"Plutôt dégagé",2:"Partiellement nuageux",3:"Couvert",45:"Brouillard",48:"Brouillard givrant",51:"Bruine légère",53:"Bruine",55:"Bruine forte",56:"Bruine verglaçante",57:"Bruine verglaçante",61:"Pluie faible",63:"Pluie",65:"Forte pluie",66:"Pluie verglaçante",67:"Pluie verglaçante",71:"Faible neige",73:"Neige",75:"Forte neige",77:"Grains de neige",80:"Averses faibles",81:"Averses",82:"Fortes averses",85:"Averses de neige",86:"Fortes averses de neige",95:"Orage",96:"Orage et grêle",99:"Orage et forte grêle"};
+const FILLER = new RegExp("(?<![\\p{L}-])(" + ("est-ce|fait-il|va-t-il|quelle?s?|quel|est|ce|qu|sont|la|le|les|l|d|du|de|des|un|une|au|aux|à|a|en|pour|sur|il|fait|faire|va|t|aujourd|hui|demain|soir|matin|maintenant|actuelle?|m[ée]t[ée]o|weather|forecast|pr[ée]visions?|what|whats|is|the|in|at|for|of|today|tomorrow|now|tonight|svp|stp|s|te|pla[iî]t|donne|moi|me|dis|peux|tu|pouvez|vous|pleuvoir|neiger|beau|chaud|froid|temps|there|how|like|going|be|y|ya|cette|ca|ça") + ")(?![\\p{L}-])", "giu");
+function placeFromText(t) {
+  const c = t.replace(/[?!.,;:()"«»]/g, " ").replace(/['’]/g, " ").replace(FILLER, " ").replace(/(^|\s)-+(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
+  return c.length >= 2 && c.length <= 40 ? c : "";
+}
+function geoPos() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res(null), { timeout: 6000, maximumAge: 600000 });
   });
-  if (!r.ok) {
-    if (r.status === 429) throw new Error("Limite gratuite atteinte, réessaie dans une minute.");
-    let d = ""; try { d = (await r.json()).error || ""; } catch {}
-    throw new Error("Service cloud indisponible (" + r.status + (d ? " : " + d : "") + ").");
+}
+async function getWeather(text) {
+  const en = /\b(weather|forecast)\b/i.test(text);
+  let lat, lon, label = placeFromText(text);
+  if (label) {
+    const g = await fetch("https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(label) + "&count=5&language=" + (en ? "en" : "fr") + "&format=json", { signal: AbortSignal.timeout(9000) }).then(r => r.json()).catch(() => null);
+    const hit = g?.results?.find(x => x.country_code === "CA") || g?.results?.[0];
+    if (!hit) return en ? "I couldn’t find that place. Try “weather in Toronto”." : "Je ne trouve pas cet endroit. Essaie par exemple « météo à Toronto ».";
+    lat = hit.latitude; lon = hit.longitude;
+    label = [hit.name, hit.admin1, hit.country_code !== "CA" ? hit.country : ""].filter(Boolean).join(", ");
+  } else {
+    const pos = await geoPos();
+    if (pos) { lat = pos.lat; lon = pos.lon; label = en ? "your location" : "ta position"; }
+    else { lat = 45.5017; lon = -73.5673; label = "Montréal, Québec"; }
   }
-  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", acc = "";
-  try { for (;;) {
-    const { done, value } = await reader.read(); if (done) break;
-    buf += dec.decode(value, { stream: true });
-    let i; while ((i = buf.indexOf("\n")) >= 0) {
-      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-      if (!line.startsWith("data:")) continue;
-      const d = line.slice(5).trim(); if (d === "[DONE]") continue;
-      try { const t = JSON.parse(d).choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
-    }
-  } } catch (e) { if (e.name !== "AbortError") throw e; }
-  return acc;
+  const u = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+    "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3";
+  const w = await fetch(u, { signal: AbortSignal.timeout(9000) }).then(r => r.json()).catch(() => null);
+  if (!w?.current) return en ? "The weather service isn’t reachable right now. Try again in a moment." : "Le service météo est injoignable pour le moment. Réessaie dans un instant.";
+  const loc = en ? "en-CA" : "fr-CA", c = w.current, d = w.daily;
+  const nm = i => i === 0 ? (en ? "Today" : "Aujourd’hui") : i === 1 ? (en ? "Tomorrow" : "Demain") : new Date(d.time[i] + "T12:00").toLocaleDateString(loc, { weekday: "long" });
+  const r = x => Math.round(x);
+  const lines = d.time.map((_, i) => "- **" + nm(i) + "** : " + (WMO[d.weather_code[i]] || "—") + ", " + r(d.temperature_2m_min[i]) + " à " + r(d.temperature_2m_max[i]) + " °C" + (d.precipitation_probability_max[i] != null ? ", " + (en ? "precip. " : "précip. ") + d.precipitation_probability_max[i] + " %" : ""));
+  return "**" + (en ? "Weather — " : "Météo — ") + label + "**\n" + (WMO[c.weather_code] || "") + ", " + r(c.temperature_2m) + " °C (" + (en ? "feels like " : "ressenti ") + r(c.apparent_temperature) + " °C), " + (en ? "wind " : "vent ") + r(c.wind_speed_10m) + " km/h\n\n" + lines.join("\n");
+}
+function getTime(text) {
+  const en = /what time/i.test(text), n = new Date(), loc = en ? "en-CA" : "fr-CA";
+  return (en ? "It’s " : "Il est ") + n.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) + (en ? " on " : ", nous sommes le ") + n.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
+}
+function matchConnector(text) {
+  if (WEATHER_RE.test(text)) return () => getWeather(text);
+  if (TIME_RE.test(text)) return async () => getTime(text);
+  if (NEWS_RE.test(text)) { const f = () => getNews(text); f.kind = "news"; return f; }
+  return null;
 }
 
 /* ---------- Envoi ---------- */
@@ -420,11 +460,23 @@ async function ask() {
   cur.messages.push({ role: "user", content: text });
   if (cur.messages.length === 1) cur.title = text.length > 48 ? text.slice(0, 48) + "…" : text;
   $("ttl").textContent = cur.title; renderMsgs();
-  const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "Nexus réfléchit…"; el.style.color = "var(--muted)"; msgs.appendChild(el);
+  const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "Alber réfléchit…"; el.style.color = "var(--muted)"; msgs.appendChild(el);
   const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
   setGen(true); let acc = "";
   try {
-    if (NEWS_RE.test(text)) acc = await getNews(text);
+    const conn = (loadedMode || modeKey) === "code" ? null : matchConnector(text);
+    if (conn) {
+      acc = await conn();
+      if (conn.kind === "news" && lastNewsTitles.length && MODES[loadedMode || modeKey].cloud) {
+        try {
+          const sm = await cloudChat([
+            { role: "system", content: "Tu es Alber. À partir UNIQUEMENT de ces titres d’actualité, écris un résumé de 3 à 5 phrases, dans la langue de la question de l’utilisateur. N’ajoute aucun fait qui n’est pas dans les titres." },
+            { role: "user", content: "Question : " + text + "\n\nTitres :\n- " + lastNewsTitles.join("\n- ") }
+          ], () => {});
+          if (sm.trim()) acc = "**Résumé**\n" + sm.trim() + "\n\n" + acc;
+        } catch (e) { console.warn("résumé", e); }
+      }
+    }
     else if (MODES[loadedMode || modeKey].cloud) {
       const sys = { role: "system", content: MODES[loadedMode || modeKey].system };
       acc = await cloudChat([sys, ...cur.messages.slice(-12)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; });
@@ -438,7 +490,13 @@ async function ask() {
     }
     el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     el.style.color = "";
-    if (acc.trim()) { cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc); await persist(); }
+    if (acc.trim()) {
+      cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc);
+      const c = cur; await persist(c);
+      if (c.messages.length === 2) makeTitle(text, acc).then(async t => {
+        if (!t) return; c.title = t; await persist(c); if (cur === c) $("ttl").textContent = t;
+      });
+    }
     else { el.remove(); cur.messages.pop(); box.value = text; }
   } catch (e) {
     el.style.color = ""; el.classList.add("err"); el.querySelector(".t").textContent = "Erreur : " + e.message;

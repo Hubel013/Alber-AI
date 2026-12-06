@@ -1,4 +1,4 @@
-const C = "nexus-shell-v1";
+const C = "alber-shell-v3";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", e => {
