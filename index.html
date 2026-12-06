@@ -3,97 +3,145 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>NEXUS</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--line:#263951;--text:#edf5ff;--muted:#9aacc1;--accent:#6bd6f4}
+:root{color-scheme:dark;--bg:#07111f;--side:#0a1626;--text:#edf5ff;--muted:#9aacc1;--line:#263951;--accent:#6bd6f4;--accent-t:#04111c;--ubg:#1d4960;--card:#0d1a2b;--hover:#142b45}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--text);font:16px system-ui,sans-serif;max-width:860px;margin:auto}
+body{background:radial-gradient(ellipse at top,#142b45 0,#07111f 55%) fixed;color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;overflow:hidden}
 .hidden{display:none!important}
-#auth{padding:28px 18px;max-width:420px;margin:auto}
-#auth h1{letter-spacing:.2em;font-size:20px;margin:24px 0}
-input,textarea{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:#081321;color:var(--text);padding:13px;font:inherit;outline:none;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;width:100%}
 input:focus,textarea:focus{border-color:var(--accent)}
-button{border:0;border-radius:12px;background:var(--accent);color:#04111c;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}
-button:disabled{opacity:.4;cursor:default}
-.sec{background:#1c3048;color:var(--text);border:1px solid var(--line)}
-.row{display:flex;gap:10px}.row button{flex:1}
-.link{background:none;color:var(--muted);font-weight:400;padding:8px 0;text-decoration:underline}
-.sep{text-align:center;color:var(--muted);font-size:13px;margin:14px 0}
-#err{color:#ff9e9e;min-height:22px;font-size:14px;margin-top:10px}
-#chat{height:100%;display:flex;flex-direction:column}
-#top{display:flex;justify-content:flex-end;padding:8px 12px 0}
-#top button{padding:7px 11px;font-size:13px}
-#out{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
-.b{white-space:pre-wrap;overflow-wrap:anywhere;border-radius:15px;padding:12px 15px;line-height:1.5;max-width:92%;font-size:15px}
-.u{align-self:flex-end;background:#1d4960}
-.a{align-self:flex-start;background:#17283c;border:1px solid var(--line)}
-.s{align-self:center;color:var(--muted);font-size:13px;text-align:center}
-form#f{display:flex;gap:10px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-form#f textarea{flex:1;resize:none;max-height:160px;margin:0}
-form#f button{min-width:52px;font-size:22px}
+
+/* Connexion */
+#auth{margin:auto;width:min(380px,92%);padding:24px 0}
+#auth h1{font-size:22px;font-weight:700;letter-spacing:.2em;text-align:center;margin:0 0 28px}
+#auth .stack{display:grid;gap:10px}
+.btn{background:var(--accent);color:var(--accent-t);border-radius:12px;padding:12px 16px;font-weight:600}
+.btn.alt{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.sep{text-align:center;color:var(--muted);font-size:13px;margin:4px 0}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.link{color:var(--muted);text-decoration:underline;font-size:14px;justify-self:center}
+#err{color:#ff9e9e;min-height:22px;font-size:14px;text-align:center}
+
+/* Application */
+#app{display:flex;width:100%;height:100%}
+#side{width:272px;background:var(--side);display:flex;flex-direction:column;border-right:1px solid var(--line);flex-shrink:0;transition:transform .2s}
+#side .head{padding:14px 12px 8px}
+#newc{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--accent)}
+#newc:hover,.ci:hover,.ci.on{background:var(--hover)}
+#list{flex:1;overflow:auto;padding:4px 8px}
+.lab{font-size:12px;color:var(--muted);padding:10px 8px 4px}
+.ci{display:flex;align-items:center;border-radius:10px}
+.ci button.t{flex:1;text-align:left;padding:9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-width:0}
+.ci button.x{padding:6px 10px;color:var(--muted);opacity:0}
+.ci:hover button.x,.ci.on button.x{opacity:1}
+@media (hover:none){.ci button.x{opacity:1}}
+#me{border-top:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+#me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#me button{text-decoration:underline;color:var(--muted)}
+
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:52px}
+#menu{font-size:20px;padding:4px 8px;border-radius:8px}
+#menu:hover{background:var(--hover)}
+#ttl{font-size:14px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status{font-size:12px;color:var(--muted);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#scroll{flex:1;overflow:auto}
+#msgs{max-width:760px;margin:0 auto;padding:8px 18px 24px;display:flex;flex-direction:column;gap:22px;min-height:100%}
+#hello{margin:auto;text-align:center;padding:40px 0}
+#hello h2{font-size:clamp(26px,6vw,36px);line-height:1.15;font-weight:700;margin:0 0 8px}
+#hello p{color:var(--muted);margin:0}
+.m .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:flex-end;max-width:85%;background:var(--ubg);border-radius:18px;padding:10px 16px}
+.m.a{align-self:stretch}
+.m.a .act{margin-top:6px;font-size:13px;color:var(--muted)}
+.m.a .act button{color:var(--muted);padding:2px 0}
+.m.a .act button:hover{text-decoration:underline}
+.m code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--ubg);padding:1px 5px;border-radius:5px}
+.m pre{background:#081321;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;margin:8px 0;white-space:pre}
+.m pre code{background:none;padding:0}
+.m.err .t{color:#ff9e9e}
+#compwrap{padding:0 14px calc(14px + env(safe-area-inset-bottom))}
+#comp{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 8px 8px 16px;display:flex;align-items:flex-end;gap:8px;box-shadow:0 10px 40px #0004}
+#comp:focus-within{border-color:var(--accent)}
+#m{border:0;background:none;resize:none;max-height:180px;padding:9px 0;border-radius:0}
+#send{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-t);font-size:18px;font-weight:700;flex-shrink:0}
+#send:disabled{opacity:.35;cursor:default}
+#fine{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 0}
+#back{display:none}
+@media (max-width:820px){
+  #side{position:fixed;inset:0 auto 0 0;z-index:20;transform:translateX(-100%);width:min(300px,84vw)}
+  #side.open{transform:none}
+  #back.show{display:block;position:fixed;inset:0;background:#0006;z-index:10}
+}
+@media (min-width:821px){#side.shut{display:none}}
 </style>
 </head>
 <body>
 
 <section id="auth" class="hidden">
   <h1>NEXUS</h1>
-  <button id="google" class="sec" style="width:100%">Continuer avec Google</button>
-  <div class="sep">ou</div>
-  <input id="email" type="email" placeholder="Adresse courriel" autocomplete="email">
-  <input id="pass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
-  <div class="row"><button id="login">Se connecter</button><button id="signup" class="sec">Créer un compte</button></div>
-  <button id="reset" class="link">Mot de passe oublié ?</button>
-  <div id="err" role="alert"></div>
+  <div class="stack">
+    <button id="google" class="btn alt">Continuer avec Google</button>
+    <div class="sep">ou</div>
+    <input id="email" type="email" placeholder="Adresse courriel" autocomplete="email">
+    <input id="pass" type="password" placeholder="Mot de passe (6 caractères min.)" autocomplete="current-password">
+    <div class="row"><button id="login" class="btn">Se connecter</button><button id="signup" class="btn alt">Créer un compte</button></div>
+    <button id="reset" class="link">Mot de passe oublié ?</button>
+    <div id="err" role="alert"></div>
+  </div>
 </section>
 
-<section id="chat" class="hidden">
-  <div id="top"><button id="logout" class="sec">Déconnexion</button></div>
-  <div id="out"><div class="b s" id="st">Chargement du modèle…</div></div>
-  <form id="f"><textarea id="m" rows="1" placeholder="Écris à NEXUS…" disabled></textarea><button id="send" disabled aria-label="Envoyer">↑</button></form>
-</section>
+<div id="app" class="hidden">
+  <aside id="side">
+    <div class="head"><button id="newc">✎ Nouvelle conversation</button></div>
+    <div id="list"></div>
+    <div id="me"><span id="who"></span><button id="logout">Déconnexion</button></div>
+  </aside>
+  <div id="back"></div>
+  <main id="main">
+    <div id="bar"><button id="menu" aria-label="Menu">☰</button><div id="ttl"></div><div id="status">Chargement du modèle…</div></div>
+    <div id="scroll"><div id="msgs"></div></div>
+    <div id="compwrap">
+      <form id="comp"><textarea id="m" rows="1" placeholder="Écris à NEXUS…" maxlength="6000"></textarea><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
+      <p id="fine">NEXUS tourne dans ton navigateur et peut se tromper.</p>
+    </div>
+  </main>
+</div>
 
 <script type="module">
 import * as webllm from "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-/* ====== À REMPLIR : Supabase → Project Settings → API ====== */
-const SUPABASE_URL = "https://tgucsggtiinwogvxdwws.supabase.co";        // ex. https://abcdxyz.supabase.co
-const SUPABASE_ANON_KEY = "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci";   // clé « anon » / « publishable » (publique, protégée par les règles RLS)
-/* ============================================================ */
+const SUPABASE_URL = "https://tgucsggtiinwogvxdwws.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci";
 
 const MODELS = ["Qwen2.5-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-0.5B-Instruct-q4f32_1-MLC"];
-const SYSTEM = "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l'utilisateur, de façon directe et concise. Si tu ne sais pas, dis-le au lieu d'inventer.";
+const SYSTEM = "Tu es NEXUS, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer.";
 const $ = id => document.getElementById(id);
-const out = $("out"), box = $("m"), send = $("send");
-const ERR = {
-  invalid_credentials: "Courriel ou mot de passe incorrect.",
-  email_not_confirmed: "Confirme d'abord ton courriel (lien envoyé dans ta boîte).",
-  user_already_exists: "Ce courriel a déjà un compte.",
-  email_exists: "Ce courriel a déjà un compte.",
-  weak_password: "Mot de passe trop faible (6 caractères minimum).",
-  validation_failed: "Adresse courriel invalide.",
-  over_request_rate_limit: "Trop d'essais. Réessaie plus tard.",
-  over_email_send_rate_limit: "Trop de courriels envoyés. Réessaie plus tard.",
-  same_password: "Choisis un mot de passe différent de l'ancien."
-};
-const showErr = e => { $("err").textContent = ERR[e.code] || ("Erreur : " + (e.message || e.code)); };
-
-if (SUPABASE_URL.startsWith("COLLE") || SUPABASE_ANON_KEY.startsWith("COLLE")) {
-  $("auth").classList.remove("hidden");
-  $("auth").innerHTML = "<h1>NEXUS</h1><p>Supabase n'est pas configuré. Remplis <b>SUPABASE_URL</b> et <b>SUPABASE_ANON_KEY</b> dans index.html.</p>";
-  throw new Error("Supabase non configuré");
-}
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const here = location.origin + location.pathname;
 
-/* ---- Connexion ---- */
+const ERR = {
+  invalid_credentials: "Courriel ou mot de passe incorrect.",
+  email_not_confirmed: "Confirme d’abord ton courriel (lien envoyé dans ta boîte).",
+  user_already_exists: "Ce courriel a déjà un compte.", email_exists: "Ce courriel a déjà un compte.",
+  weak_password: "Mot de passe trop faible (6 caractères minimum).",
+  validation_failed: "Adresse courriel invalide.",
+  over_request_rate_limit: "Trop d’essais. Réessaie plus tard.",
+  over_email_send_rate_limit: "Trop de courriels envoyés. Réessaie plus tard.",
+  same_password: "Choisis un mot de passe différent de l’ancien."
+};
+const showErr = e => { $("err").textContent = ERR[e.code] || ("Erreur : " + (e.message || e.code)); };
+
+/* ---------- Connexion ---------- */
 let recovery = false;
 const creds = () => [$("email").value.trim(), $("pass").value];
-const attempt = fn => async () => {
-  $("err").textContent = "";
-  try { const r = await fn(); if (r?.error) throw r.error; return r; } catch (e) { showErr(e); }
-};
+const attempt = fn => async () => { $("err").textContent = ""; try { const r = await fn(); if (r?.error) throw r.error; return r; } catch (e) { showErr(e); } };
 $("google").onclick = attempt(() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here } }));
 $("login").onclick = attempt(async () => {
   const [email, password] = creds();
@@ -112,89 +160,186 @@ $("signup").onclick = attempt(async () => {
 });
 $("reset").onclick = attempt(async () => {
   const [email] = creds();
-  if (!email) { $("err").textContent = "Entre d'abord ton courriel."; return; }
+  if (!email) { $("err").textContent = "Entre d’abord ton courriel."; return; }
   const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: here });
   if (!r.error) $("err").textContent = "Courriel de réinitialisation envoyé.";
   return r;
 });
 $("logout").onclick = () => sb.auth.signOut();
 
-/* ---- Chat ---- */
-let history = [], user = null, engine = null, loading = false;
-
-function bubble(text, cls) {
-  const d = document.createElement("div");
-  d.className = "b " + cls; d.textContent = text;
-  out.appendChild(d); out.scrollTop = out.scrollHeight; return d;
-}
-async function saveHistory() {
-  if (!user) return;
-  const { error } = await sb.from("histories").upsert({ user_id: user.id, messages: history.slice(-40), updated_at: new Date().toISOString() });
-  if (error) console.error(error);
-}
-async function loadHistory() {
-  const { data, error } = await sb.from("histories").select("messages").eq("user_id", user.id).maybeSingle();
-  if (error) console.error(error);
-  history = data?.messages || [];
-  history.forEach(h => bubble(h.content, h.role === "user" ? "u" : "a"));
+/* ---------- Mise en forme ---------- */
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function md(src) {
+  return src.split("```").map((p, i) => {
+    if (i % 2) { const nl = p.indexOf("\n"); return "<pre><code>" + esc((nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, "")) + "</code></pre>"; }
+    let h = esc(i ? p.replace(/^\n/, "") : p);
+    return h.replace(/`([^`\n]+)`/g, "<code>$1</code>")
+            .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+            .replace(/(^|\n)#{1,3} ([^\n]+)/g, "$1<strong>$2</strong>")
+            .replace(/(^|\n)[-*] /g, "$1• ");
+  }).join("");
 }
 
-async function loadModel() {
-  if (engine) { box.disabled = send.disabled = false; return; }
-  if (loading) return;
-  loading = true;
-  if (!navigator.gpu) {
-    $("st").textContent = "WebGPU indisponible sur ce navigateur. Mets Chrome à jour (chrome://settings/help).";
-    loading = false; return;
+/* ---------- État ---------- */
+let user = null, convs = [], cur = null, engine = null, loadingModel = false, generating = false;
+const msgs = $("msgs"), box = $("m"), sendBtn = $("send");
+
+const firstName = u => {
+  const n = u.user_metadata?.full_name || u.user_metadata?.name || (u.email || "").split("@")[0].replace(/[._\-\d]+/g, " ").trim();
+  const f = (n || "").split(" ")[0]; return f ? f[0].toUpperCase() + f.slice(1) : "";
+};
+
+/* ---------- Conversations ---------- */
+function newConv() {
+  cur = { id: crypto.randomUUID(), title: "Nouvelle conversation", messages: [] };
+  renderAll(); closeSide(); box.focus();
+}
+async function loadConvs() {
+  const { data, error } = await sb.from("conversations").select("id,title,updated_at").order("updated_at", { ascending: false }).limit(100);
+  if (error) console.error(error);
+  convs = data || [];
+}
+async function openConv(id) {
+  if (generating || (cur && cur.id === id)) { closeSide(); return; }
+  const { data, error } = await sb.from("conversations").select("id,title,messages").eq("id", id).maybeSingle();
+  if (error || !data) { console.error(error); return; }
+  cur = { id: data.id, title: data.title, messages: data.messages || [] };
+  renderAll(); closeSide();
+}
+async function persist() {
+  const row = { id: cur.id, user_id: user.id, title: cur.title, messages: cur.messages.slice(-100), updated_at: new Date().toISOString() };
+  const { error } = await sb.from("conversations").upsert(row);
+  if (error) { console.error(error); return; }
+  convs = [{ id: cur.id, title: cur.title, updated_at: row.updated_at }, ...convs.filter(c => c.id !== cur.id)];
+  renderList();
+}
+async function removeConv(id) {
+  if (generating) return;
+  const { error } = await sb.from("conversations").delete().eq("id", id);
+  if (error) { console.error(error); return; }
+  convs = convs.filter(c => c.id !== id);
+  if (cur && cur.id === id) newConv(); else renderList();
+}
+
+/* ---------- Affichage ---------- */
+function renderList() {
+  const list = $("list"); list.replaceChildren();
+  if (!convs.length) return;
+  const lab = document.createElement("div"); lab.className = "lab"; lab.textContent = "Récentes"; list.appendChild(lab);
+  for (const c of convs) {
+    const row = document.createElement("div"); row.className = "ci" + (cur && cur.id === c.id ? " on" : "");
+    const t = document.createElement("button"); t.className = "t"; t.textContent = c.title; t.onclick = () => openConv(c.id);
+    const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "Supprimer");
+    x.onclick = e => { e.stopPropagation(); if (confirm("Supprimer cette conversation ?")) removeConv(c.id); };
+    row.append(t, x); list.appendChild(row);
   }
+}
+function msgEl(role, content) {
+  const d = document.createElement("div"); d.className = "m " + (role === "user" ? "u" : "a");
+  const t = document.createElement("div"); t.className = "t";
+  if (role === "user") t.textContent = content; else t.innerHTML = md(content);
+  d.appendChild(t);
+  if (role !== "user" && content) addActions(d, content);
+  return d;
+}
+function addActions(d, content) {
+  const a = document.createElement("div"); a.className = "act";
+  const b = document.createElement("button"); b.textContent = "Copier";
+  b.onclick = async () => { try { await navigator.clipboard.writeText(content); b.textContent = "Copié"; setTimeout(() => b.textContent = "Copier", 1500); } catch {} };
+  a.appendChild(b); d.appendChild(a);
+}
+function renderMsgs() {
+  msgs.replaceChildren();
+  if (!cur.messages.length) {
+    const h = document.createElement("div"); h.id = "hello";
+    const n = firstName(user);
+    h.innerHTML = "<h2>" + (n ? "Bonjour, " + esc(n) : "Bonjour") + "</h2><p>Comment puis-je t’aider ?</p>";
+    msgs.appendChild(h); return;
+  }
+  cur.messages.forEach(m => msgs.appendChild(msgEl(m.role, m.content)));
+  $("scroll").scrollTop = $("scroll").scrollHeight;
+}
+function renderAll() { $("ttl").textContent = cur.messages.length ? cur.title : ""; renderMsgs(); renderList(); }
+
+/* ---------- Modèle ---------- */
+function setReady(ok) { sendBtn.disabled = !ok && !generating; box.placeholder = ok ? "Écris à NEXUS…" : "Chargement du modèle…"; }
+async function loadModel() {
+  if (engine) { $("status").textContent = ""; setReady(true); return; }
+  if (loadingModel) return;
+  loadingModel = true; setReady(false);
+  if (!navigator.gpu) { $("status").textContent = "WebGPU indisponible : mets Chrome à jour."; loadingModel = false; return; }
   for (const id of MODELS) {
     try {
-      engine = await webllm.CreateMLCEngine(id, { initProgressCallback: p => { const s = $("st"); if (s) s.textContent = p.text; } });
-      $("st")?.remove(); box.disabled = send.disabled = false; box.focus(); loading = false; return;
+      engine = await webllm.CreateMLCEngine(id, { initProgressCallback: p => { $("status").textContent = p.text; } });
+      $("status").textContent = ""; setReady(true); loadingModel = false; return;
     } catch (e) { console.error(id, e); }
   }
-  const s = $("st"); if (s) s.textContent = "Impossible de charger un modèle (mémoire ou réseau insuffisant).";
-  loading = false;
+  $("status").textContent = "Impossible de charger un modèle (mémoire ou réseau).";
+  loadingModel = false;
 }
+
+/* ---------- Envoi ---------- */
+const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 180) + "px"; };
+box.addEventListener("input", grow);
+function setGen(on) { generating = on; sendBtn.textContent = on ? "■" : "↑"; sendBtn.disabled = on ? false : !engine; }
 
 async function ask() {
-  const text = box.value.trim(); if (!text || !engine) return;
-  box.value = ""; box.disabled = send.disabled = true;
-  bubble(text, "u"); history.push({ role: "user", content: text });
-  const el = bubble("…", "a"); let acc = "";
+  const text = box.value.trim(); if (!text || !engine || generating) return;
+  box.value = ""; grow();
+  cur.messages.push({ role: "user", content: text });
+  if (cur.messages.length === 1) cur.title = text.length > 48 ? text.slice(0, 48) + "…" : text;
+  $("ttl").textContent = cur.title; renderMsgs();
+  const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "…"; msgs.appendChild(el);
+  const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
+  setGen(true); let acc = "";
   try {
     const stream = await engine.chat.completions.create({
-      messages: [{ role: "system", content: SYSTEM }, ...history.slice(-12)],
+      messages: [{ role: "system", content: SYSTEM }, ...cur.messages.slice(-12)],
       stream: true, temperature: 0.7
     });
-    for await (const chunk of stream) {
-      acc += chunk.choices[0]?.delta?.content || "";
-      el.textContent = acc; out.scrollTop = out.scrollHeight;
+    for await (const c of stream) {
+      acc += c.choices[0]?.delta?.content || "";
+      el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     }
-    history.push({ role: "assistant", content: acc }); saveHistory();
-  } catch (e) { el.textContent = "Erreur : " + e.message; history.pop(); }
-  box.disabled = send.disabled = false; box.focus();
+    if (acc.trim()) { cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc); await persist(); }
+    else { el.remove(); cur.messages.pop(); box.value = text; }
+  } catch (e) {
+    el.classList.add("err"); el.querySelector(".t").textContent = "Erreur : " + e.message;
+    cur.messages.pop(); box.value = text; grow();
+  }
+  setGen(false); renderList(); box.focus();
 }
-$("f").addEventListener("submit", e => { e.preventDefault(); ask(); });
+$("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) engine?.interruptGenerate(); else ask(); });
 box.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(); }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!generating) ask(); }
 });
 
+/* ---------- Barre latérale ---------- */
+const side = $("side"), back = $("back");
+const closeSide = () => { side.classList.remove("open"); back.classList.remove("show"); };
+$("menu").onclick = () => {
+  if (matchMedia("(max-width:820px)").matches) { side.classList.toggle("open"); back.classList.toggle("show"); }
+  else side.classList.toggle("shut");
+};
+back.onclick = closeSide;
+$("newc").onclick = () => { if (!generating) newConv(); };
+
+/* ---------- Session ---------- */
 async function enter(session) {
   user = session?.user || null;
   if (user) {
-    $("auth").classList.add("hidden"); $("chat").classList.remove("hidden");
-    [...out.querySelectorAll(".b:not(#st)")].forEach(n => n.remove());
-    await loadHistory(); loadModel();
+    $("auth").classList.add("hidden"); $("app").classList.remove("hidden");
+    $("who").textContent = user.email || "";
+    await loadConvs(); newConv(); loadModel();
   } else {
-    history = []; $("chat").classList.add("hidden"); $("auth").classList.remove("hidden"); $("pass").value = "";
+    convs = []; cur = null; $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); $("pass").value = "";
   }
 }
 sb.auth.onAuthStateChange((event, session) => {
   setTimeout(() => {
     if (event === "PASSWORD_RECOVERY") {
       recovery = true; user = null;
-      $("chat").classList.add("hidden"); $("auth").classList.remove("hidden");
+      $("app").classList.add("hidden"); $("auth").classList.remove("hidden");
       $("pass").value = ""; $("pass").placeholder = "Nouveau mot de passe";
       $("login").textContent = "Enregistrer"; $("err").textContent = "Entre ton nouveau mot de passe.";
     } else if (!recovery) enter(session);
