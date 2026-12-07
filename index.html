@@ -750,7 +750,7 @@ function setPlan(p, quiet) {
 }
 async function loadPlan() {
   lastPlan = Date.now();
-  try { const { data, error } = await sb.rpc("get_plan"); if (!error && data) { planTried = true; setPlan(data); return; } } catch (e) { console.warn("plan", e); }
+  try { const { data, error } = await sb.rpc("get_plan"); if (!error && data) { planTried = true; setPlan(data); return; } if (error) { console.error("get_plan", error); $("status").textContent = "⚠ Forfait illisible (" + String(error.message).slice(0, 60) + ") : relance alber-fix-admin.sql dans Supabase."; } } catch (e) { console.warn("plan", e); }
   planTried = true; enforceAccess();
 }
 function warmup() {
