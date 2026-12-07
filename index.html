@@ -47,6 +47,9 @@ input:focus,textarea:focus{border-color:var(--accent)}
 #newc{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--accent)}
 #newc:hover,.ci:hover,.ci.on{background:var(--hover)}
 #list{flex:1;overflow:auto;padding:4px 8px}
+#q{margin-top:8px;padding:9px 12px;font-size:14px;border-radius:10px}
+.none{color:var(--muted);font-size:13px;padding:10px 8px}
+.ci mark{background:color-mix(in srgb,var(--accent) 35%,transparent);color:inherit;border-radius:3px}
 .lab{font-size:12px;color:var(--muted);padding:10px 8px 4px}
 .ci{display:flex;align-items:center;border-radius:10px}
 .ci button.t{flex:1;text-align:left;padding:9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;min-width:0}
@@ -149,7 +152,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 
 <div id="app" class="hidden">
   <aside id="side">
-    <div class="head"><button id="newc">✎ Nouvelle conversation</button></div>
+    <div class="head"><button id="newc">✎ Nouvelle conversation</button><input id="q" type="search" placeholder="Rechercher une conversation…" aria-label="Rechercher dans les conversations" autocomplete="off" enterkeyhint="search"></div>
     <div id="list"></div>
     <div id="plan"></div>
     <div id="me"><span id="who"></span><button id="gear" type="button" aria-label="Réglages">⚙ Réglages</button></div>
@@ -321,7 +324,8 @@ function newConv() {
 async function loadConvs() {
   const { data, error } = await sb.from("conversations").select("id,title,updated_at").order("updated_at", { ascending: false }).limit(100);
   if (error) console.error(error);
-  convs = data || [];
+  const fresh = data || [], local = convs.filter(l => !fresh.some(f => f.id === l.id));   // garde une conversation créée pendant le chargement
+  convs = [...local, ...fresh].sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
 }
 async function openConv(id) {
   if (generating || (cur && cur.id === id)) { closeSide(); return; }
@@ -369,11 +373,17 @@ async function removeConv(id) {
 }
 
 /* ---------- Affichage ---------- */
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");   // « eleve » trouve « élève »
+let query = "", searchHits = null, searchSeq = 0, searchTimer = 0;
 function renderList() {
   const list = $("list"); list.replaceChildren();
+  const nq = norm(query.trim());
+  let items = convs;
+  if (nq) items = convs.filter(c => norm(c.title).includes(nq) || (searchHits && searchHits.has(c.id)));
   if (!convs.length) return;
-  const lab = document.createElement("div"); lab.className = "lab"; lab.textContent = "Récentes"; list.appendChild(lab);
-  for (const c of convs) {
+  const lab = document.createElement("div"); lab.className = "lab"; lab.textContent = nq ? "Résultats" : "Récentes"; list.appendChild(lab);
+  if (!items.length) { const n = document.createElement("div"); n.className = "none"; n.textContent = "Aucune conversation trouvée."; list.appendChild(n); return; }
+  for (const c of items) {
     const row = document.createElement("div"); row.className = "ci" + (cur && cur.id === c.id ? " on" : "");
     const t = document.createElement("button"); t.className = "t"; t.textContent = c.title; t.onclick = () => openConv(c.id);
     const x = document.createElement("button"); x.className = "x"; x.textContent = "✕"; x.setAttribute("aria-label", "Supprimer");
@@ -381,6 +391,19 @@ function renderList() {
     row.append(t, x); list.appendChild(row);
   }
 }
+/* Recherche : titres tout de suite ; contenu des messages côté serveur (Supabase) un instant après la frappe */
+$("q").addEventListener("input", e => {
+  query = e.target.value; searchHits = null; renderList();
+  clearTimeout(searchTimer); const my = ++searchSeq, term = query.trim();
+  if (term.length < 2) return;
+  searchTimer = setTimeout(async () => {
+    try {
+      const { data, error } = await sb.rpc("search_conversations", { p_q: term });   // fonction SQL ajoutée dans alber-setup.sql
+      if (error || my !== searchSeq) return;
+      searchHits = new Set((data || []).map(r => r.id)); renderList();
+    } catch (err) { console.warn("recherche", err); }
+  }, 300);
+});
 function msgEl(role, content) {
   const d = document.createElement("div"); d.className = "m " + (role === "user" ? "u" : "a");
   const t = document.createElement("div"); t.className = "t";
@@ -637,9 +660,9 @@ async function cloudChat(messages, onText, kind = "chat") {
   const { data } = await sb.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Session expirée, reconnecte-toi.");
-  abortCtl = new AbortController();
+  const ctl = new AbortController(); if (kind === "chat") abortCtl = ctl;
   const r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
-    method: "POST", signal: abortCtl.signal,
+    method: "POST", signal: ctl.signal,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
     body: JSON.stringify({ messages, kind })
   });
