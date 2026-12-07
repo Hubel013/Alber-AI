@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index,follow">
+<title>Politique de confidentialité — Alber</title>
+<style>
+:root{--bg:#07111f;--text:#edf5ff;--muted:#9aacc1;--line:#263951;--accent:#6bd6f4;--card:#0d1a2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+a{color:var(--accent)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-size:14px}
+.brand{font-weight:700;letter-spacing:.2em;text-decoration:none;color:var(--text)}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:18px;margin:30px 0 8px;color:var(--accent)}
+.upd{color:var(--muted);font-size:13px;margin:0 0 18px}
+ul{padding-left:22px}li{margin:6px 0}
+.tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;display:block;overflow-x:auto}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--card)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="brand" href="./">ALBER</a><a href="./">← Retour à l’app</a></div>
+<h1>Politique de confidentialité</h1>
+<p class="upd">Dernière mise à jour : 6 décembre 2026</p>
+
+<p>Cette politique explique quels renseignements personnels Alber recueille, pourquoi, avec qui ils sont partagés et quels sont tes droits. Elle complète nos <a href="./#conditions" id="lt">Conditions d’utilisation</a>.</p>
+
+<h2>1. Qui est responsable</h2>
+<p>Alber est édité par son créateur (« nous »). Pour toute question sur tes renseignements personnels, utilise le contact indiqué à la fin de cette page.</p>
+
+<h2>2. Les renseignements que nous recueillons</h2>
+<ul>
+<li><b>Compte</b> : ton adresse courriel et ton mot de passe (conservé sous forme chiffrée par notre fournisseur d’authentification, nous ne le voyons pas). Si tu te connectes avec Google, nous recevons ton nom et ton courriel.</li>
+<li><b>Conversations</b> : les messages que tu écris, les réponses d’Alber et le titre de chaque conversation, pour afficher ton historique.</li>
+<li><b>Forfait et utilisation</b> : ton forfait (gratuit ou Pro) et le nombre de messages envoyés chaque jour, pour appliquer les limites.</li>
+<li><b>Abonnement</b> : si tu t’abonnes, Stripe nous transmet un identifiant client et l’état de ton abonnement. Nous ne recevons ni ne conservons ton numéro de carte.</li>
+<li><b>Position (facultatif)</b> : si tu demandes la météo sans nommer de ville et que tu autorises ta position, elle est utilisée pour cette requête seulement. Nous ne la conservons pas.</li>
+<li><b>Données techniques</b> : nos fournisseurs peuvent enregistrer des données techniques (adresse IP, type d’appareil, date et heure) pour faire fonctionner et sécuriser le service.</li>
+</ul>
+
+<h2>3. Pourquoi nous les utilisons</h2>
+<ul>
+<li>Créer ton compte et te connecter.</li>
+<li>Générer les réponses, les titres et les résumés.</li>
+<li>Conserver ton historique et appliquer les limites de messages.</li>
+<li>Gérer ton abonnement et ses paiements.</li>
+<li>Assurer la sécurité, prévenir les abus et corriger les problèmes.</li>
+</ul>
+<p>Nous ne vendons pas tes renseignements et nous n’affichons pas de publicité.</p>
+
+<h2>4. Avec qui ils sont partagés</h2>
+<p>Nous faisons appel à des fournisseurs pour faire fonctionner Alber. Chacun reçoit seulement ce dont il a besoin :</p>
+<table class="tbl">
+<tr><th>Fournisseur</th><th>Rôle</th><th>Ce qu’il reçoit</th></tr>
+<tr><td>Supabase</td><td>Base de données, comptes, fonctions serveur</td><td>Courriel, conversations, forfait, compteurs</td></tr>
+<tr><td>Groq</td><td>Génération des réponses dans Alber Lite</td><td>Les messages de la conversation en cours (réponses, titres, résumés)</td></tr>
+<tr><td>Stripe</td><td>Paiement des abonnements</td><td>Courriel et informations de paiement que tu saisis chez Stripe</td></tr>
+<tr><td>Google</td><td>Connexion avec Google (facultatif); flux Google Actualités</td><td>Ton compte Google si tu choisis ce mode; le sujet des nouvelles demandées</td></tr>
+<tr><td>Open-Meteo</td><td>Météo</td><td>La ville ou les coordonnées de ta demande</td></tr>
+<tr><td>Services de relais de flux (rss2json, allorigins)</td><td>Récupération des nouvelles</td><td>L’adresse du flux de nouvelles demandé</td></tr>
+<tr><td>GitHub Pages et réseaux de diffusion</td><td>Hébergement du site, des scripts et des modèles hors ligne</td><td>Données techniques de connexion (ex. adresse IP)</td></tr>
+</table>
+<p>Avec <b>Alber Max</b> et <b>Alber Code</b>, ton message est traité dans ton navigateur et n’est pas envoyé à un fournisseur d’IA. Le modèle lui-même est téléchargé depuis des serveurs tiers. Chaque fournisseur applique sa propre politique de confidentialité, que nous t’invitons à consulter. Nous pouvons aussi divulguer des renseignements si la loi l’exige.</p>
+
+<h2>5. Où sont-ils traités</h2>
+<p>Nos fournisseurs peuvent traiter tes renseignements à l’extérieur de ta province ou du Canada, notamment aux États-Unis. Ils sont alors soumis aux lois de ces endroits.</p>
+
+<h2>6. Combien de temps nous les gardons</h2>
+<ul>
+<li>Tes conversations sont conservées jusqu’à ce que tu les supprimes (croix à côté de chaque conversation) ou que ton compte soit fermé.</li>
+<li>Ton compte, ton forfait et tes compteurs de messages sont conservés tant que ton compte existe.</li>
+<li>À la fermeture du compte, nous supprimons tes renseignements, sauf ceux que la loi nous oblige à garder (par exemple, des registres de paiement chez Stripe).</li>
+</ul>
+
+<h2>7. Stockage dans ton navigateur</h2>
+<p>Alber utilise le stockage de ton navigateur pour te garder connecté, mémoriser le mode choisi et conserver en cache les modèles hors ligne. Nous n’utilisons ni témoin publicitaire ni outil de suivi. Tu peux effacer ces données dans les réglages de ton navigateur.</p>
+
+<h2>8. Sécurité</h2>
+<p>Les connexions se font en HTTPS. Des règles d’accès font que chaque utilisateur ne voit que ses propres conversations, et la clé de notre fournisseur d’IA reste côté serveur. Aucun système n’est parfaitement sûr : utilise un mot de passe unique et évite d’écrire des renseignements très sensibles (mots de passe, numéros de carte, dossiers médicaux) dans tes messages.</p>
+
+<h2>9. Tes droits</h2>
+<p>Tu peux demander à tout moment :</p>
+<ul>
+<li>d’accéder aux renseignements que nous avons sur toi, et d’en obtenir une copie;</li>
+<li>de faire corriger des renseignements inexacts;</li>
+<li>de faire supprimer ton compte et tes données;</li>
+<li>de retirer ton consentement à certains traitements.</li>
+</ul>
+<p>Écris-nous (voir « Contact »). Nous répondons dans un délai raisonnable, généralement dans les 30 jours. Tu peux aussi t’adresser à l’autorité de protection des renseignements personnels de ta région (au Québec, la Commission d’accès à l’information; ailleurs au Canada, le Commissariat à la protection de la vie privée du Canada).</p>
+
+<h2>10. Mineurs</h2>
+<p>Alber s’adresse aux personnes de 14 ans et plus. Si tu as moins de 18 ans, utilise-le avec l’accord d’un parent ou tuteur. Si nous apprenons que nous avons recueilli des renseignements d’un enfant de moins de 14 ans, nous les supprimons.</p>
+
+<h2>11. Changements</h2>
+<p>Nous pouvons modifier cette politique. La date de mise à jour est indiquée en haut. En cas de changement important, nous t’en informerons dans l’app.</p>
+
+<div id="contact"></div>
+
+<p class="note" style="margin-top:28px">Ce document est un modèle rédigé de bonne foi. Il ne constitue pas un avis juridique.</p>
+</main>
+<script>
+const CONTACT_EMAIL = "hbeliveau01@gmail.com";   // ← mets ici ton courriel de contact
+const c = document.getElementById("contact");
+if (CONTACT_EMAIL) {
+  c.innerHTML = '<h2>12. Contact</h2><p>Pour toute question ou demande : <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></p>';
+}
+document.getElementById("lt").addEventListener("click", e => { e.preventDefault(); location.href = "./?conditions"; });
+</script>
+</body>
+</html>

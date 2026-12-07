@@ -47,6 +47,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
 .ci button.x{padding:6px 10px;color:var(--muted);opacity:0}
 .ci:hover button.x,.ci.on button.x{opacity:1}
 @media (hover:none){.ci button.x{opacity:1}}
+#plan{padding:8px 12px;font-size:12px;color:var(--muted);line-height:1.5}#plan:empty{display:none}#plan a{color:#5ee7ff}#plan b{color:var(--text,#e6f1ff)}
 #me{border-top:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 #me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #me button{text-decoration:underline;color:var(--muted)}
@@ -95,6 +96,17 @@ input:focus,textarea:focus{border-color:var(--accent)}
 }
 @media (min-width:821px){#side.shut{display:none}}
   .t a{color:#5ee7ff;text-decoration:none}.t a:hover{text-decoration:underline}
+
+#terms{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}
+#terms .box{background:var(--card);border:1px solid var(--line);border-radius:16px;width:min(680px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #000a}
+#terms .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);font-size:16px}
+#terms .bar button{font-size:18px;padding:4px 10px;border-radius:8px}#terms .bar button:hover{background:var(--hover)}
+#tbody{overflow:auto;padding:6px 20px 20px;font-size:14px;line-height:1.6;color:var(--text)}
+#tbody h3{font-size:15px;margin:18px 0 6px;color:var(--accent)}#tbody p,#tbody ul{margin:6px 0}#tbody ul{padding-left:20px}
+#tbody .upd{color:var(--muted);font-size:12px}
+.legal{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 0;line-height:1.6}
+.legal a,#fine a{color:inherit;text-decoration:underline}
+.legal button,#fine button{text-decoration:underline;color:inherit;font:inherit;padding:0}
 </style>
 </head>
 <body>
@@ -109,6 +121,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
     <div class="row"><button id="login" class="btn">Se connecter</button><button id="signup" class="btn alt">Créer un compte</button></div>
     <button id="reset" class="link">Mot de passe oublié ?</button>
     <div id="err" role="alert"></div>
+    <p class="legal">En continuant, tu acceptes les <button type="button" data-terms>Conditions d’utilisation</button> et la <a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a>.</p>
   </div>
 </section>
 
@@ -116,6 +129,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
   <aside id="side">
     <div class="head"><button id="newc">✎ Nouvelle conversation</button></div>
     <div id="list"></div>
+    <div id="plan"></div>
     <div id="me"><span id="who"></span><button id="logout">Déconnexion</button></div>
   </aside>
   <div id="back"></div>
@@ -124,10 +138,12 @@ input:focus,textarea:focus{border-color:var(--accent)}
     <div id="scroll"><div id="msgs"></div></div>
     <div id="compwrap">
       <form id="comp"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
-      <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes.</p>
+      <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes. · <button type="button" data-terms>Conditions</button> · <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>
     </div>
   </main>
 </div>
+
+<div id="terms" class="hidden" role="dialog" aria-modal="true" aria-label="Conditions d’utilisation"><div class="box"><div class="bar"><b>Conditions d’utilisation</b><button id="tclose" type="button" aria-label="Fermer">✕</button></div><div id="tbody"></div></div></div>
 
 <script type="module">
 import * as webllm from "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
@@ -254,7 +270,7 @@ async function makeTitle(userText, answer) {
   ];
   try {
     let t = "";
-    if (MODES[loadedMode || modeKey].cloud) t = await cloudChat(prompt, () => {});
+    if (MODES[loadedMode || modeKey].cloud) t = await cloudChat(prompt, () => {}, "aux");
     else { const r = await engine.chat.completions.create({ messages: prompt, stream: false, temperature: 0.3, max_tokens: 20 }); t = r.choices[0]?.message?.content || ""; }
     t = t.replace(/["«»*#_`\n]/g, " ").replace(/\s+/g, " ").trim().replace(/[.!?…]+$/, "");
     return t.length >= 2 ? t.slice(0, 60) : null;
@@ -399,6 +415,130 @@ async function getNews(text) {
     top.map(i => "- [" + clean(i.title) + "](" + i.link + ")").join("\n");
 }
 
+/* ---------- Conditions d'utilisation ---------- */
+const CONTACT_EMAIL = "hbeliveau01@gmail.com";   // ← mets ici ton courriel de contact (affiché dans les conditions)
+const TERMS_HTML = `
+<p class="upd">Dernière mise à jour : 6 décembre 2026</p>
+<p>Bienvenue sur Alber. En créant un compte ou en utilisant Alber, tu acceptes ces conditions. Si tu n’es pas d’accord, n’utilise pas le service.</p>
+
+<h3>1. Le service</h3>
+<p>Alber est un assistant d’intelligence artificielle. Il propose : <b>Alber Lite</b> (réponses générées en ligne), et <b>Alber Max</b> et <b>Alber Code</b> (modèles téléchargés et exécutés dans ton navigateur). Il peut aussi afficher des nouvelles et la météo à partir de sources externes.</p>
+
+<h3>2. Ton compte</h3>
+<p>Tu dois avoir au moins 14 ans. Si tu as moins de 18 ans, utilise Alber avec l’accord d’un parent ou tuteur. Tu es responsable de la confidentialité de ton mot de passe et de l’activité de ton compte. Fournis une adresse courriel valide.</p>
+
+<h3>3. Utilisation acceptable</h3>
+<p>Tu t’engages à ne pas utiliser Alber pour :</p>
+<ul>
+<li>enfreindre la loi ou les droits d’autrui;</li>
+<li>produire du contenu illégal, haineux, harcelant, trompeur ou qui exploite des mineurs;</li>
+<li>créer des logiciels malveillants ou mener des cyberattaques;</li>
+<li>contourner les limites du service, l’automatiser de façon abusive ou le surcharger;</li>
+<li>te faire passer pour quelqu’un d’autre ou accéder à des comptes qui ne sont pas les tiens.</li>
+</ul>
+
+<h3>4. Les réponses de l’IA</h3>
+<p>Alber peut se tromper, inventer des informations ou donner des réponses incomplètes ou dépassées. <b>Vérifie les informations importantes.</b> Alber ne remplace pas un professionnel : ses réponses ne constituent pas des conseils médicaux, juridiques, financiers ou autres conseils professionnels. Les nouvelles et la météo viennent de sources tierces (par exemple Google Actualités et Open-Meteo) dont nous ne garantissons ni l’exactitude ni la disponibilité.</p>
+
+<h3>5. Forfaits et paiement</h3>
+<ul>
+<li><b>Gratuit</b> : nombre limité de messages Alber Lite par jour (actuellement 20). Alber Max et Alber Code, qui s’exécutent sur ton appareil, ne sont pas limités.</li>
+<li><b>Alber Pro</b> : 3 $ par mois, avec une limite quotidienne plus élevée. L’abonnement se renouvelle automatiquement chaque mois jusqu’à ce que tu l’annules.</li>
+<li>Le paiement est traité par <b>Stripe</b>. Nous ne voyons ni ne conservons ton numéro de carte. Les taxes applicables peuvent s’ajouter.</li>
+<li>Tu peux annuler à tout moment depuis le lien « Gérer l’abonnement » du menu. L’annulation prend effet à la fin de la période déjà payée. Sauf si la loi l’exige, la période en cours n’est pas remboursée.</li>
+<li>Nous pouvons modifier les limites ou les prix. Pour un abonné actif, un nouveau prix ne s’applique qu’après un préavis raisonnable.</li>
+</ul>
+
+<h3>6. Données et confidentialité</h3>
+<ul>
+<li><b>Ce que nous conservons</b> : ton adresse courriel, tes conversations (pour l’historique), ton forfait et le nombre de messages envoyés chaque jour. Tu peux supprimer une conversation avec la croix dans la liste.</li>
+<li><b>Alber Lite</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) pour générer la réponse, un titre ou un résumé.</li>
+<li><b>Alber Max et Alber Code</b> : ton message est traité dans ton navigateur et n’est pas envoyé à un fournisseur d’IA.</li>
+<li><b>Nouvelles et météo</b> : le sujet ou la ville que tu écris est envoyé à ces services pour obtenir les résultats. Si tu l’autorises, ta position approximative est utilisée pour la météo.</li>
+<li>Ne partage pas d’informations sensibles (mots de passe, numéros de carte, renseignements médicaux) dans tes messages.</li>
+<li>Le détail complet est dans notre <a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a>.</li>
+<li>Nous ne vendons pas tes données. Pour demander l’accès à tes données ou la suppression de ton compte, écris-nous (voir « Contact »).</li>
+</ul>
+
+<h3>7. Ton contenu et notre contenu</h3>
+<p>Tu conserves tes droits sur ce que tu écris. Tu nous autorises à le traiter uniquement pour faire fonctionner le service. Le nom Alber, le logo et le logiciel appartiennent à l’éditeur d’Alber. Tu es responsable de l’usage que tu fais des réponses générées.</p>
+
+<h3>8. Disponibilité et absence de garantie</h3>
+<p>Alber est fourni « tel quel », sans garantie de disponibilité continue, d’exactitude ou d’adaptation à un besoin précis. Le service peut être interrompu, modifié ou arrêté, notamment à cause de nos fournisseurs.</p>
+
+<h3>9. Limitation de responsabilité</h3>
+<p>Dans la mesure permise par la loi, l’éditeur d’Alber n’est pas responsable des dommages indirects ou de la perte de données ou de profits liés à l’utilisation du service. Rien dans ces conditions ne limite les droits que la loi te reconnaît comme consommateur.</p>
+
+<h3>10. Suspension et fermeture</h3>
+<p>Nous pouvons suspendre ou fermer un compte qui enfreint ces conditions. Tu peux cesser d’utiliser Alber et demander la suppression de ton compte à tout moment.</p>
+
+<h3>11. Modifications</h3>
+<p>Nous pouvons mettre à jour ces conditions. La date de mise à jour est indiquée en haut. Continuer à utiliser Alber après un changement signifie que tu l’acceptes.</p>
+
+<h3>12. Droit applicable</h3>
+<p>Ces conditions sont régies par les lois applicables dans la province canadienne où l’éditeur d’Alber est établi, sous réserve de tes droits de consommateur.</p>
+` + (CONTACT_EMAIL ? '<h3>Contact</h3><p>Pour toute question ou demande : <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></p>' : "");
+const termsEl = $("terms");
+const openTerms = () => { $("tbody").innerHTML = TERMS_HTML; termsEl.classList.remove("hidden"); $("tbody").scrollTop = 0; };
+const closeTerms = () => termsEl.classList.add("hidden");
+document.addEventListener("click", e => { if (e.target.closest("[data-terms]")) { e.preventDefault(); openTerms(); } else if (e.target === termsEl || e.target.closest("#tclose")) closeTerms(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeTerms(); });
+if (location.search.includes("conditions")) openTerms();
+
+/* ---------- Alber Lite (Groq via Supabase) + forfait ---------- */
+const STRIPE_LINK = "https://buy.stripe.com/test_00w9AMe9S1SQf310Xb08g00";   // ← colle ici ton Payment Link Stripe (https://buy.stripe.com/...)
+const PORTAL_URL = "https://billing.stripe.com/p/login/test_00w9AMe9S1SQf310Xb08g00";    // ← colle ici le lien du portail client Stripe (gérer / annuler)
+let abortCtl = null, plan = null;
+const proLink = () => STRIPE_LINK + (STRIPE_LINK.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email || "");
+function showPlan() {
+  const el = $("plan"); if (!el) return;
+  if (!plan) { el.textContent = ""; return; }
+  if (plan.pro) el.innerHTML = "<b>Alber Pro</b>" + (PORTAL_URL ? ' · <a href="' + PORTAL_URL + '" target="_blank" rel="noopener">Gérer l’abonnement</a>' : "");
+  else el.innerHTML = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + " messages Lite restants aujourd’hui" + (STRIPE_LINK ? ' · <a href="' + esc(proLink()) + '" target="_blank" rel="noopener">Passer à Pro : 3 $/mois</a>' : "");
+}
+async function loadPlan() {
+  try { const { data, error } = await sb.rpc("get_plan"); if (!error && data) { plan = data; showPlan(); } } catch (e) { console.warn("plan", e); }
+}
+function limitMsg() {
+  const n = plan?.limit || 20;
+  return "Tu as atteint la limite de <b>" + n + " messages gratuits</b> d’Alber Lite pour aujourd’hui. Elle revient demain." +
+    (STRIPE_LINK ? " Pour continuer maintenant, passe à <b>Alber Pro</b> pour 3 $/mois : <a href=\"" + esc(proLink()) + "\" target=\"_blank\" rel=\"noopener\">s’abonner</a>." : "") +
+    " Alber Max et Alber Code (hors ligne) restent illimités.";
+}
+async function cloudChat(messages, onText, kind = "chat") {
+  const { data } = await sb.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("Session expirée, reconnecte-toi.");
+  abortCtl = new AbortController();
+  const r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
+    method: "POST", signal: abortCtl.signal,
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ messages, kind })
+  });
+  if (r.status === 402) { const e = new Error("limite"); e.code = "limit"; throw e; }
+  if (!r.ok) {
+    if (r.status === 429) throw new Error("Service très sollicité, réessaie dans une minute.");
+    let d = ""; try { d = (await r.json()).error || ""; } catch {}
+    throw new Error("Service en ligne indisponible (" + r.status + (d ? " : " + d : "") + ").");
+  }
+  if (kind === "chat" && r.headers.get("x-limit")) {
+    const lim = +r.headers.get("x-limit"), rem = +r.headers.get("x-remaining");
+    plan = { pro: r.headers.get("x-pro") === "1", limit: lim, used: lim - rem }; showPlan();
+  }
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", acc = "";
+  try { for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i; while ((i = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith("data:")) continue;
+      const d = line.slice(5).trim(); if (d === "[DONE]") continue;
+      try { const t = JSON.parse(d).choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
+    }
+  } } catch (e) { if (e.name !== "AbortError") throw e; }
+  return acc;
+}
+
 /* ---------- Connecteurs intégrés : météo, heure ---------- */
 const WEATHER_RE = /(m[ée]t[ée]o|\bweather\b|\bforecast\b|pr[ée]visions? m[ée]t|il fait (beau|chaud|froid)|va-t-il (pleuvoir|neiger)|va (t-il )?(pleuvoir|neiger)|quel temps (fait|il fait)|il fait quel temps)/i;
 const TIME_RE = /(quelle heure|what time|quelle est la date|date d.aujourd|on est quel jour|quel jour (on est|sommes))/i;
@@ -472,7 +612,7 @@ async function ask() {
           const sm = await cloudChat([
             { role: "system", content: "Tu es Alber. À partir UNIQUEMENT de ces titres d’actualité, écris un résumé de 3 à 5 phrases, dans la langue de la question de l’utilisateur. N’ajoute aucun fait qui n’est pas dans les titres." },
             { role: "user", content: "Question : " + text + "\n\nTitres :\n- " + lastNewsTitles.join("\n- ") }
-          ], () => {});
+          ], () => {}, "aux");
           if (sm.trim()) acc = "**Résumé**\n" + sm.trim() + "\n\n" + acc;
         } catch (e) { console.warn("résumé", e); }
       }
@@ -499,7 +639,9 @@ async function ask() {
     }
     else { el.remove(); cur.messages.pop(); box.value = text; }
   } catch (e) {
-    el.style.color = ""; el.classList.add("err"); el.querySelector(".t").textContent = "Erreur : " + e.message;
+    el.style.color = "";
+    if (e.code === "limit") { el.querySelector(".t").innerHTML = limitMsg(); loadPlan(); }
+    else { el.classList.add("err"); el.querySelector(".t").textContent = "Erreur : " + e.message; }
     cur.messages.pop(); box.value = text; grow();
   }
   setGen(false); renderList(); box.focus();
@@ -525,6 +667,7 @@ async function enter(session) {
   if (user) {
     $("auth").classList.add("hidden"); $("app").classList.remove("hidden");
     $("who").textContent = user.email || "";
+    loadPlan();
     await loadConvs(); newConv(); loadModel();
   } else {
     convs = []; cur = null; $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); $("pass").value = "";
