@@ -330,7 +330,17 @@ async function openConv(id) {
   cur = { id: data.id, title: data.title, messages: data.messages || [] };
   renderAll(); closeSide();
 }
-async function persist(c = cur) {
+let pq = Promise.resolve();
+function persist(c = cur) { const p = pq.then(() => persistNow(c)); pq = p.catch(() => {}); return p; }   // écritures dans l'ordre
+function dropSaved(c) {   // retire une conversation déjà sauvegardée mais redevenue vide (envoi échoué)
+  pq = pq.then(async () => {
+    if (c.messages.length) return;
+    await sb.from("conversations").delete().eq("id", c.id);
+    convs = convs.filter(x => x.id !== c.id); renderList();
+  }).catch(() => {});
+}
+async function persistNow(c) {
+  if (!c.messages.length) return true;
   const row = { id: c.id, user_id: user.id, title: c.title, messages: c.messages.slice(-100), updated_at: new Date().toISOString() };
   const { error } = await sb.from("conversations").upsert(row);
   if (error) { console.error(error); if (cur === c) $("ttl").textContent = "⚠ Historique non sauvegardé : " + String(error.message).slice(0, 70); return false; }
@@ -340,7 +350,7 @@ async function persist(c = cur) {
 async function makeTitle(userText, answer) {
   const prompt = [
     { role: "system", content: "Donne un titre très court (2 à 5 mots, sans guillemets, sans point final) à cette conversation, dans la langue de l’utilisateur. Réponds uniquement par le titre." },
-    { role: "user", content: "Question : " + userText.slice(0, 300) + "\nRéponse : " + answer.slice(0, 300) }
+    { role: "user", content: "Question : " + userText.slice(0, 300) + (answer ? "\nRéponse : " + answer.slice(0, 300) : "") }
   ];
   try {
     let t = "";
@@ -534,7 +544,7 @@ const TERMS_HTML = `
 
 <h3>5. Forfaits et paiement</h3>
 <ul>
-<li><b>Gratuit</b> : nombre limité de messages Alber Lite par jour (actuellement 20). Alber Max et Alber Code ne sont pas inclus.</li>
+<li><b>Gratuit</b> : nombre limité de messages Alber Lite par jour (actuellement 25). Alber Max et Alber Code ne sont pas inclus.</li>
 <li><b>Alber Pro</b> : 3 $ par mois, avec une limite quotidienne plus élevée et l’accès à Alber Max et Alber Code. L’abonnement se renouvelle automatiquement chaque mois jusqu’à ce que tu l’annules.</li>
 <li>Le paiement est traité par <b>Stripe</b>. Nous ne voyons ni ne conservons ton numéro de carte. Les taxes applicables peuvent s’ajouter.</li>
 <li>Tu peux annuler à tout moment depuis « Réglages » (lien « Gérer ou annuler l’abonnement »). À la fin de la période payée, l’accès à Alber Max et Alber Code est retiré. L’annulation prend effet à la fin de la période déjà payée. Sauf si la loi l’exige, la période en cours n’est pas remboursée.</li>
@@ -619,7 +629,7 @@ async function enforceAccess() {
   else if (isPro()) warmup();
 }
 function limitMsg() {
-  const n = plan?.limit || 20;
+  const n = plan?.limit || 25;
   return "Tu as atteint la limite de <b>" + n + " messages gratuits</b> d’Alber Lite pour aujourd’hui. Elle revient demain." +
     (STRIPE_LINK ? " Pour continuer maintenant, passe à <b>Alber Pro</b> pour 3 $/mois (plus de messages, Alber Max et Alber Code) : <a href=\"" + esc(proLink()) + "\" target=\"_blank\" rel=\"noopener\">s’abonner</a>." : "");
 }
@@ -719,6 +729,11 @@ async function ask() {
   cur.messages.push({ role: "user", content: text });
   if (cur.messages.length === 1) cur.title = text.length > 48 ? text.slice(0, 48) + "…" : text;
   $("ttl").textContent = cur.title; renderMsgs();
+  const c0 = cur, first = cur.messages.length === 1, cloudNow = !!MODES[loadedMode || modeKey].cloud;
+  persist(c0);   // sauvegardée dès l'envoi : elle apparaît tout de suite dans la liste
+  if (first && cloudNow) makeTitle(text, "").then(async t => {   // titre généré tout de suite (en parallèle de la réponse)
+    if (!t) return; c0.title = t; if (cur === c0) $("ttl").textContent = t; await persist(c0);
+  });
   const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "Alber réfléchit…"; el.style.color = "var(--muted)"; msgs.appendChild(el);
   const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
   setGen(true); let acc = "";
@@ -752,16 +767,17 @@ async function ask() {
     if (acc.trim()) {
       cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc);
       const c = cur; await persist(c);
-      if (c.messages.length === 2) makeTitle(text, acc).then(async t => {
+      if (first && !cloudNow) makeTitle(text, acc).then(async t => {   // modèle local : titre une fois la réponse finie (le moteur est occupé avant)
         if (!t) return; c.title = t; await persist(c); if (cur === c) $("ttl").textContent = t;
       });
     }
-    else { el.remove(); cur.messages.pop(); box.value = text; }
+    else { el.remove(); cur.messages.pop(); box.value = text; dropSaved(cur); }
   } catch (e) {
     el.style.color = "";
     if (e.code === "limit") { el.querySelector(".t").innerHTML = limitMsg(); loadPlan(); }
     else { el.classList.add("err"); el.querySelector(".t").textContent = "Erreur : " + e.message; }
     cur.messages.pop(); box.value = text; grow();
+    if (cur.messages.length) persist(cur); else dropSaved(cur);
   }
   setGen(false); renderList(); box.focus();
 }
