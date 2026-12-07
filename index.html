@@ -150,6 +150,7 @@ button[data-terms],button[data-priv]{background:none;border:0;padding:0;font:inh
 .fcard .fh{display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}
 .fcard .fi{font-size:22px}.fcard .fn{flex:1;min-width:120px;overflow:hidden}.fcard .fn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcard .fn small{color:var(--muted);font-size:12px}
 .fb{background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.fb.p{background:var(--accent);color:var(--accent-t);border-color:transparent;font-weight:600}.fb:disabled{opacity:.5}
+.tact{padding:6px 0 0;text-align:right}.tbl td,.tbl th{white-space:normal}.tbl{min-width:max-content}
 .fcard .fview{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;max-height:320px}
 .fcard iframe{display:block;width:100%;height:320px;border:0;border-top:1px solid var(--line);background:#fff}
 </style>
@@ -254,7 +255,7 @@ const IDENTITY = "Tu t’appelles Alber. Tu es un assistant d’intelligence art
 const FILES = "Tu peux lire les fichiers que l’utilisateur joint (texte, code, PDF, Word, Excel) : leur contenu apparaît dans son message. " +
   "Tu peux aussi CRÉER des fichiers téléchargeables : écris le contenu complet dans un bloc de code dont la première ligne est ```file:nom.ext (exemple : ```file:rapport.docx). L’application affiche alors un bouton Télécharger. " +
   "Formats : texte et code (.txt .md .csv .json .html .svg .xml .py .js .css …), .pdf et .docx (contenu en Markdown simple : # titres, - listes, **gras**, tableaux avec |), .xlsx (contenu en CSV séparé par des virgules, première ligne = en-têtes). Pas de .pptx ni d’image : propose plutôt .html ou .svg. " +
-  "Crée un fichier quand l’utilisateur le demande (document, tableur, PDF, script à télécharger…), sinon réponds normalement. Un seul bloc par fichier, contenu complet, jamais de triple accent grave à l’intérieur du fichier, puis une courte phrase pour dire ce qu’il contient. Ne dis jamais que tu ne peux pas créer ou lire un fichier. ";
+  "Pour présenter des données, des comparaisons ou des listes de valeurs DANS la conversation, utilise un tableau Markdown (ligne d’en-têtes | a | b |, puis ligne |---|---|, puis les lignes) : il s’affiche comme un vrai tableau avec un bouton Excel. Crée un fichier quand l’utilisateur le demande (document, tableur, PDF, script à télécharger…), sinon réponds normalement. Un seul bloc par fichier, contenu complet, jamais de triple accent grave à l’intérieur du fichier, puis une courte phrase pour dire ce qu’il contient. Ne dis jamais que tu ne peux pas créer ou lire un fichier. ";
 const VISION = "Tu peux aussi voir les images jointes ; pour une vidéo, tu reçois quelques images extraites (le son n’est pas analysé). Décris et analyse ce que tu vois. ";
 const MODES = {
   cloud: {
@@ -327,12 +328,31 @@ $("logout").onclick = () => sb.auth.signOut();
 
 /* ---------- Mise en forme ---------- */
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+/* Tableaux Markdown (| a | b |) → vrais tableaux, avec bouton Excel */
+const inl = h => h.replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+const isRow = l => /^\s*\|.*\|\s*$/.test(l), isSep = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l) && l.includes("|");
+const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+function tableize(h) {
+  const L = h.split("\n"), out = [];
+  for (let i = 0; i < L.length; i++) {
+    if (isRow(L[i]) && i + 1 < L.length && isSep(L[i + 1])) {
+      const rows = [cells(L[i])]; i += 2;
+      while (i < L.length && isRow(L[i])) rows.push(cells(L[i++]));
+      i--;
+      const csv = rows.map(r => r.map(c => '"' + c.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\*\*|`/g, "").replace(/"/g, '""') + '"').join(",")).join("\n");
+      const id = hashStr("t" + csv); fstore.set(id, { name: "tableau.xlsx", body: csv });
+      const n = rows[0].length, row = (r, tag) => "<tr>" + Array.from({ length: n }, (_, k) => "<" + tag + ">" + inl(r[k] ?? "") + "</" + tag + ">").join("") + "</tr>";
+      out.push({ t: '<div class="tblw"><table class="tbl"><thead>' + row(rows[0], "th") + "</thead><tbody>" + rows.slice(1).map(r => row(r, "td")).join("") + '</tbody></table><div class="tact"><button type="button" class="fb" data-tdl="' + id + '">Télécharger (.xlsx)</button></div></div>' });
+    } else out.push(L[i]);
+  }
+  return out.reduce((a, x, k) => a + (k && typeof x === "string" && typeof out[k - 1] === "string" ? "\n" : "") + (typeof x === "string" ? x : x.t), "");
+}
 function md(src) {
   const slots = [];
   src = src.replace(FILE_RE, (all, name, body) => { slots.push(fileCard(name.trim(), body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
   return src.split("```").map((p, i) => {
     if (i % 2) { const nl = p.indexOf("\n"); return "<pre><code>" + esc((nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, "")) + "</code></pre>"; }
-    let h = esc(i ? p.replace(/^\n/, "") : p);
+    let h = tableize(esc(i ? p.replace(/^\n/, "") : p));
     return h.replace(/`([^`\n]+)`/g, "<code>$1</code>")
             .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
             .replace(/(^|\n)#{1,3} ([^\n]+)/g, "$1<strong>$2</strong>")
@@ -1087,6 +1107,8 @@ async function downloadFile(name, body) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 document.addEventListener("click", async e => {
+  const tb = e.target.closest("[data-tdl]");
+  if (tb) { const f = fstore.get(tb.dataset.tdl); if (!f) return; const old = tb.textContent; tb.disabled = true; tb.textContent = "Création…"; try { await downloadFile(f.name, f.body); } catch (err) { console.error(err); alert("Impossible de créer le fichier : " + (err.message || err)); } tb.disabled = false; tb.textContent = old; return; }
   const b = e.target.closest("[data-fdl],[data-fview],[data-fprev]"); if (!b) return;
   const card = b.closest(".fcard"), f = card && fstore.get(card.dataset.fid); if (!f) return;
   if (b.hasAttribute("data-fdl")) {
