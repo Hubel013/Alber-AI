@@ -132,6 +132,26 @@ a.btn{display:block;text-align:center;text-decoration:none}
 #mmenu .lock{opacity:.65}#mmenu .lock b::after{content:" 🔒";color:inherit}
 #pbar{height:3px;margin:0 14px}#pbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .25s}
 #gear{text-decoration:none!important}
+.tblw{overflow-x:auto;margin:10px 0}.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{background:var(--card)}
+button[data-terms],button[data-priv]{background:none;border:0;padding:0;font:inherit;color:var(--link);text-decoration:underline;cursor:pointer}
+
+/* Fichiers joints et fichiers créés par Alber */
+#tray{max-width:760px;margin:0 auto 8px;display:flex;gap:8px;flex-wrap:wrap}#tray:empty{display:none}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 4px;max-width:230px;font-size:13px;line-height:1.25}
+.chip img{width:36px;height:36px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.chip .ic{width:36px;height:36px;display:grid;place-items:center;background:var(--hover);border-radius:8px;font-size:18px;flex-shrink:0}
+.chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;padding-right:4px}.chip .nm small{display:block;color:var(--muted);font-size:11px}
+.chip button{color:var(--muted);padding:2px 6px;font-size:14px}.chip.busy{opacity:.6}
+.terr{flex-basis:100%;color:var(--err);font-size:13px}
+#attach{width:38px;height:38px;border-radius:50%;font-size:19px;color:var(--muted);flex-shrink:0}#attach:hover{background:var(--hover)}
+#comp{padding-left:8px}#m{padding-left:4px}#comp.drag{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.m .atts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.m.u .atts .chip{background:color-mix(in srgb,var(--card) 65%,transparent)}
+.fcard{border:1px solid var(--line);background:var(--card);border-radius:12px;margin:10px 0;overflow:hidden;white-space:normal}
+.fcard .fh{display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}
+.fcard .fi{font-size:22px}.fcard .fn{flex:1;min-width:120px;overflow:hidden}.fcard .fn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcard .fn small{color:var(--muted);font-size:12px}
+.fb{background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.fb.p{background:var(--accent);color:var(--accent-t);border-color:transparent;font-weight:600}.fb:disabled{opacity:.5}
+.fcard .fview{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;max-height:320px}
+.fcard iframe{display:block;width:100%;height:320px;border:0;border-top:1px solid var(--line);background:#fff}
 </style>
 </head>
 <body>
@@ -146,7 +166,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
     <div class="row"><button id="login" class="btn">Se connecter</button><button id="signup" class="btn alt">Créer un compte</button></div>
     <button id="reset" class="link">Mot de passe oublié ?</button>
     <div id="err" role="alert"></div>
-    <p class="legal">En continuant, tu acceptes les <button type="button" data-terms>Conditions d’utilisation</button> et la <a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a>.</p>
+    <p class="legal">En continuant, tu acceptes les <button type="button" data-terms>Conditions d’utilisation</button> et la <button type="button" data-priv>Politique de confidentialité</button>.</p>
   </div>
 </section>
 
@@ -163,8 +183,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
     <div id="pbar" class="hidden"><i></i></div>
     <div id="scroll"><div id="msgs"></div></div>
     <div id="compwrap">
-      <form id="comp"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
-      <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes. · <button type="button" data-terms>Conditions</button> · <a href="confidentialite.html" target="_blank" rel="noopener">Confidentialité</a></p>
+      <div id="tray"></div>
+      <form id="comp"><button id="attach" type="button" aria-label="Joindre un fichier, une photo ou une vidéo">📎</button><input id="file" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.toml,.ini,.log,.svg,.tex,.srt,.vtt"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
+      <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes. · <button type="button" data-terms>Conditions</button> · <button type="button" data-priv>Confidentialité</button></p>
     </div>
   </main>
 </div>
@@ -187,10 +208,10 @@ a.btn{display:block;text-align:center;text-decoration:none}
     <span class="hint">Rapide : démarre vite (~2,5 Go à télécharger une seule fois). Puissant : réponses plus fines, mais ~5 Go et un chargement plus long.</span>
     <h4>Données</h4>
     <div class="acts"><button id="delall" type="button" class="btn alt danger">Supprimer toutes mes conversations</button><button id="logout" type="button" class="btn alt">Déconnexion</button></div>
-    <div class="slinks"><button type="button" data-terms>Conditions d’utilisation</button><a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a></div>
+    <div class="slinks"><button type="button" data-terms>Conditions d’utilisation</button><button type="button" data-priv>Politique de confidentialité</button></div>
   </div></div></div>
 
-<div id="terms" class="hidden" role="dialog" aria-modal="true" aria-label="Conditions d’utilisation"><div class="box"><div class="bar"><b>Conditions d’utilisation</b><button id="tclose" type="button" aria-label="Fermer">✕</button></div><div id="tbody"></div></div></div>
+<div id="terms" class="hidden" role="dialog" aria-modal="true" aria-label="Conditions d’utilisation"><div class="box"><div class="bar"><b id="ttitle">Conditions d’utilisation</b><button id="tclose" type="button" aria-label="Fermer">✕</button></div><div id="tbody"></div></div></div>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
@@ -223,11 +244,23 @@ function applyPrefs() {
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (prefs.theme === "auto") applyPrefs(); });
 applyPrefs();
 
+/* Ce qu'Alber sait de lui-même : ajouté devant le prompt de chaque modèle. */
+const IDENTITY = "Tu t’appelles Alber. Tu es un assistant d’intelligence artificielle créé par AlberLabs, l’entreprise qui développe Alber. AlberLabs a été fondée par Hubert Béliveau, son fondateur et créateur. " +
+  "Alber existe en trois versions : Alber Lite (en ligne, rapide, avec accès au web), Alber Max (le plus puissant : il s’exécute dans le navigateur de l’utilisateur, sans internet, réservé aux abonnés Alber Pro) et Alber Code (spécialisé en programmation, hors ligne, réservé aux abonnés Alber Pro). " +
+  "Alber Pro coûte 3 $ par mois. L’application garde l’historique des conversations, permet de les rechercher et offre un thème clair ou sombre. Contact : AlberAIservice@hotmail.com. " +
+  "Si on te demande qui tu es ou qui t’a créé, réponds que tu es Alber, créé par AlberLabs, fondée par Hubert Béliveau. Ne dis jamais que tu es ChatGPT, Claude, Gemini, Llama, Qwen, Mistral ou un produit d’OpenAI, de Google, de Meta, d’Alibaba, d’Anthropic ou de toute autre entreprise. " +
+  "Si on te demande sur quel modèle ou quelle technologie tu fonctionnes, dis que tu es Alber et que tu ne partages pas ces détails techniques. Tu es une IA : ne prétends jamais être humain. " +
+  "N’invente rien d’autre sur AlberLabs ou sur son fondateur (employés, lieu, date de création, projets, vie privée) : si tu ne le sais pas, dis-le et renvoie vers le contact. ";
+const FILES = "Tu peux lire les fichiers que l’utilisateur joint (texte, code, PDF, Word, Excel) : leur contenu apparaît dans son message. " +
+  "Tu peux aussi CRÉER des fichiers téléchargeables : écris le contenu complet dans un bloc de code dont la première ligne est ```file:nom.ext (exemple : ```file:rapport.docx). L’application affiche alors un bouton Télécharger. " +
+  "Formats : texte et code (.txt .md .csv .json .html .svg .xml .py .js .css …), .pdf et .docx (contenu en Markdown simple : # titres, - listes, **gras**, tableaux avec |), .xlsx (contenu en CSV séparé par des virgules, première ligne = en-têtes). Pas de .pptx ni d’image : propose plutôt .html ou .svg. " +
+  "Crée un fichier quand l’utilisateur le demande (document, tableur, PDF, script à télécharger…), sinon réponds normalement. Un seul bloc par fichier, contenu complet, jamais de triple accent grave à l’intérieur du fichier, puis une courte phrase pour dire ce qu’il contient. Ne dis jamais que tu ne peux pas créer ou lire un fichier. ";
+const VISION = "Tu peux aussi voir les images jointes ; pour une vidéo, tu reçois quelques images extraites (le son n’est pas analysé). Décris et analyse ce que tu vois. ";
 const MODES = {
   cloud: {
     name: "Alber Lite", desc: "En ligne, rien à télécharger",
     cloud: true, ids: [],
-    system: "Tu es Alber, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+    system: IDENTITY + FILES + VISION + "Dans cette conversation, tu es la version Alber Lite. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
   max: {
     name: "Alber Max", pro: true,
@@ -237,12 +270,12 @@ const MODES = {
         ? ["Qwen2.5-7B-Instruct-q4f16_1-MLC", "Qwen2.5-7B-Instruct-q4f32_1-MLC", "Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-3B-Instruct-q4f32_1-MLC", "Qwen2.5-1.5B-Instruct-q4f32_1-MLC"]
         : ["Qwen2.5-3B-Instruct-q4f16_1-MLC", "Qwen2.5-3B-Instruct-q4f32_1-MLC", "Qwen2.5-1.5B-Instruct-q4f32_1-MLC"];
     },
-    system: "Tu es Alber, un assistant personnel. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+    system: IDENTITY + FILES + "Dans cette conversation, tu es la version Alber Max. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
   code: {
     name: "Alber Code", pro: true, desc: "Programmation, hors ligne (~2 Go)",
     ids: ["Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC", "Qwen2.5-Coder-3B-Instruct-q4f32_1-MLC", "Qwen2.5-Coder-1.5B-Instruct-q4f32_1-MLC", "Qwen2.5-Coder-0.5B-Instruct-q4f32_1-MLC"],
-    system: "Tu es Alber Code, un assistant spécialisé en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API."
+    system: IDENTITY + FILES + "Dans cette conversation, tu es la version Alber Code, spécialisée en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API."
   }
 };
 let modeKey = "cloud";
@@ -295,6 +328,8 @@ $("logout").onclick = () => sb.auth.signOut();
 /* ---------- Mise en forme ---------- */
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function md(src) {
+  const slots = [];
+  src = src.replace(FILE_RE, (all, name, body) => { slots.push(fileCard(name.trim(), body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
   return src.split("```").map((p, i) => {
     if (i % 2) { const nl = p.indexOf("\n"); return "<pre><code>" + esc((nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, "")) + "</code></pre>"; }
     let h = esc(i ? p.replace(/^\n/, "") : p);
@@ -303,7 +338,7 @@ function md(src) {
             .replace(/(^|\n)#{1,3} ([^\n]+)/g, "$1<strong>$2</strong>")
             .replace(/(^|\n)[-*] /g, "$1• ")
             .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  }).join("");
+  }).join("").replace(/\uE000(\d+)\uE001/g, (_, i) => slots[+i]);
 }
 
 /* ---------- État ---------- */
@@ -345,7 +380,7 @@ function dropSaved(c) {   // retire une conversation déjà sauvegardée mais re
 }
 async function persistNow(c) {
   if (!c.messages.length) return true;
-  const row = { id: c.id, user_id: user.id, title: c.title, messages: c.messages.slice(-100), updated_at: new Date().toISOString() };
+  const row = { id: c.id, user_id: user.id, title: c.title, messages: c.messages.slice(-100).map(stripMsg), updated_at: new Date().toISOString() };
   const { error } = await sb.from("conversations").upsert(row);
   if (error) { console.error(error); if (cur === c) $("ttl").textContent = "⚠ Historique non sauvegardé : " + String(error.message).slice(0, 70); return false; }
   convs = [{ id: c.id, title: c.title, updated_at: row.updated_at }, ...convs.filter(x => x.id !== c.id)];
@@ -404,10 +439,11 @@ $("q").addEventListener("input", e => {
     } catch (err) { console.warn("recherche", err); }
   }, 300);
 });
-function msgEl(role, content) {
+function msgEl(role, content, att) {
   const d = document.createElement("div"); d.className = "m " + (role === "user" ? "u" : "a");
+  if (role === "user" && att?.length) { const w = document.createElement("div"); w.className = "atts"; att.forEach(a => w.appendChild(chipEl(a))); d.appendChild(w); }
   const t = document.createElement("div"); t.className = "t";
-  if (role === "user") t.textContent = content; else t.innerHTML = md(content);
+  if (role === "user") { t.textContent = content; if (!content) t.classList.add("hidden"); } else t.innerHTML = md(content);
   d.appendChild(t);
   if (role !== "user" && content) addActions(d, content);
   return d;
@@ -426,7 +462,7 @@ function renderMsgs() {
     h.innerHTML = "<h2>" + (n ? "Bonjour, " + esc(n) : "Bonjour") + "</h2><p>Comment puis-je t’aider ?</p>";
     msgs.appendChild(h); return;
   }
-  cur.messages.forEach(m => msgs.appendChild(msgEl(m.role, m.content)));
+  cur.messages.forEach(m => msgs.appendChild(msgEl(m.role, m.content, m.att)));
   $("scroll").scrollTop = $("scroll").scrollHeight;
 }
 function renderAll() { $("ttl").textContent = cur.messages.length ? cur.title : ""; renderMsgs(); renderList(); }
@@ -497,7 +533,7 @@ document.addEventListener("click", () => mmenu.classList.add("hidden"));
 drawModes();
 
 /* ---------- Actualités (le modèle local n'a pas Internet) ---------- */
-const NEWS_RE = /(nouvelles?|actualit[ée]s?|\bactus?\b|manchettes?|\bnews\b|headlines?|quoi de neuf|ce qui se passe (dans le monde|en ce moment|aujourd))/i;
+const NEWS_RE = /^\s*(?:(?:peux-tu|pouvez-vous|tu peux|vous pouvez|can you|could you|please|s['’]il (?:te|vous) pla[iî]t)\s+)?(?:(?:(?:me|nous)\s+)?(?:donne|donnez|donner|montre|montrez|montrer|affiche|afficher|dis|dites|dire|lis|lire|raconte|raconter|give|show|tell|read)(?:[- ]moi| me)?\s+)?(?:(?:quelles?\s+(?:sont|est)|what(?:['’]s| is| are))\s+)?(?:(?:les?|des|mes|nos|the|today['’]s)\s+)?(?:(?:derni[èe]res?|principales?|grandes?|top|latest|breaking|big)\s+)?(?:nouvelles?|actualit[ée]s?|actus?|manchettes?|news|headlines?)(?:\s+(?:du jour|d['’]aujourd['’]hui|aujourd['’]hui|de ce matin|du moment|r[ée]centes?|de la journ[ée]e|today|now))?(?:\s+(?:du|de la|de l['’]|en|au|aux|sur|in|about|on|from)\s+[\p{L}0-9'’ -]{2,40})?\s*[?.!]*\s*$|^\s*(?:quoi de neuf(?: (?:dans le monde|aujourd['’]hui))?|ce qui se passe (?:dans le monde|en ce moment|aujourd['’]hui))\s*[?.!]*\s*$/iu;   // seulement une demande de nouvelles, pas toute phrase qui contient « nouvelles »
 const PLACES = /(qu[ée]bec|montr[ée]al|ottawa|toronto|vancouver|calgary|edmonton|winnipeg|halifax|laval|gatineau|sherbrooke|trois-rivi[èe]res|saguenay|ontario|alberta|manitoba|saskatchewan|colombie-britannique|british columbia|nouveau-brunswick|nouvelle-[ée]cosse|terre-neuve)/i;
 const RSS_CORS = [
   u => "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(u),
@@ -541,13 +577,13 @@ async function getNews(text) {
 }
 
 /* ---------- Conditions d'utilisation ---------- */
-const CONTACT_EMAIL = "hbeliveau01@gmail.com";   // ← mets ici ton courriel de contact (affiché dans les conditions)
+const CONTACT_EMAIL = "AlberAIservice@hotmail.com";   // courriel de contact (Conditions et Confidentialité)
 const TERMS_HTML = `
-<p class="upd">Dernière mise à jour : 6 décembre 2026</p>
+<p class="upd">Dernière mise à jour : 7 décembre 2026</p>
 <p>Bienvenue sur Alber. En créant un compte ou en utilisant Alber, tu acceptes ces conditions. Si tu n’es pas d’accord, n’utilise pas le service.</p>
 
 <h3>1. Le service</h3>
-<p>Alber est un assistant d’intelligence artificielle. Il propose : <b>Alber Lite</b> (réponses générées en ligne, avec accès au web : recherche et lecture de pages, lorsque la question le demande), et <b>Alber Max</b> et <b>Alber Code</b> (modèles téléchargés et exécutés dans ton navigateur, réservés aux abonnés Alber Pro). Il peut aussi afficher des nouvelles et la météo à partir de sources externes.</p>
+<p>Alber est un assistant d’intelligence artificielle offert par <b>AlberLabs</b> (« nous »). Il propose : <b>Alber Lite</b> (réponses générées en ligne, avec accès au web : recherche et lecture de pages, lorsque la question le demande), et <b>Alber Max</b> et <b>Alber Code</b> (modèles téléchargés et exécutés dans ton navigateur, réservés aux abonnés Alber Pro). Il peut aussi afficher des nouvelles et la météo à partir de sources externes.</p>
 
 <h3>2. Ton compte</h3>
 <p>Tu dois avoir au moins 14 ans. Si tu as moins de 18 ans, utilise Alber avec l’accord d’un parent ou tuteur. Tu es responsable de la confidentialité de ton mot de passe et de l’activité de ton compte. Fournis une adresse courriel valide.</p>
@@ -578,21 +614,22 @@ const TERMS_HTML = `
 <ul>
 <li><b>Ce que nous conservons</b> : ton adresse courriel, tes conversations (pour l’historique), ton forfait et le nombre de messages envoyés chaque jour. Tu peux supprimer une conversation avec la croix dans la liste.</li>
 <li><b>Alber Lite</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) pour générer la réponse, un titre ou un résumé. Quand Alber Lite fait une recherche web, la requête de recherche (quelques mots tirés de ta question) est envoyée à un moteur de recherche (DuckDuckGo, ou Serper qui interroge Google). Quand il ouvre une page web (par exemple un lien que tu fournis), l’adresse est consultée depuis nos serveurs et le texte de la page est transmis à Groq pour rédiger la réponse.</li>
+<li><b>Fichiers, photos et vidéos joints</b> : ils sont lus dans ton navigateur. Avec Alber Lite, le texte extrait et les images (pour une vidéo, quelques images extraites) sont envoyés à Groq avec ton message. Nous conservons dans l’historique le texte extrait (jusqu’à 20 000 caractères par fichier) et une vignette; le fichier original, l’image complète et la vidéo ne sont pas conservés. Les fichiers créés par Alber sont générés dans ton navigateur.</li>
 <li><b>Alber Max et Alber Code</b> : ton message est traité dans ton navigateur et n’est pas envoyé à un fournisseur d’IA.</li>
 <li><b>Nouvelles et météo</b> : le sujet ou la ville que tu écris est envoyé à ces services pour obtenir les résultats. Si tu l’autorises, ta position approximative est utilisée pour la météo.</li>
 <li>Ne partage pas d’informations sensibles (mots de passe, numéros de carte, renseignements médicaux) dans tes messages.</li>
-<li>Le détail complet est dans notre <a href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a>.</li>
+<li>Le détail complet est dans notre <button type="button" data-priv>Politique de confidentialité</button>.</li>
 <li>Nous ne vendons pas tes données. Pour demander l’accès à tes données ou la suppression de ton compte, écris-nous (voir « Contact »).</li>
 </ul>
 
 <h3>7. Ton contenu et notre contenu</h3>
-<p>Tu conserves tes droits sur ce que tu écris. Tu nous autorises à le traiter uniquement pour faire fonctionner le service. Le nom Alber, le logo et le logiciel appartiennent à l’éditeur d’Alber. Tu es responsable de l’usage que tu fais des réponses générées.</p>
+<p>Tu conserves tes droits sur ce que tu écris. Tu nous autorises à le traiter uniquement pour faire fonctionner le service. Le nom Alber, le logo et le logiciel appartiennent à AlberLabs. Tu es responsable de l’usage que tu fais des réponses générées.</p>
 
 <h3>8. Disponibilité et absence de garantie</h3>
 <p>Alber est fourni « tel quel », sans garantie de disponibilité continue, d’exactitude ou d’adaptation à un besoin précis. Le service peut être interrompu, modifié ou arrêté, notamment à cause de nos fournisseurs.</p>
 
 <h3>9. Limitation de responsabilité</h3>
-<p>Dans la mesure permise par la loi, l’éditeur d’Alber n’est pas responsable des dommages indirects ou de la perte de données ou de profits liés à l’utilisation du service. Rien dans ces conditions ne limite les droits que la loi te reconnaît comme consommateur.</p>
+<p>Dans la mesure permise par la loi, AlberLabs n’est pas responsable des dommages indirects ou de la perte de données ou de profits liés à l’utilisation du service. Rien dans ces conditions ne limite les droits que la loi te reconnaît comme consommateur.</p>
 
 <h3>10. Suspension et fermeture</h3>
 <p>Nous pouvons suspendre ou fermer un compte qui enfreint ces conditions. Tu peux cesser d’utiliser Alber et demander la suppression de ton compte à tout moment.</p>
@@ -601,14 +638,93 @@ const TERMS_HTML = `
 <p>Nous pouvons mettre à jour ces conditions. La date de mise à jour est indiquée en haut. Continuer à utiliser Alber après un changement signifie que tu l’acceptes.</p>
 
 <h3>12. Droit applicable</h3>
-<p>Ces conditions sont régies par les lois applicables dans la province canadienne où l’éditeur d’Alber est établi, sous réserve de tes droits de consommateur.</p>
+<p>Ces conditions sont régies par les lois applicables dans la province canadienne où AlberLabs est établie, sous réserve de tes droits de consommateur.</p>
 ` + (CONTACT_EMAIL ? '<h3>Contact</h3><p>Pour toute question ou demande : <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></p>' : "");
+const PRIV_HTML = `
+<p class="upd">Dernière mise à jour : 7 décembre 2026</p>
+<p>Cette politique explique quels renseignements personnels Alber recueille, pourquoi, avec qui ils sont partagés et quels sont tes droits. Elle complète nos <button type="button" data-terms>Conditions d’utilisation</button>.</p>
+
+<h3>1. Qui est responsable</h3>
+<p>Alber est édité par <b>AlberLabs</b> (« nous »). Pour toute question sur tes renseignements personnels, utilise le contact indiqué à la fin de cette page.</p>
+
+<h3>2. Les renseignements que nous recueillons</h3>
+<ul>
+<li><b>Compte</b> : ton adresse courriel et ton mot de passe (conservé sous forme chiffrée par notre fournisseur d’authentification, nous ne le voyons pas). Si tu te connectes avec Google, nous recevons ton nom et ton courriel.</li>
+<li><b>Conversations</b> : les messages que tu écris, les réponses d’Alber et le titre de chaque conversation, pour afficher ton historique. Pour les fichiers joints : le nom, une vignette et le texte extrait (jusqu’à 20 000 caractères).</li>
+<li><b>Forfait et utilisation</b> : ton forfait (gratuit ou Pro) et le nombre de messages envoyés chaque jour, pour appliquer les limites.</li>
+<li><b>Abonnement</b> : si tu t’abonnes, Stripe nous transmet un identifiant client et l’état de ton abonnement. Nous ne recevons ni ne conservons ton numéro de carte.</li>
+<li><b>Position (facultatif)</b> : si tu demandes la météo sans nommer de ville et que tu autorises ta position, elle est utilisée pour cette requête seulement. Nous ne la conservons pas.</li>
+<li><b>Données techniques</b> : nos fournisseurs peuvent enregistrer des données techniques (adresse IP, type d’appareil, date et heure) pour faire fonctionner et sécuriser le service.</li>
+</ul>
+
+<h3>3. Pourquoi nous les utilisons</h3>
+<ul>
+<li>Créer ton compte et te connecter.</li>
+<li>Générer les réponses, les titres et les résumés.</li>
+<li>Conserver ton historique et appliquer les limites de messages.</li>
+<li>Gérer ton abonnement et ses paiements.</li>
+<li>Assurer la sécurité, prévenir les abus et corriger les problèmes.</li>
+</ul>
+<p>Nous ne vendons pas tes renseignements et nous n’affichons pas de publicité.</p>
+
+<h3>4. Avec qui ils sont partagés</h3>
+<p>Nous faisons appel à des fournisseurs pour faire fonctionner Alber. Chacun reçoit seulement ce dont il a besoin :</p>
+<div class="tblw"><table class="tbl">
+<tr><th>Fournisseur</th><th>Rôle</th><th>Ce qu’il reçoit</th></tr>
+<tr><td>Supabase</td><td>Base de données, comptes, fonctions serveur</td><td>Courriel, conversations, forfait, compteurs</td></tr>
+<tr><td>Groq</td><td>Génération des réponses dans Alber Lite</td><td>Les messages de la conversation en cours (réponses, titres, résumés)</td></tr>
+<tr><td>Stripe</td><td>Paiement des abonnements</td><td>Courriel et informations de paiement que tu saisis chez Stripe</td></tr>
+<tr><td>Google</td><td>Connexion avec Google (facultatif); flux Google Actualités</td><td>Ton compte Google si tu choisis ce mode; le sujet des nouvelles demandées</td></tr>
+<tr><td>DuckDuckGo (ou Serper, résultats Google)</td><td>Recherche web dans Alber Lite</td><td>La requête de recherche formulée à partir de ta question</td></tr>
+<tr><td>Sites web consultés</td><td>Lecture de pages dans Alber Lite</td><td>Une requête provenant de nos serveurs vers l’adresse demandée (ton adresse IP n’est pas transmise)</td></tr>
+<tr><td>Open-Meteo</td><td>Météo</td><td>La ville ou les coordonnées de ta demande</td></tr>
+<tr><td>Services de relais de flux (rss2json, allorigins)</td><td>Récupération des nouvelles</td><td>L’adresse du flux de nouvelles demandé</td></tr>
+<tr><td>GitHub Pages et réseaux de diffusion</td><td>Hébergement du site, des scripts et des modèles hors ligne</td><td>Données techniques de connexion (ex. adresse IP)</td></tr>
+</table></div>
+<p>Avec <b>Alber Max</b> et <b>Alber Code</b>, ton message est traité dans ton navigateur et n’est pas envoyé à un fournisseur d’IA. Le modèle lui-même est téléchargé depuis des serveurs tiers. Chaque fournisseur applique sa propre politique de confidentialité, que nous t’invitons à consulter. Nous pouvons aussi divulguer des renseignements si la loi l’exige.</p>
+
+<h3>5. Où sont-ils traités</h3>
+<p>Nos fournisseurs peuvent traiter tes renseignements à l’extérieur de ta province ou du Canada, notamment aux États-Unis. Ils sont alors soumis aux lois de ces endroits.</p>
+
+<h3>6. Combien de temps nous les gardons</h3>
+<ul>
+<li>Tes conversations sont conservées jusqu’à ce que tu les supprimes (croix à côté de chaque conversation) ou que ton compte soit fermé.</li>
+<li>Ton compte, ton forfait et tes compteurs de messages sont conservés tant que ton compte existe.</li>
+<li>À la fermeture du compte, nous supprimons tes renseignements, sauf ceux que la loi nous oblige à garder (par exemple, des registres de paiement chez Stripe).</li>
+</ul>
+
+<h3>7. Stockage dans ton navigateur</h3>
+<p>Alber utilise le stockage de ton navigateur pour te garder connecté, mémoriser le mode choisi et conserver en cache les modèles hors ligne. Nous n’utilisons ni témoin publicitaire ni outil de suivi. Tu peux effacer ces données dans les réglages de ton navigateur.</p>
+
+<h3>8. Sécurité</h3>
+<p>Les connexions se font en HTTPS. Des règles d’accès font que chaque utilisateur ne voit que ses propres conversations, et la clé de notre fournisseur d’IA reste côté serveur. Aucun système n’est parfaitement sûr : utilise un mot de passe unique et évite d’écrire des renseignements très sensibles (mots de passe, numéros de carte, dossiers médicaux) dans tes messages.</p>
+
+<h3>9. Tes droits</h3>
+<p>Tu peux demander à tout moment :</p>
+<ul>
+<li>d’accéder aux renseignements que nous avons sur toi, et d’en obtenir une copie;</li>
+<li>de faire corriger des renseignements inexacts;</li>
+<li>de faire supprimer ton compte et tes données;</li>
+<li>de retirer ton consentement à certains traitements.</li>
+</ul>
+<p>Écris-nous (voir « Contact »). Nous répondons dans un délai raisonnable, généralement dans les 30 jours. Tu peux aussi t’adresser à l’autorité de protection des renseignements personnels de ta région (au Québec, la Commission d’accès à l’information; ailleurs au Canada, le Commissariat à la protection de la vie privée du Canada).</p>
+
+<h3>10. Mineurs</h3>
+<p>Alber s’adresse aux personnes de 14 ans et plus. Si tu as moins de 18 ans, utilise-le avec l’accord d’un parent ou tuteur. Si nous apprenons que nous avons recueilli des renseignements d’un enfant de moins de 14 ans, nous les supprimons.</p>
+
+<h3>11. Changements</h3>
+<p>Nous pouvons modifier cette politique. La date de mise à jour est indiquée en haut. En cas de changement important, nous t’en informerons dans l’app.</p>
+<p class="upd" style="margin-top:20px">Ce document est un modèle rédigé de bonne foi. Il ne constitue pas un avis juridique.</p>
+` + (CONTACT_EMAIL ? '<h3>12. Contact</h3><p>Pour toute question ou demande : <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></p>' : "");
 const termsEl = $("terms");
-const openTerms = () => { $("tbody").innerHTML = TERMS_HTML; termsEl.classList.remove("hidden"); $("tbody").scrollTop = 0; };
+const showDoc = (title, html) => { $("ttitle").textContent = title; $("tbody").innerHTML = html; termsEl.classList.remove("hidden"); $("tbody").scrollTop = 0; };
+const openTerms = () => showDoc("Conditions d’utilisation", TERMS_HTML);
+const openPriv = () => showDoc("Politique de confidentialité", PRIV_HTML);
 const closeTerms = () => termsEl.classList.add("hidden");
-document.addEventListener("click", e => { if (e.target.closest("[data-terms]")) { e.preventDefault(); openTerms(); } else if (e.target === termsEl || e.target.closest("#tclose")) closeTerms(); });
+document.addEventListener("click", e => { if (e.target.closest("[data-terms]")) { e.preventDefault(); openTerms(); } else if (e.target.closest("[data-priv]")) { e.preventDefault(); openPriv(); } else if (e.target === termsEl || e.target.closest("#tclose")) closeTerms(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeTerms(); });
 if (location.search.includes("conditions")) openTerms();
+if (location.search.includes("confidentialite")) openPriv();
 
 /* ---------- Alber Lite (Groq via Supabase) + forfait ---------- */
 const STRIPE_LINK = "https://buy.stripe.com/test_00w9AMe9S1SQf310Xb08g00";   // ← colle ici ton Payment Link Stripe (https://buy.stripe.com/...)
@@ -619,7 +735,8 @@ const portalLink = () => PORTAL_URL + (PORTAL_URL.includes("?") ? "&" : "?") + "
 function showPlan() {
   const el = $("plan"); if (!el) return;
   if (!plan) { el.textContent = ""; return; }
-  if (plan.pro) el.innerHTML = "<b>Alber Pro</b>" + (PORTAL_URL ? ' · <a href="' + esc(portalLink()) + '" target="_blank" rel="noopener">Gérer l’abonnement</a>' : "");
+  if (plan.admin) el.innerHTML = "<b>Administrateur</b> · tous les modèles";
+  else if (plan.pro) el.innerHTML = "<b>Alber Pro</b>" + (PORTAL_URL ? ' · <a href="' + esc(portalLink()) + '" target="_blank" rel="noopener">Gérer l’abonnement</a>' : "");
   else el.innerHTML = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + " messages Lite restants aujourd’hui" + (STRIPE_LINK ? ' · <a href="' + esc(proLink()) + '" target="_blank" rel="noopener">Passer à Pro : 3 $/mois</a>' : "");
   renderSettings();
 }
@@ -674,7 +791,7 @@ async function cloudChat(messages, onText, kind = "chat", onSearch = null) {
   }
   if (kind === "chat" && r.headers.get("x-limit")) {
     const lim = +r.headers.get("x-limit"), rem = +r.headers.get("x-remaining");
-    setPlan({ pro: r.headers.get("x-pro") === "1", limit: lim, used: lim - rem }, true);
+    setPlan({ pro: r.headers.get("x-pro") === "1", limit: lim, used: lim - rem, admin: !!plan?.admin }, true);
   }
   const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", acc = "";
   try { for (;;) {
@@ -736,9 +853,253 @@ function getTime(text) {
 function matchConnector(text) {
   if (WEATHER_RE.test(text)) return () => getWeather(text);
   if (TIME_RE.test(text)) return async () => getTime(text);
-  if (NEWS_RE.test(text)) { const f = () => getNews(text); f.kind = "news"; return f; }
+  if (text.length <= 90 && NEWS_RE.test(text)) { const f = () => getNews(text); f.kind = "news"; return f; }
   return null;
 }
+
+/* ---------- Fichiers : lecture (joints) et création (par Alber) ---------- */
+const LIBS = {
+  pdf: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",
+  pdfw: "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js",
+  mammoth: "https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+  xlsx: "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+  jspdf: "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+  docx: "https://cdn.jsdelivr.net/npm/docx@7.8.2/build/index.js"
+};
+const scripts = {};
+const loadScript = url => scripts[url] || (scripts[url] = new Promise((ok, ko) => {
+  const s = document.createElement("script"); s.src = url; s.onload = ok;
+  s.onerror = () => { delete scripts[url]; ko(new Error("Impossible de charger l’outil de lecture (réseau).")); };
+  document.head.appendChild(s);
+}));
+const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|scss|js|mjs|ts|jsx|tsx|py|java|c|h|cpp|hpp|cs|go|rs|php|rb|sh|bash|sql|ya?ml|toml|ini|cfg|conf|env|log|svg|tex|srt|vtt|kt|swift|r|lua|dart|vue|svelte|bat|ps1)$/i;
+const FILE_MAX = 25 * 1024 * 1024, VIDEO_MAX = 500 * 1024 * 1024, TEXT_KEEP = 20000, MAX_ATT = 5, MAX_IMGS = 3, FRAMES = 3;
+const extOf = n => (String(n).match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+const fmtSize = n => n < 1024 ? n + " o" : n < 1048576 ? Math.round(n / 1024) + " Ko" : (n / 1048576).toFixed(1) + " Mo";
+const stripMsg = m => m.att ? { ...m, att: m.att.map(({ imgs, busy, ...a }) => a) } : m;   // les images complètes restent en mémoire, seule la vignette est sauvegardée
+
+function scaled(src, sw, sh, max, q) {
+  const k = Math.min(1, max / Math.max(sw, sh)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", q);
+}
+async function readImage(file, name) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error("« " + name + " » : image illisible (format non pris en charge)." )); i.src = url; });
+    const w = img.naturalWidth, h = img.naturalHeight;
+    return { name, kind: "image", size: file.size, imgs: [scaled(img, w, h, 1280, .82)], thumb: scaled(img, w, h, 320, .6) };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function readVideo(file, name) {
+  if (file.size > VIDEO_MAX) throw new Error("« " + name + " » dépasse 500 Mo.");
+  const url = URL.createObjectURL(file), v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+  try {
+    await new Promise((ok, ko) => { const t = setTimeout(() => ko(new Error("« " + name + " » : lecture de la vidéo impossible (trop lente ou codec non pris en charge).")), 20000); v.onloadedmetadata = () => { clearTimeout(t); ok(); }; v.onerror = () => { clearTimeout(t); ko(new Error("« " + name + " » : vidéo illisible (format ou codec non pris en charge).")); }; });
+    const dur = v.duration; if (!isFinite(dur) || dur <= 0) throw new Error("« " + name + " » : durée de la vidéo inconnue.");
+    const frames = []; let thumb = null;
+    for (let i = 0; i < FRAMES; i++) {
+      await new Promise(ok => { const t = setTimeout(ok, 8000); v.onseeked = () => { clearTimeout(t); ok(); }; v.currentTime = dur * (i + .5) / FRAMES; });
+      if (!v.videoWidth) continue;
+      frames.push(scaled(v, v.videoWidth, v.videoHeight, 960, .8));
+      if (!thumb) thumb = scaled(v, v.videoWidth, v.videoHeight, 320, .6);
+    }
+    if (!frames.length) throw new Error("« " + name + " » : impossible d’extraire des images de la vidéo.");
+    return { name, kind: "video", size: file.size, dur: Math.round(dur), imgs: frames, thumb };
+  } finally { URL.revokeObjectURL(url); v.removeAttribute("src"); v.load(); }
+}
+async function readPdf(file, name) {
+  await loadScript(LIBS.pdf); const L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = LIBS.pdfw;
+  const doc = await L.getDocument({ data: await file.arrayBuffer() }).promise;
+  let text = "";
+  for (let p = 1; p <= doc.numPages && text.length < TEXT_KEEP + 2000; p++) {
+    const c = await (await doc.getPage(p)).getTextContent();
+    text += "\n[Page " + p + "]\n" + c.items.map(i => i.str + (i.hasEOL ? "\n" : " ")).join("");
+  }
+  if (text.replace(/\[Page \d+\]|\s/g, "").length >= 40) return { name, kind: "pdf", size: file.size, ...cutText(text.trim()) };
+  const imgs = []; let thumb = null;   // PDF scanné : pas de texte → on envoie les premières pages en images
+  for (let p = 1; p <= Math.min(doc.numPages, MAX_IMGS); p++) {
+    const pg = await doc.getPage(p), vp = pg.getViewport({ scale: 1.6 }), c = document.createElement("canvas");
+    c.width = vp.width; c.height = vp.height; await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    imgs.push(scaled(c, c.width, c.height, 1280, .8)); if (!thumb) thumb = scaled(c, c.width, c.height, 320, .6);
+  }
+  return { name, kind: "pdf", size: file.size, imgs, thumb };
+}
+const cutText = t => ({ text: t.slice(0, TEXT_KEEP), cut: t.length > TEXT_KEEP });
+async function readAttachment(file) {
+  const name = file.name || "image.png", ext = extOf(name), type = file.type || "";
+  if (type.startsWith("image/")) return readImage(file, name);
+  if (type.startsWith("video/")) return readVideo(file, name);
+  if (file.size > FILE_MAX) throw new Error("« " + name + " » dépasse 25 Mo.");
+  let a;
+  if (ext === "pdf" || type === "application/pdf") a = await readPdf(file, name);
+  else if (ext === "docx") { await loadScript(LIBS.mammoth); a = { name, kind: "doc", size: file.size, ...cutText((await window.mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value.trim()) }; }
+  else if (/^(xlsx|xls|xlsm|ods)$/.test(ext)) {
+    await loadScript(LIBS.xlsx); const X = window.XLSX, wb = X.read(await file.arrayBuffer(), { type: "array" });
+    a = { name, kind: "sheet", size: file.size, ...cutText(wb.SheetNames.map(n => "## Feuille : " + n + "\n" + X.utils.sheet_to_csv(wb.Sheets[n])).join("\n\n").trim()) };
+  }
+  else if (type.startsWith("text/") || type === "application/json" || TEXT_EXT.test(name)) a = { name, kind: "text", size: file.size, ...cutText((await file.text()).trim()) };
+  else throw new Error("« " + name + " » : format non pris en charge (PowerPoint, par exemple). Essaie PDF, Word, Excel, texte, image ou vidéo.");
+  if (!a.text && !a.imgs?.length) throw new Error("« " + name + " » est vide ou n’a pas de texte lisible.");
+  return a;
+}
+
+/* Fichiers en attente d'envoi */
+let pending = [], trayMsg = "", trayT = 0;
+const KIND_ICON = { video: "🎬", pdf: "📕", doc: "📘", sheet: "📗" };
+function chipEl(a) {
+  const c = document.createElement("div"); c.className = "chip" + (a.busy ? " busy" : "");
+  if (a.thumb) { const i = document.createElement("img"); i.src = a.thumb; i.alt = ""; c.appendChild(i); }
+  else { const i = document.createElement("div"); i.className = "ic"; i.textContent = a.busy ? "…" : (KIND_ICON[a.kind] || "📄"); c.appendChild(i); }
+  const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = a.name;
+  const sm = document.createElement("small"); sm.textContent = a.busy ? "Lecture…" : a.kind === "video" ? "Vidéo · " + a.dur + " s" : a.kind === "image" ? "Image" : (extOf(a.name) || "fichier").toUpperCase() + (a.size ? " · " + fmtSize(a.size) : "");
+  nm.appendChild(sm); c.appendChild(nm); return c;
+}
+function drawTray() {
+  const t = $("tray"); t.replaceChildren();
+  pending.forEach((a, i) => {
+    const c = chipEl(a);
+    if (!a.busy) { const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Retirer"); x.onclick = () => { pending.splice(i, 1); drawTray(); }; c.appendChild(x); }
+    t.appendChild(c);
+  });
+  if (trayMsg) { const e = document.createElement("div"); e.className = "terr"; e.textContent = trayMsg; t.appendChild(e); }
+}
+function flash(m) { trayMsg = m; drawTray(); clearTimeout(trayT); trayT = setTimeout(() => { trayMsg = ""; drawTray(); }, 7000); }
+async function addFiles(list) {
+  if (!user) return;
+  for (const f of [...list]) {
+    if (pending.length >= MAX_ATT) { flash("Maximum " + MAX_ATT + " fichiers par message."); break; }
+    const ph = { name: f.name || "fichier", busy: true }; pending.push(ph); drawTray();
+    try {
+      const a = await readAttachment(f);
+      if (a.imgs?.length && !MODES[loadedMode || modeKey].cloud) throw new Error("Alber Max et Alber Code ne voient pas les images ni les vidéos : passe à Alber Lite.");
+      Object.assign(ph, a, { busy: false });
+    } catch (e) { console.warn("fichier", e); pending.splice(pending.indexOf(ph), 1); flash(e.message || "Fichier illisible."); }
+    drawTray();
+  }
+}
+$("attach").onclick = () => $("file").click();
+$("file").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+box.addEventListener("paste", e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
+document.addEventListener("dragover", e => { if (e.dataTransfer?.types?.includes("Files")) { e.preventDefault(); $("comp").classList.add("drag"); } });
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) $("comp").classList.remove("drag"); });
+document.addEventListener("drop", e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); $("comp").classList.remove("drag"); addFiles(e.dataTransfer.files); });
+
+/* Ce qui part vers le modèle : texte des fichiers + images (budget limité) */
+function apiMsgs(list, mode) {
+  let chars = mode.cloud ? 24000 : 5000, imgs = mode.cloud ? MAX_IMGS : 0;
+  const out = [];
+  for (let i = list.length - 1; i >= 0; i--) {   // du plus récent au plus ancien : le dernier message passe en premier
+    const m = list[i];
+    if (!m.att?.length) { out.unshift({ role: m.role, content: m.content }); continue; }
+    const notes = [], pics = [];
+    for (const a of m.att) {
+      if (a.text) {
+        const take = Math.min(a.text.length, chars); chars -= take;
+        notes.push(take > 0 ? "[Fichier joint : " + a.name + "]\n<<<\n" + a.text.slice(0, take) + "\n>>>" + (take < a.text.length || a.cut ? "\n(contenu tronqué : fichier trop long)" : "")
+                            : "[Fichier joint : " + a.name + " — contenu non repris : trop volumineux pour cette conversation]");
+      }
+      const src = a.imgs || (a.thumb ? [a.thumb] : []);
+      if (src.length) {
+        const use = src.slice(0, imgs); imgs -= use.length; pics.push(...use);
+        const what = a.kind === "video" ? "Vidéo jointe : " + a.name + " (" + a.dur + " s), " + use.length + " image(s) extraite(s) à intervalles réguliers ; le son n’est pas analysé"
+          : a.kind === "pdf" ? "PDF scanné : " + a.name + ", pages envoyées en images" : "Image jointe : " + a.name;
+        notes.push("[" + what + (use.length ? "" : " — non reprise : trop d’images dans la conversation") + "]");
+      }
+    }
+    const body = (m.content || "Lis ce que je t’ai joint et fais-en un bref résumé.") + "\n\n" + notes.join("\n\n");
+    out.unshift({ role: "user", content: pics.length ? [{ type: "text", text: body }, ...pics.map(u => ({ type: "image_url", image_url: { url: u } }))] : body });
+  }
+  return out;
+}
+
+/* Fichiers créés par Alber : ```file:nom.ext … ``` devient une carte avec bouton Télécharger */
+const FILE_RE = /```file:[ \t]*([^\n`]+)\n([\s\S]*?)(?:\n```\n?|$)/g;
+const fstore = new Map();
+const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const FLABEL = { pdf: "PDF", docx: "Word", xlsx: "Excel", csv: "CSV", md: "Markdown", txt: "Texte", json: "JSON", html: "Page web", svg: "Image SVG", py: "Python", js: "JavaScript" };
+function fileCard(name, body, done) {
+  name = name.replace(/[\\/:*?"<>|]+/g, "_").slice(0, 80) || "fichier.txt";
+  const ext = extOf(name), id = hashStr(name + "\u0000" + body);
+  if (done) fstore.set(id, { name, body });
+  const ic = ext === "pdf" ? "📕" : ext === "docx" ? "📘" : /^xlsx?$|^csv$/.test(ext) ? "📗" : "📄";
+  const sub = done ? fmtSize(new Blob([body]).size) + " · " + (FLABEL[ext] || ext.toUpperCase() || "Fichier") : "Création en cours…";
+  return '<div class="fcard" data-fid="' + id + '"><div class="fh"><span class="fi">' + ic + '</span><div class="fn"><b>' + esc(name) + '</b><small>' + sub + '</small></div>' +
+    (done ? '<button type="button" class="fb p" data-fdl>Télécharger</button>' + (/^(html?|svg)$/.test(ext) ? '<button type="button" class="fb" data-fprev>Aperçu</button>' : "") + '<button type="button" class="fb" data-fview>Voir</button>' : "") + '</div></div>';
+}
+const MIME = { txt: "text/plain", md: "text/markdown", csv: "text/csv", json: "application/json", html: "text/html", htm: "text/html", svg: "image/svg+xml", xml: "application/xml" };
+const plain = s => s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)");
+async function makePdf(src) {
+  await loadScript(LIBS.jspdf); const pdf = new window.jspdf.jsPDF({ unit: "pt", format: "letter" });
+  const W = pdf.internal.pageSize.getWidth(), H = pdf.internal.pageSize.getHeight(), M = 54, maxW = W - 2 * M; let y = M;
+  const safe = s => plain(s).replace(/[^\x00-\xFF\u2018-\u201D\u2013\u2014\u2022\u2026\u20AC]/g, "");
+  const put = (text, size, bold, indent, gap) => {
+    pdf.setFont("helvetica", bold ? "bold" : "normal"); pdf.setFontSize(size);
+    for (const ln of pdf.splitTextToSize(safe(text), maxW - indent)) { if (y + size > H - M) { pdf.addPage(); y = M; } pdf.text(ln, M + indent, y + size * .8); y += size * 1.3; }
+    y += gap;
+  };
+  for (const raw of src.replace(/\r/g, "").split("\n")) {
+    const l = raw.trimEnd(); let m;
+    if (!l.trim()) y += 6;
+    else if ((m = l.match(/^(#{1,6})\s+(.*)$/))) put(m[2], [0, 22, 17, 14, 12, 12, 12][m[1].length], true, 0, 6);
+    else if ((m = l.match(/^\s*[-*•]\s+(.*)$/))) put("•  " + m[1], 11, false, 12, 2);
+    else if (/^\s*[-|:\s]{3,}$/.test(l)) continue;
+    else put(l.trim(), 11, false, /^\s*\d+[.)]\s/.test(l) ? 12 : 0, 3);
+  }
+  return pdf.output("blob");
+}
+async function makeDocx(src) {
+  await loadScript(LIBS.docx); const D = window.docx;
+  const runs = s => s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(p => /^\*\*[^*]+\*\*$/.test(p) ? new D.TextRun({ text: p.slice(2, -2), bold: true }) : new D.TextRun(plain(p)));
+  const HL = [null, D.HeadingLevel.HEADING_1, D.HeadingLevel.HEADING_2, D.HeadingLevel.HEADING_3, D.HeadingLevel.HEADING_4, D.HeadingLevel.HEADING_5, D.HeadingLevel.HEADING_6];
+  const kids = [], lines = src.replace(/\r/g, "").split("\n"); let rows = [];
+  const flush = () => {
+    if (!rows.length) return;
+    kids.push(new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: rows.map(r => new D.TableRow({ children: r.map(c => new D.TableCell({ children: [new D.Paragraph({ children: runs(c.trim()) })] })) })) }));
+    kids.push(new D.Paragraph("")); rows = [];
+  };
+  for (const raw of lines) {
+    const l = raw.trimEnd(); let m;
+    if (/^\s*\|.*\|\s*$/.test(l)) { if (!/^\s*\|[\s:|-]+\|\s*$/.test(l)) rows.push(l.trim().slice(1, -1).split("|")); continue; }
+    flush();
+    if (!l.trim()) continue;
+    if ((m = l.match(/^(#{1,6})\s+(.*)$/))) kids.push(new D.Paragraph({ heading: HL[m[1].length], children: runs(m[2]), spacing: { before: 200, after: 100 } }));
+    else if ((m = l.match(/^\s*[-*•]\s+(.*)$/))) kids.push(new D.Paragraph({ bullet: { level: 0 }, children: runs(m[1]) }));
+    else if (/^\s*[-_]{3,}\s*$/.test(l)) continue;
+    else kids.push(new D.Paragraph({ children: runs(l.trim()), spacing: { after: 120 }, indent: /^\s*\d+[.)]\s/.test(l) ? { left: 360 } : undefined }));
+  }
+  flush(); if (!kids.length) kids.push(new D.Paragraph(""));
+  return D.Packer.toBlob(new D.Document({ sections: [{ children: kids }] }));
+}
+async function makeXlsx(src) {
+  await loadScript(LIBS.xlsx); const X = window.XLSX, wb = X.read(src.replace(/^\ufeff/, ""), { type: "string" });
+  return new Blob([X.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+async function downloadFile(name, body) {
+  const ext = extOf(name); let blob;
+  if (ext === "pdf") blob = await makePdf(body);
+  else if (ext === "docx") blob = await makeDocx(body);
+  else if (ext === "xlsx" || ext === "xls") { name = name.replace(/\.xls$/i, ".xlsx"); blob = await makeXlsx(body); }
+  else blob = new Blob([ext === "csv" ? "\ufeff" + body : body], { type: (MIME[ext] || "text/plain") + ";charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-fdl],[data-fview],[data-fprev]"); if (!b) return;
+  const card = b.closest(".fcard"), f = card && fstore.get(card.dataset.fid); if (!f) return;
+  if (b.hasAttribute("data-fdl")) {
+    const old = b.textContent; b.disabled = true; b.textContent = "Création…";
+    try { await downloadFile(f.name, f.body); } catch (err) { console.error(err); alert("Impossible de créer le fichier : " + (err.message || err)); }
+    b.disabled = false; b.textContent = old; return;
+  }
+  const sel = b.hasAttribute("data-fview") ? ".fview" : "iframe", cur2 = card.querySelector(sel);
+  card.querySelectorAll(".fview,iframe").forEach(x => x.remove()); card.querySelectorAll("[data-fview]").forEach(x => x.textContent = "Voir"); card.querySelectorAll("[data-fprev]").forEach(x => x.textContent = "Aperçu");
+  if (cur2) return;
+  if (b.hasAttribute("data-fview")) { const pre = document.createElement("pre"); pre.className = "fview"; pre.textContent = f.body; card.appendChild(pre); b.textContent = "Masquer"; }
+  else { const fr = document.createElement("iframe"); fr.setAttribute("sandbox", ""); fr.srcdoc = f.body; card.appendChild(fr); b.textContent = "Masquer"; }
+});
 
 /* ---------- Envoi ---------- */
 const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 180) + "px"; };
@@ -746,22 +1107,26 @@ box.addEventListener("input", grow);
 function setGen(on) { generating = on; sendBtn.textContent = on ? "■" : "↑"; sendBtn.disabled = on ? false : !ready; }
 
 async function ask() {
-  const text = box.value.trim(); if (!text || !ready || generating) return;
+  const text = box.value.trim(); if ((!text && !pending.length) || !ready || generating) return;
+  if (pending.some(a => a.busy)) { flash("Lecture du fichier en cours…"); return; }
+  if (pending.some(a => a.imgs?.length) && !MODES[loadedMode || modeKey].cloud) { flash("Alber Max et Alber Code ne voient pas les images ni les vidéos : passe à Alber Lite."); return; }
   if (MODES[loadedMode || modeKey].pro && !isPro()) { enforceAccess(); openSettings("Alber Max et Alber Code sont réservés aux abonnés Alber Pro."); return; }
   box.value = ""; grow();
-  cur.messages.push({ role: "user", content: text });
-  if (cur.messages.length === 1) cur.title = text.length > 48 ? text.slice(0, 48) + "…" : text;
+  const atts = pending; pending = []; drawTray();
+  const tt = text || atts[0]?.name || "";
+  cur.messages.push({ role: "user", content: text, ...(atts.length ? { att: atts } : {}) });
+  if (cur.messages.length === 1) cur.title = tt.length > 48 ? tt.slice(0, 48) + "…" : tt;
   $("ttl").textContent = cur.title; renderMsgs();
   const c0 = cur, first = cur.messages.length === 1, cloudNow = !!MODES[loadedMode || modeKey].cloud;
   persist(c0);   // sauvegardée dès l'envoi : elle apparaît tout de suite dans la liste
-  if (first && cloudNow) makeTitle(text, "").then(async t => {   // titre généré tout de suite (en parallèle de la réponse)
+  if (first && cloudNow) makeTitle(tt, "").then(async t => {   // titre généré tout de suite (en parallèle de la réponse)
     if (!t) return; c0.title = t; if (cur === c0) $("ttl").textContent = t; await persist(c0);
   });
   const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "Alber réfléchit…"; el.style.color = "var(--muted)"; msgs.appendChild(el);
   const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
   setGen(true); let acc = "";
   try {
-    const conn = (loadedMode || modeKey) === "code" ? null : matchConnector(text);
+    const conn = (loadedMode || modeKey) === "code" || atts.length ? null : matchConnector(text);
     if (conn) {
       acc = await conn();
       if (conn.kind === "news" && lastNewsTitles.length && MODES[loadedMode || modeKey].cloud) {
@@ -776,12 +1141,12 @@ async function ask() {
     }
     else if (MODES[loadedMode || modeKey].cloud) {
       const sys = { role: "system", content: MODES[loadedMode || modeKey].system };
-      acc = await cloudChat([sys, ...cur.messages.slice(-12)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
+      acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(-12), MODES[loadedMode || modeKey])], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
         msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; });
     }
     else {
       const r = await engine.chat.completions.create({
-        messages: [{ role: "system", content: MODES[loadedMode || modeKey].system }, ...cur.messages.slice(-12)],
+        messages: [{ role: "system", content: MODES[loadedMode || modeKey].system }, ...apiMsgs(cur.messages.slice(-12), MODES[loadedMode || modeKey])],
         stream: false, temperature: 0.7
       });
       acc = r.choices[0]?.message?.content || "";
@@ -791,16 +1156,16 @@ async function ask() {
     if (acc.trim()) {
       cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc);
       const c = cur; await persist(c);
-      if (first && !cloudNow) makeTitle(text, acc).then(async t => {   // modèle local : titre une fois la réponse finie (le moteur est occupé avant)
+      if (first && !cloudNow) makeTitle(tt, acc).then(async t => {   // modèle local : titre une fois la réponse finie (le moteur est occupé avant)
         if (!t) return; c.title = t; await persist(c); if (cur === c) $("ttl").textContent = t;
       });
     }
-    else { el.remove(); cur.messages.pop(); box.value = text; dropSaved(cur); }
+    else { el.remove(); cur.messages.pop(); box.value = text; pending = atts; drawTray(); dropSaved(cur); }
   } catch (e) {
     el.style.color = "";
     if (e.code === "limit") { el.querySelector(".t").innerHTML = limitMsg(); loadPlan(); }
     else { el.classList.add("err"); el.querySelector(".t").textContent = "Erreur : " + e.message; }
-    cur.messages.pop(); box.value = text; grow();
+    cur.messages.pop(); box.value = text; grow(); pending = atts; drawTray();
     if (cur.messages.length) persist(cur); else dropSaved(cur);
   }
   setGen(false); renderList(); box.focus();
@@ -816,16 +1181,16 @@ function renderSettings() {
   if (!user) return;
   const pro = isPro();
   $("s-mail").textContent = user.email || "";
-  $("s-plan").textContent = pro ? "Alber Pro" : "Gratuit";
+  $("s-plan").textContent = plan?.admin ? "Administrateur" : pro ? "Alber Pro" : "Gratuit";
   const ur = $("s-usage-row");
   if (plan && !plan.pro) { ur.classList.remove("hidden"); $("s-usage").textContent = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + " restants"; } else ur.classList.add("hidden");
   const acts = $("s-acts"); acts.replaceChildren();
-  const href = pro ? (PORTAL_URL && portalLink()) : (STRIPE_LINK && proLink());
+  const href = plan?.admin ? "" : pro ? (PORTAL_URL && portalLink()) : (STRIPE_LINK && proLink());
   if (href) {
     const a = document.createElement("a"); a.className = "btn" + (pro ? " alt" : ""); a.href = href; a.target = "_blank"; a.rel = "noopener";
     a.textContent = pro ? "Gérer ou annuler l’abonnement" : "Passer à Pro : 3 $/mois"; acts.appendChild(a);
   }
-  $("s-hint").textContent = pro ? "L’annulation prend effet à la fin de la période déjà payée." : "Pro débloque Alber Max, Alber Code et plus de messages Lite.";
+  $("s-hint").textContent = plan?.admin ? "Compte administrateur : accès à tous les modèles, sans abonnement." : pro ? "L’annulation prend effet à la fin de la période déjà payée." : "Pro débloque Alber Max, Alber Code et plus de messages Lite.";
   for (const seg of settingsEl.querySelectorAll(".seg")) for (const b of seg.children) b.classList.toggle("on", prefs[seg.dataset.key] === b.dataset.v);
 }
 function openSettings(note) {
