@@ -325,7 +325,7 @@ const MODES = {
   }
 };
 let modeKey = "cloud";
-try { const k = localStorage.getItem("nexus_mode"); if (MODES[k]) modeKey = k; } catch {}
+try { const k = (localStorage.getItem("alber_mode") || localStorage.getItem("nexus_mode")); if (MODES[k]) modeKey = k; } catch {}
 const $ = id => document.getElementById(id);
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const here = location.origin + location.pathname;
@@ -614,7 +614,7 @@ function drawModes() {
 function chooseMode(k) {
   if (generating || k === modeKey) return;
   if (MODES[k].pro && !isPro()) { openSettings(MODES[k].name + " est réservé aux abonnés Alber Pro."); return; }
-  modeKey = k; try { localStorage.setItem("nexus_mode", k); } catch {}
+  modeKey = k; try { localStorage.setItem("alber_mode", k); } catch {}
   drawModes(); loadModel();
 }
 $("mdl").onclick = e => { e.stopPropagation(); mmenu.classList.toggle("hidden"); };
@@ -908,7 +908,7 @@ async function enforceAccess() {
   if (!user) return;
   if (MODES[modeKey].pro && !isPro()) {
     if (!planKnown() || generating) return;
-    modeKey = "cloud"; try { localStorage.setItem("nexus_mode", "cloud"); } catch {}
+    modeKey = "cloud"; try { localStorage.setItem("alber_mode", "cloud"); } catch {}
     if (engine) { const e = engine; engine = null; loadedMode = null; try { await e.unload(); } catch {} }   // libère la mémoire GPU
     drawModes(); loadModel();
   } else if (!loadingModel && loadedMode !== modeKey) loadModel();
