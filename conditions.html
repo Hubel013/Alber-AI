@@ -17,7 +17,7 @@ p,ul{margin:8px 0}ul{padding-left:22px}a{color:var(--accent)}.upd{color:var(--mu
 <p>Bienvenue sur Alber. En créant un compte ou en utilisant Alber, tu acceptes ces conditions. Si tu n’es pas d’accord, n’utilise pas le service.</p>
 
 <h3>1. Le service</h3>
-<p>Alber est un assistant d’intelligence artificielle offert par <b>AlberLabs</b> (« nous »). Il propose : <b>Alber Lite</b> (réponses générées en ligne, avec accès au web : recherche et lecture de pages, lorsque la question le demande), et <b>Alber Max</b> et <b>Alber Code</b> (modèles téléchargés et exécutés dans ton navigateur, réservés aux abonnés Alber Pro). Il peut aussi afficher des nouvelles et la météo à partir de sources externes.</p>
+<p>Alber est un assistant d’intelligence artificielle offert par <b>AlberLabs</b> (« nous »). Il propose : <b>Alber Lite</b> (réponses générées en ligne, avec accès au web : recherche et lecture de pages, lorsque la question le demande), et <b>Alber Max</b> et <b>Alber Code</b> (modèles plus puissants, générés en ligne comme Alber Lite, avec le même accès au web, réservés aux abonnés Alber Pro). Il peut aussi afficher des nouvelles et la météo à partir de sources externes.</p>
 
 <h3>2. Ton compte</h3>
 <p>Tu dois avoir au moins 14 ans. Si tu as moins de 18 ans, utilise Alber avec l’accord d’un parent ou tuteur. Tu es responsable de la confidentialité de ton mot de passe et de l’activité de ton compte. Fournis une adresse courriel valide.</p>
@@ -47,31 +47,40 @@ p,ul{margin:8px 0}ul{padding-left:22px}a{color:var(--accent)}.upd{color:var(--mu
 <h3>6. Données et confidentialité</h3>
 <ul>
 <li><b>Ce que nous conservons</b> : ton adresse courriel, tes conversations (pour l’historique), ton forfait et le nombre de messages envoyés chaque jour. Tu peux supprimer une conversation avec la croix dans la liste.</li>
-<li><b>Alber Lite</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) pour générer la réponse, un titre ou un résumé. Quand Alber Lite fait une recherche web, la requête de recherche (quelques mots tirés de ta question) est envoyée à un moteur de recherche (DuckDuckGo, ou Serper qui interroge Google). Quand il ouvre une page web (par exemple un lien que tu fournis), l’adresse est consultée depuis nos serveurs et le texte de la page est transmis à Groq pour rédiger la réponse.</li>
-<li><b>Fichiers, photos et vidéos joints</b> : ils sont lus dans ton navigateur. Avec Alber Lite, le texte extrait et les images (pour une vidéo, quelques images extraites) sont envoyés à Groq avec ton message. Nous conservons dans l’historique le texte extrait (jusqu’à 20 000 caractères par fichier) et une vignette; le fichier original, l’image complète et la vidéo ne sont pas conservés. Les fichiers créés par Alber sont générés dans ton navigateur.</li>
-<li><b>Alber Max et Alber Code</b> : ton message est traité dans ton navigateur et n’est pas envoyé à un fournisseur d’IA.</li>
+<li><b>Alber Lite, Alber Max et Alber Code</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) ou, s’il est saturé, à un fournisseur de secours (Cerebras ou NVIDIA) pour générer la réponse, un titre ou un résumé. Quand Alber fait une recherche web, la requête de recherche (quelques mots tirés de ta question) est envoyée à un moteur de recherche (DuckDuckGo, ou Serper qui interroge Google). Quand il ouvre une page web (par exemple un lien que tu fournis), l’adresse est consultée depuis nos serveurs et le texte de la page est transmis au fournisseur d’IA pour rédiger la réponse.</li>
+<li><b>Fichiers, photos et vidéos joints</b> : ils sont lus dans ton navigateur. Avec Alber Lite, Max et Code, le texte extrait et les images (pour une vidéo, quelques images extraites) sont envoyés à notre fournisseur d’IA avec ton message. Nous conservons dans l’historique le texte extrait (jusqu’à 20 000 caractères par fichier) et une vignette; le fichier original, l’image complète et la vidéo ne sont pas conservés. Les fichiers créés par Alber sont générés dans ton navigateur.</li>
 <li><b>Nouvelles et météo</b> : le sujet ou la ville que tu écris est envoyé à ces services pour obtenir les résultats. Si tu l’autorises, ta position approximative est utilisée pour la météo.</li>
 <li>Ne partage pas d’informations sensibles (mots de passe, numéros de carte, renseignements médicaux) dans tes messages.</li>
 <li>Le détail complet est dans notre <a href="confidentialite.html">Politique de confidentialité</a>.</li>
 <li>Nous ne vendons pas tes données. Pour demander l’accès à tes données ou la suppression de ton compte, écris-nous (voir « Contact »).</li>
 </ul>
 
-<h3>7. Ton contenu et notre contenu</h3>
-<p>Tu conserves tes droits sur ce que tu écris. Tu nous autorises à le traiter uniquement pour faire fonctionner le service. Le nom Alber, le logo et le logiciel appartiennent à AlberLabs. Tu es responsable de l’usage que tu fais des réponses générées.</p>
+<h3>7. Améliorer Alber (facultatif)</h3>
+<p>AlberLabs veut un jour entraîner ses propres modèles d’IA, et pour cela il faut des exemples. C’est entièrement facultatif et désactivé par défaut.</p>
+<ul>
+<li><b>Ton choix</b> : dans Réglages, « Aider à améliorer Alber ». Tant que tu n’as pas activé cette option, aucune de tes conversations n’est utilisée pour l’entraînement.</li>
+<li><b>Ce qui peut être utilisé</b> : seulement les échanges (ta question et la réponse d’Alber) que tu évalues toi-même avec les boutons 👍 ou 👎, une fois l’option activée. Les messages avec des fichiers, des photos ou des vidéos joints ne sont jamais utilisés.</li>
+<li><b>Comment nous les traitons</b> : quand nous préparons les données d’entraînement, nous retirons ton nom et ton courriel, ainsi que les coordonnées évidentes (courriels, numéros de téléphone, numéros de carte). Les exemples ne sont ni vendus, ni publiés, ni partagés à des fins de publicité. L’entraînement peut se faire avec des services de calcul infonuagique.</li>
+<li><b>Tu peux changer d’avis</b> : si tu désactives l’option, tes exemples enregistrés sont supprimés de notre base et ne serviront pas aux prochains entraînements. Un modèle déjà entraîné ne peut pas « oublier » un exemple en particulier.</li>
+<li>Ne note pas un échange qui contient des renseignements personnels ou sensibles.</li>
+</ul>
 
-<h3>8. Disponibilité et absence de garantie</h3>
+<h3>8. Ton contenu et notre contenu</h3>
+<p>Tu conserves tes droits sur ce que tu écris. Tu nous autorises à le traiter uniquement pour faire fonctionner le service et, si tu as activé l’option facultative de la section 7, pour améliorer Alber. Le nom Alber, le logo et le logiciel appartiennent à AlberLabs. Tu es responsable de l’usage que tu fais des réponses générées.</p>
+
+<h3>9. Disponibilité et absence de garantie</h3>
 <p>Alber est fourni « tel quel », sans garantie de disponibilité continue, d’exactitude ou d’adaptation à un besoin précis. Le service peut être interrompu, modifié ou arrêté, notamment à cause de nos fournisseurs.</p>
 
-<h3>9. Limitation de responsabilité</h3>
+<h3>10. Limitation de responsabilité</h3>
 <p>Dans la mesure permise par la loi, AlberLabs n’est pas responsable des dommages indirects ou de la perte de données ou de profits liés à l’utilisation du service. Rien dans ces conditions ne limite les droits que la loi te reconnaît comme consommateur.</p>
 
-<h3>10. Suspension et fermeture</h3>
+<h3>11. Suspension et fermeture</h3>
 <p>Nous pouvons suspendre ou fermer un compte qui enfreint ces conditions. Tu peux cesser d’utiliser Alber et demander la suppression de ton compte à tout moment.</p>
 
-<h3>11. Modifications</h3>
+<h3>12. Modifications</h3>
 <p>Nous pouvons mettre à jour ces conditions. La date de mise à jour est indiquée en haut. Continuer à utiliser Alber après un changement signifie que tu l’acceptes.</p>
 
-<h3>12. Droit applicable</h3>
+<h3>13. Droit applicable</h3>
 <p>Ces conditions sont régies par les lois applicables dans la province canadienne où AlberLabs est établie, sous réserve de tes droits de consommateur.</p>
 <h3>Contact</h3><p>Pour toute question ou demande : <a href="mailto:AlberAIservice@hotmail.com">AlberAIservice@hotmail.com</a></p>
 </main></body></html>
