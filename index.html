@@ -1166,12 +1166,19 @@ const FILE_RE = /```file:[ \t]*([^\n`]+)\n([\s\S]*?)(?:\n```\n?|$)/g;
 const fstore = new Map();
 /* Images créées par Alber : ```image … ``` devient une vraie image (générateur FLUX via la fonction alber-image) */
 const IMG_RE = /```image[ \t]*\n([\s\S]*?)(?:\n```\n?|$)/g;
-const istore = new Map();
+const istore = new Map(), pendingImg = new Map();
+let autoImg = false;   // vrai seulement pendant l’écriture d’une réponse neuve : on lance alors la création tout de suite
 function imgCard(body, done) {
   let ratio = "1:1", p = body.trim();
   const m = p.match(/^ratio:\s*(16:9|9:16|1:1)\s*\n?/i); if (m) { ratio = m[1]; p = p.slice(m[0].length).trim(); }
   p = p.slice(0, 900); const id = hashStr(ratio + "\u0000" + p);
-  if (done) istore.set(id, { prompt: p, ratio });
+  if (done) {
+    istore.set(id, { prompt: p, ratio });
+    if (autoImg && !pendingImg.has(id) && user) {
+      const key = user.id + ":" + id, pr = genImage({ prompt: p, ratio }).then(async url => { await imgSet(key, url); return url; });
+      pr.catch(() => pendingImg.delete(id)); pendingImg.set(id, pr);
+    }
+  }
   return '<div class="icard" data-iid="' + id + '"><div class="ih">🖼️ <span>' + (done ? "Création de l’image…" : "Préparation de l’image…") + '</span></div></div>';
 }
 const idbOpen = () => new Promise((res, rej) => { const r = indexedDB.open("alber-img", 1); r.onupgradeneeded = () => r.result.createObjectStore("i"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -1201,17 +1208,18 @@ function imgNote(c, text, btnText, onclick) {
   if (btnText) { const b = document.createElement("button"); b.type = "button"; b.className = "fb p"; b.textContent = btnText; b.onclick = onclick; h.appendChild(b); }
   c.appendChild(h);
 }
-async function runImg(c, spec, key) {
-  imgNote(c, "Création de l’image… (jusqu’à 20 secondes)");
-  try { const url = await genImage(spec); await imgSet(key, url); showImg(c, url, spec); loadPlan(); }
-  catch (e) { imgNote(c, e.message, "Réessayer", () => runImg(c, spec, key)); }
+async function runImg(c, spec, key, early) {
+  const t0 = Date.now(); imgNote(c, "Création de l’image… 0 s");
+  const tick = setInterval(() => { const sp = c.querySelector(".ih span"); if (!sp || (!c.isConnected && Date.now() - t0 > 90000)) { clearInterval(tick); return; } sp.textContent = "🖼️ Création de l’image… " + Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
+  try { const url = await (early || (async () => { const u = await genImage(spec); await imgSet(key, u); return u; })()); clearInterval(tick); showImg(c, url, spec); loadPlan(); }
+  catch (e) { clearInterval(tick); imgNote(c, e.message, "Réessayer", () => runImg(c, spec, key)); }
 }
 async function hydrateImages(root, auto) {
   for (const c of root.querySelectorAll(".icard[data-iid]:not([data-h])")) {
     const spec = istore.get(c.dataset.iid); if (!spec) continue; c.dataset.h = "1";
     const key = (user?.id || "") + ":" + c.dataset.iid, hit = await imgGet(key);
     if (hit) showImg(c, hit, spec);
-    else if (auto) await runImg(c, spec, key);
+    else if (auto || pendingImg.has(c.dataset.iid)) await runImg(c, spec, key, pendingImg.get(c.dataset.iid));
     else imgNote(c, "Image décrite par Alber.", "Générer l’image (1 message)", () => runImg(c, spec, key));
   }
 }
@@ -1328,7 +1336,7 @@ async function ask() {
   });
   const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "Alber réfléchit…"; el.style.color = "var(--muted)"; msgs.appendChild(el);
   const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
-  setGen(true); let acc = "";
+  setGen(true); let acc = ""; autoImg = true;
   try {
     const conn = (loadedMode || modeKey) === "code" || atts.length ? null : matchConnector(text);
     if (conn) {
@@ -1373,7 +1381,7 @@ async function ask() {
     cur.messages.pop(); box.value = text; grow(); pending = atts; drawTray();
     if (cur.messages.length) persist(cur); else dropSaved(cur);
   }
-  setGen(false); renderList(); box.focus();
+  autoImg = false; setGen(false); renderList(); box.focus();
 }
 $("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) { engine?.interruptGenerate(); abortCtl?.abort(); } else ask(); });
 box.addEventListener("keydown", e => {
