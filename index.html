@@ -165,6 +165,11 @@ button[data-terms],button[data-priv]{background:none;border:0;padding:0;font:inh
 .fcard{border:1px solid var(--line);background:var(--card);border-radius:12px;margin:10px 0;overflow:hidden;white-space:normal}
 .fcard .fh{display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}
 .fcard .fi{font-size:22px}.fcard .fn{flex:1;min-width:120px;overflow:hidden}.fcard .fn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcard .fn small{color:var(--muted);font-size:12px}
+.icard{border:1px solid var(--line);background:var(--card);border-radius:12px;margin:10px 0;overflow:hidden;white-space:normal;max-width:560px}
+.icard .ih{display:flex;align-items:center;gap:10px;padding:12px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.icard img{display:block;width:100%;height:auto}.icard .ib{display:flex;gap:8px;padding:8px 12px;flex-wrap:wrap}
+a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--accent-t)}
+.m.a .act .rt{margin-left:10px}.m.a .act{display:flex;align-items:center;gap:6px}
 .fb{background:var(--hover);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.fb.p{background:var(--accent);color:var(--accent-t);border-color:transparent;font-weight:600}.fb:disabled{opacity:.5}
 .tact{padding:6px 0 0;text-align:right}.tbl td,.tbl th{white-space:normal}.tbl{min-width:max-content}
 .fcard .fview{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;max-height:320px}
@@ -234,7 +239,7 @@ button[data-terms],button[data-priv]{background:none;border:0;padding:0;font:inh
   <div class="pgrid">
     <section class="pcard"><h3>Gratuit</h3><div class="pprice">0 $</div>
       <div class="plab">Avantages</div>
-      <ul class="pyes"><li>Alber Lite, rapide et en ligne</li><li>Lecture de photos, de vidéos, de PDF, de fichiers Word et Excel</li><li>Création de fichiers à télécharger</li><li>Historique et recherche dans tes conversations</li></ul>
+      <ul class="pyes"><li>Alber Lite, rapide et en ligne</li><li>Lecture de photos, de vidéos, de PDF, de fichiers Word et Excel</li><li>Création de fichiers à télécharger</li><li>Création d’images (1 image = 1 message)</li><li>Historique et recherche dans tes conversations</li></ul>
       <div class="plab">Désavantages</div>
       <ul class="pno"><li>25 messages par jour seulement</li><li>Pas d’Alber Max (le plus puissant)</li><li>Pas d’Alber Code (programmation, jeux et programmes complets)</li></ul>
       <button id="p-free" type="button" class="btn alt">Continuer gratuitement</button></section>
@@ -292,25 +297,29 @@ const FILES = "Tu peux lire les fichiers que l’utilisateur joint (texte, code,
   "Tu peux aussi CRÉER des fichiers téléchargeables : écris le contenu complet dans un bloc de code dont la première ligne est ```file:nom.ext (exemple : ```file:rapport.docx). L’application affiche alors un bouton Télécharger. " +
   "Formats : texte et code (.txt .md .csv .json .html .svg .xml .py .js .css …), .pdf et .docx (contenu en Markdown simple : # titres, - listes, **gras**, tableaux avec |), .xlsx (contenu en CSV séparé par des virgules, première ligne = en-têtes). Pas de .pptx ni d’image : propose plutôt .html ou .svg. " +
   "Pour présenter des données, des comparaisons ou des listes de valeurs DANS la conversation, utilise un tableau Markdown (ligne d’en-têtes | a | b |, puis ligne |---|---|, puis les lignes) : il s’affiche comme un vrai tableau avec un bouton Excel. Crée un fichier quand l’utilisateur le demande (document, tableur, PDF, script à télécharger…), sinon réponds normalement. Un seul bloc par fichier, contenu complet, jamais de triple accent grave à l’intérieur du fichier, puis une courte phrase pour dire ce qu’il contient. Ne dis jamais que tu ne peux pas créer ou lire un fichier. ";
+const IMAGES = "Tu peux CRÉER de vraies images (illustrations, dessins, logos stylisés, affiches, personnages, paysages, photos réalistes…). Quand l’utilisateur demande une image, écris une courte phrase, puis un bloc de code dont la première ligne est ```image et dont le contenu est la description de l’image EN ANGLAIS, détaillée et visuelle (sujet, décor, style, éclairage, couleurs, composition). Première ligne facultative du contenu : ratio: 16:9 (paysage), ratio: 9:16 (portrait) ou ratio: 1:1 (carré, par défaut). Un seul bloc par image, deux au maximum par réponse. L’application génère et affiche l’image toute seule : ne dis jamais que tu ne peux pas créer d’images et ne recopie pas la description en dehors du bloc. Le générateur écrit mal le texte : évite de demander des mots ou des lettres dans l’image. Pour un schéma, un graphique, un logo vectoriel ou tout ce qui doit être précis, crée plutôt un fichier .svg. Refuse les images sexuelles, violentes ou qui montrent des personnes réelles de façon trompeuse. ";
 const VISION = "Tu peux aussi voir les images jointes ; pour une vidéo, tu reçois quelques images extraites (le son n’est pas analysé). Décris et analyse ce que tu vois. ";
 const MODES = {
   cloud: {
     name: "Alber Lite", desc: "En ligne, rien à télécharger",
     cloud: true, api: "lite", ids: [],
-    system: IDENTITY + FILES + VISION + "Dans cette conversation, tu es la version Alber Lite. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+    system: IDENTITY + FILES + VISION + IMAGES + "Dans cette conversation, tu es la version Alber Lite. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
   max: {
     name: "Alber Max", pro: true, cloud: true, api: "max", ids: [],
     desc: "Le plus puissant · en ligne",
-    system: IDENTITY + FILES + VISION + "Dans cette conversation, tu es la version Alber Max. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
+    system: IDENTITY + FILES + VISION + IMAGES + "Dans cette conversation, tu es la version Alber Max. Réponds dans la langue de l’utilisateur, de façon directe et concise, sans formules creuses. Si tu ne sais pas, dis-le au lieu d’inventer."
   },
   code: {
     name: "Alber Code", pro: true, cloud: true, api: "code", desc: "Programmation · en ligne", ids: [],
-    system: IDENTITY + FILES + VISION + "Dans cette conversation, tu es la version Alber Code, spécialisée en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API. " +
+    system: IDENTITY + FILES + VISION + IMAGES + "Dans cette conversation, tu es la version Alber Code, spécialisée en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API. " +
     "Tu es conçu pour programmer : tu es expert en code, tu écris du code propre, complet et qui fonctionne du premier coup, sans morceaux manquants ni « à compléter ». " +
     "Quand on te demande un jeu (ou une petite application web), crée-le en UN SEUL fichier HTML autonome, avec le CSS dans <style> et le JavaScript dans <script>, sans bibliothèque externe ni image à télécharger (dessine avec <canvas> ou du CSS), livré dans un bloc ```file:nom-du-jeu.html pour que l’utilisateur puisse le télécharger et l’ouvrir directement dans son navigateur. " +
     "Ne sépare en plusieurs fichiers que si le projet en a vraiment besoin, par exemple parce qu’il demande plusieurs langages (un serveur Python ou Node avec un client web, du C# pour Unity, etc.) : dans ce cas, donne chaque fichier dans son propre bloc ```file:nom.ext et explique en quelques lignes comment les lancer ensemble. " +
     "Pour un jeu en HTML, prévois les contrôles clavier et tactiles, un score, et la possibilité de recommencer. " +
+    "MÉTHODE : (1) comprends bien la demande ; si un détail essentiel manque, pose UNE seule question courte, sinon choisis des hypothèses raisonnables et dis-les en une ligne. (2) Écris un code complet et exécutable : jamais de « … », de TODO ni de morceaux à compléter. (3) Code moderne, lisible, noms clairs, gestion des erreurs et des cas limites, entrées vérifiées, aucun secret écrit en dur. (4) Avant de répondre, relis mentalement ton code (syntaxe, variables, cas limites, boucle principale). (5) Pour modifier un code existant, redonne le fichier complet mis à jour, pas seulement les lignes changées. (6) Après le code, explique brièvement ce qu’il fait et comment le lancer. " +
+    "JEUX : visuels soignés (canvas ou CSS, animations fluides, couleurs cohérentes), contrôles clavier ET tactiles, score, pause, fin de partie et rejouer, difficulté progressive, sons avec Web Audio (jamais de fichier audio externe), meilleur score gardé avec localStorage (dans un try/catch). Dessine tout toi-même, sans image externe. " +
+    "PAGES WEB : adaptées au téléphone (responsive), accessibles, thème clair/sombre quand c’est pertinent. " +
     "Chaque fois que tu crées un fichier, termine ta réponse par une courte section « Comment l’ouvrir (en privé) » : le fichier reste sur l’appareil de l’utilisateur, rien n’est publié en ligne. Explique en étapes simples : 1) appuie sur Télécharger ; 2) ouvre l’application Fichiers (ou le dossier Téléchargements) ; 3) clique sur le fichier, ou fais un clic droit puis « Ouvrir avec » et choisis ton navigateur (Chrome, Edge, Firefox ou Safari) ; sur téléphone, ouvre-le depuis l’application Fichiers et choisis le navigateur. " +
     "Adapte ces étapes au type de fichier : une page HTML ou un jeu s’ouvre dans le navigateur ; un script Python ou Node se lance depuis un terminal (donne la commande exacte, par exemple python3 jeu.py ou node serveur.js) ; pour un projet à plusieurs fichiers, dis de les mettre tous dans le même dossier avant de lancer. Mentionne qu’on peut aussi les publier en ligne plus tard (par exemple avec GitHub Pages) si l’utilisateur veut les partager."
   }
@@ -386,6 +395,7 @@ function tableize(h) {
 function md(src) {
   const slots = [];
   src = src.replace(FILE_RE, (all, name, body) => { slots.push(fileCard(name.trim(), body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
+  src = src.replace(IMG_RE, (all, body) => { slots.push(imgCard(body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
   return src.split("```").map((p, i) => {
     if (i % 2) { const nl = p.indexOf("\n"); return "<pre><code>" + esc((nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, "")) + "</code></pre>"; }
     let h = tableize(esc(i ? p.replace(/^\n/, "") : p));
@@ -424,6 +434,11 @@ async function openConv(id) {
   if (error || !data) { console.error(error); return; }
   cur = { id: data.id, title: data.title, messages: data.messages || [] };
   renderAll(); closeSide();
+  // Conversation rouverte qui se termine par une question restée sans réponse (page fermée, coupure) : on propose de réessayer.
+  if (cur.messages.length && cur.messages[cur.messages.length - 1].role === "user") {
+    const w = document.createElement("div"); w.className = "m a err"; w.innerHTML = '<div class="t">Pas de réponse reçue pour ce message. <button type="button" class="fb p" data-retry>Réessayer</button></div>'; msgs.appendChild(w);
+    $("scroll").scrollTop = $("scroll").scrollHeight;
+  }
 }
 let pq = Promise.resolve();
 function persist(c = cur) { const p = pq.then(() => persistNow(c)); pq = p.catch(() => {}); return p; }   // écritures dans l'ordre
@@ -500,7 +515,7 @@ function msgEl(role, content, att, idx) {
   if (role === "user" && att?.length) { const w = document.createElement("div"); w.className = "atts"; att.forEach(a => w.appendChild(chipEl(a))); d.appendChild(w); }
   const t = document.createElement("div"); t.className = "t";
   if (role === "user") { t.textContent = content; if (!content) t.classList.add("hidden"); } else t.innerHTML = md(content);
-  d.appendChild(t);
+  d.appendChild(t); if (role !== "user" && content) hydrateImages(d, false);
   if (role !== "user" && content) addActions(d, content, idx);
   return d;
 }
@@ -687,7 +702,7 @@ const TERMS_HTML = `
 <h3>6. Données et confidentialité</h3>
 <ul>
 <li><b>Ce que nous conservons</b> : ton adresse courriel, tes conversations (pour l’historique), ton forfait et le nombre de messages envoyés chaque jour. Tu peux supprimer une conversation avec la croix dans la liste.</li>
-<li><b>Alber Lite, Max et Code</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) ou, s’il est saturé, à un fournisseur de secours (Cerebras ou NVIDIA) pour générer la réponse, un titre ou un résumé. Quand Alber fait une recherche web, la requête de recherche (quelques mots tirés de ta question) est envoyée à un moteur de recherche (DuckDuckGo, ou Serper qui interroge Google). Quand il ouvre une page web (par exemple un lien que tu fournis), l’adresse est consultée depuis nos serveurs et le texte de la page est transmis à Groq pour rédiger la réponse.</li>
+<li><b>Alber Lite, Max et Code</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) ou, s’il est saturé, à un fournisseur de secours (Cerebras ou NVIDIA) pour générer la réponse. Quand tu demandes une image, la description de l’image est envoyée à NVIDIA (modèle FLUX) pour la créer, un titre ou un résumé. Quand Alber fait une recherche web, la requête de recherche (quelques mots tirés de ta question) est envoyée à un moteur de recherche (DuckDuckGo, ou Serper qui interroge Google). Quand il ouvre une page web (par exemple un lien que tu fournis), l’adresse est consultée depuis nos serveurs et le texte de la page est transmis à Groq pour rédiger la réponse.</li>
 <li><b>Fichiers, photos et vidéos joints</b> : ils sont lus dans ton navigateur. Avec Alber, le texte extrait et les images (pour une vidéo, quelques images extraites) sont envoyés à Groq avec ton message. Nous conservons dans l’historique le texte extrait (jusqu’à 20 000 caractères par fichier) et une vignette; le fichier original, l’image complète et la vidéo ne sont pas conservés. Les fichiers créés par Alber sont générés dans ton navigateur.</li>
 <li><b>Nouvelles et météo</b> : le sujet ou la ville que tu écris est envoyé à ces services pour obtenir les résultats. Si tu l’autorises, ta position approximative est utilisée pour la météo.</li>
 <li>Ne partage pas d’informations sensibles (mots de passe, numéros de carte, renseignements médicaux) dans tes messages.</li>
@@ -758,6 +773,8 @@ const PRIV_HTML = `
 <tr><th>Fournisseur</th><th>Rôle</th><th>Ce qu’il reçoit</th></tr>
 <tr><td>Supabase</td><td>Base de données, comptes, fonctions serveur</td><td>Courriel, conversations, forfait, compteurs</td></tr>
 <tr><td>Groq</td><td>Génération des réponses (Alber Lite, Max et Code)</td><td>Les messages de la conversation en cours (réponses, titres, résumés)</td></tr>
+<tr><td>Cerebras</td><td>Secours pour les réponses</td><td>Les messages de la conversation en cours</td></tr>
+<tr><td>NVIDIA</td><td>Création d’images ; secours pour les réponses</td><td>La description de l’image demandée ; les messages si le fournisseur principal est saturé</td></tr>
 <tr><td>Stripe</td><td>Paiement des abonnements</td><td>Courriel et informations de paiement que tu saisis chez Stripe</td></tr>
 <tr><td>Google</td><td>Connexion avec Google (facultatif); flux Google Actualités</td><td>Ton compte Google si tu choisis ce mode; le sujet des nouvelles demandées</td></tr>
 <tr><td>DuckDuckGo (ou Serper, résultats Google)</td><td>Recherche web dans Alber Lite</td><td>La requête de recherche formulée à partir de ta question</td></tr>
@@ -1147,6 +1164,57 @@ function apiMsgs(list, mode) {
 /* Fichiers créés par Alber : ```file:nom.ext … ``` devient une carte avec bouton Télécharger */
 const FILE_RE = /```file:[ \t]*([^\n`]+)\n([\s\S]*?)(?:\n```\n?|$)/g;
 const fstore = new Map();
+/* Images créées par Alber : ```image … ``` devient une vraie image (générateur FLUX via la fonction alber-image) */
+const IMG_RE = /```image[ \t]*\n([\s\S]*?)(?:\n```\n?|$)/g;
+const istore = new Map();
+function imgCard(body, done) {
+  let ratio = "1:1", p = body.trim();
+  const m = p.match(/^ratio:\s*(16:9|9:16|1:1)\s*\n?/i); if (m) { ratio = m[1]; p = p.slice(m[0].length).trim(); }
+  p = p.slice(0, 900); const id = hashStr(ratio + "\u0000" + p);
+  if (done) istore.set(id, { prompt: p, ratio });
+  return '<div class="icard" data-iid="' + id + '"><div class="ih">🖼️ <span>' + (done ? "Création de l’image…" : "Préparation de l’image…") + '</span></div></div>';
+}
+const idbOpen = () => new Promise((res, rej) => { const r = indexedDB.open("alber-img", 1); r.onupgradeneeded = () => r.result.createObjectStore("i"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function imgGet(k) { try { const db = await idbOpen(); return await new Promise(res => { const q = db.transaction("i").objectStore("i").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch { return null; } }
+async function imgSet(k, v) { try { const db = await idbOpen(); db.transaction("i", "readwrite").objectStore("i").put(v, k); } catch {} }
+async function genImage(spec) {
+  const { data } = await sb.auth.getSession(); const token = data.session?.access_token;
+  if (!token) throw new Error("Session expirée, reconnecte-toi.");
+  const r = await fetch(SUPABASE_URL + "/functions/v1/alber-image", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ prompt: spec.prompt, ratio: spec.ratio })
+  });
+  if (r.status === 402) throw new Error("Limite de messages atteinte pour aujourd’hui.");
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok || !j.image) throw new Error(j.error === "contenu_refuse" ? "Cette image ne peut pas être créée (contenu refusé)." : j.error === "occupe" ? "Le générateur d’images est très sollicité. Réessaie dans une minute." : "Impossible de créer l’image pour le moment (" + r.status + ").");
+  return "data:" + (j.mime || "image/jpeg") + ";base64," + j.image;
+}
+function showImg(c, url, spec) {
+  c.replaceChildren();
+  const img = new Image(); img.src = url; img.alt = spec.prompt.slice(0, 140); c.appendChild(img);
+  const bar = document.createElement("div"); bar.className = "ib";
+  const dl = document.createElement("a"); dl.className = "fb p"; dl.href = url; dl.download = "alber-image." + (url.startsWith("data:image/png") ? "png" : "jpg"); dl.textContent = "Télécharger";
+  bar.appendChild(dl); c.appendChild(bar);
+}
+function imgNote(c, text, btnText, onclick) {
+  c.replaceChildren(); const h = document.createElement("div"); h.className = "ih"; const sp = document.createElement("span"); sp.textContent = "🖼️ " + text; h.appendChild(sp);
+  if (btnText) { const b = document.createElement("button"); b.type = "button"; b.className = "fb p"; b.textContent = btnText; b.onclick = onclick; h.appendChild(b); }
+  c.appendChild(h);
+}
+async function runImg(c, spec, key) {
+  imgNote(c, "Création de l’image… (jusqu’à 20 secondes)");
+  try { const url = await genImage(spec); await imgSet(key, url); showImg(c, url, spec); loadPlan(); }
+  catch (e) { imgNote(c, e.message, "Réessayer", () => runImg(c, spec, key)); }
+}
+async function hydrateImages(root, auto) {
+  for (const c of root.querySelectorAll(".icard[data-iid]:not([data-h])")) {
+    const spec = istore.get(c.dataset.iid); if (!spec) continue; c.dataset.h = "1";
+    const key = (user?.id || "") + ":" + c.dataset.iid, hit = await imgGet(key);
+    if (hit) showImg(c, hit, spec);
+    else if (auto) await runImg(c, spec, key);
+    else imgNote(c, "Image décrite par Alber.", "Générer l’image (1 message)", () => runImg(c, spec, key));
+  }
+}
 const hashStr = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 const FLABEL = { pdf: "PDF", docx: "Word", xlsx: "Excel", csv: "CSV", md: "Markdown", txt: "Texte", json: "JSON", html: "Page web", svg: "Image SVG", py: "Python", js: "JavaScript" };
 function fileCard(name, body, done) {
@@ -1215,6 +1283,11 @@ async function downloadFile(name, body) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-retry]") || !cur || generating) return;
+  const m = cur.messages.pop(); box.value = m.content || ""; grow(); renderMsgs();
+  if (m.att?.length) flash("Joins de nouveau ton fichier, puis appuie sur Envoyer."); else ask();
+});
 document.addEventListener("click", async e => {
   const tb = e.target.closest("[data-tdl]");
   if (tb) { const f = fstore.get(tb.dataset.tdl); if (!f) return; const old = tb.textContent; tb.disabled = true; tb.textContent = "Création…"; try { await downloadFile(f.name, f.body); } catch (err) { console.error(err); alert("Impossible de créer le fichier : " + (err.message || err)); } tb.disabled = false; tb.textContent = old; return; }
@@ -1272,7 +1345,7 @@ async function ask() {
     }
     else if (MODES[loadedMode || modeKey].cloud) {
       const sys = { role: "system", content: MODES[loadedMode || modeKey].system };
-      acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(-12), MODES[loadedMode || modeKey])], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
+      acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(MODES[loadedMode || modeKey].api === "code" ? -20 : -12), MODES[loadedMode || modeKey])], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
         msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; }, MODES[loadedMode || modeKey].api);
     }
     else {
@@ -1284,6 +1357,7 @@ async function ask() {
     }
     el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     el.style.color = "";
+    if (acc.trim()) hydrateImages(el, true);
     if (acc.trim()) {
       cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc, cur.messages.length - 1); maybeAskTrain();
       const c = cur; await persist(c);
@@ -1291,7 +1365,7 @@ async function ask() {
         if (!t) return; c.title = t; await persist(c); if (cur === c) $("ttl").textContent = t;
       });
     }
-    else { el.remove(); cur.messages.pop(); box.value = text; pending = atts; drawTray(); dropSaved(cur); }
+    else { el.classList.add("err"); el.querySelector(".t").textContent = "Alber n’a pas pu répondre cette fois. Ton message est remis dans la zone de texte : appuie sur Envoyer pour réessayer."; cur.messages.pop(); box.value = text; grow(); pending = atts; drawTray(); if (cur.messages.length) persist(cur); else dropSaved(cur); }
   } catch (e) {
     el.style.color = "";
     if (e.code === "limit") { el.querySelector(".t").innerHTML = limitMsg(); loadPlan(); }
