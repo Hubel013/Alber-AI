@@ -1193,7 +1193,7 @@ async function genImage(spec) {
   });
   if (r.status === 402) throw new Error("Limite de messages atteinte pour aujourd’hui.");
   let j = {}; try { j = await r.json(); } catch {}
-  if (!r.ok || !j.image) throw new Error(j.error === "contenu_refuse" ? "Cette image ne peut pas être créée (contenu refusé)." : j.error === "occupe" ? "Le générateur d’images est très sollicité. Réessaie dans une minute." : "Impossible de créer l’image pour le moment (" + r.status + ").");
+  if (!r.ok || !j.image) throw new Error(j.error === "contenu_refuse" ? "Cette image ne peut pas être créée (contenu refusé)." : j.error === "occupe" ? "Le générateur d’images est très sollicité. Réessaie dans une minute." : "Impossible de créer l’image pour le moment (" + r.status + (j.detail ? " · " + String(j.detail).slice(0, 140) : "") + ").");
   return "data:" + (j.mime || "image/jpeg") + ";base64," + j.image;
 }
 function showImg(c, url, spec) {
