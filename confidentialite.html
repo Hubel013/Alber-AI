@@ -41,7 +41,7 @@ ul{padding-left:22px}li{margin:6px 0}
 <li><b>Conversations</b> : les messages que tu écris, les réponses d’Alber et le titre de chaque conversation, pour afficher ton historique.</li>
 <li><b>Exemples d’entraînement (seulement si tu l’actives)</b> : la question et la réponse que tu notes 👍 ou 👎, rattachées à ton compte uniquement pour pouvoir les supprimer si tu changes d’avis. Elles sont dépersonnalisées (sans nom ni courriel, coordonnées évidentes retirées) avant tout entraînement.</li>
 <li><b>Forfait et utilisation</b> : ton forfait (gratuit ou Pro) et le nombre de messages envoyés chaque jour, pour appliquer les limites.</li>
-<li><b>Abonnement</b> : si tu t’abonnes, Stripe nous transmet un identifiant client et l’état de ton abonnement. Nous ne recevons ni ne conservons ton numéro de carte.</li>
+<li><b>Abonnement</b> : si tu paies par virement Interac, nous conservons le montant, le nom de l’expéditeur et le message du virement (qui contient le courriel de ton compte) pour activer ton abonnement. Nous ne recevons ni ne conservons ton numéro de compte bancaire ou de carte.</li>
 <li><b>Position (facultatif)</b> : si tu demandes la météo sans nommer de ville et que tu autorises ta position, elle est utilisée pour cette requête seulement. Nous ne la conservons pas.</li>
 <li><b>Données techniques</b> : nos fournisseurs peuvent enregistrer des données techniques (adresse IP, type d’appareil, date et heure) pour faire fonctionner et sécuriser le service.</li>
 </ul>
@@ -65,7 +65,7 @@ ul{padding-left:22px}li{margin:6px 0}
 <tr><td>Groq</td><td>Génération des réponses (Alber Lite, Max et Code)</td><td>Les messages de la conversation en cours (réponses, titres, résumés)</td></tr>
 <tr><td>Cerebras</td><td>Secours pour les réponses</td><td>Les messages de la conversation en cours</td></tr>
 <tr><td>NVIDIA</td><td>Création d’images ; secours pour les réponses</td><td>La description de l’image demandée ; les messages si le fournisseur principal est saturé</td></tr>
-<tr><td>Stripe</td><td>Paiement des abonnements</td><td>Courriel et informations de paiement que tu saisis chez Stripe</td></tr>
+<tr><td>Interac / ta banque</td><td>Paiement des abonnements</td><td>Montant, nom de l’expéditeur et message du virement, reçus par courriel</td></tr>
 <tr><td>Google</td><td>Connexion avec Google (facultatif); flux Google Actualités</td><td>Ton compte Google si tu choisis ce mode; le sujet des nouvelles demandées</td></tr>
 <tr><td>DuckDuckGo (ou Serper, résultats Google)</td><td>Recherche web dans Alber Lite</td><td>La requête de recherche formulée à partir de ta question</td></tr>
 <tr><td>Sites web consultés</td><td>Lecture de pages dans Alber Lite</td><td>Une requête provenant de nos serveurs vers l’adresse demandée (ton adresse IP n’est pas transmise)</td></tr>
@@ -83,7 +83,7 @@ ul{padding-left:22px}li{margin:6px 0}
 <li>Tes conversations sont conservées jusqu’à ce que tu les supprimes (croix à côté de chaque conversation) ou que ton compte soit fermé.</li>
 <li>Ton compte, ton forfait et tes compteurs de messages sont conservés tant que ton compte existe.</li>
 <li>Tes exemples d’entraînement sont conservés jusqu’à ce que tu désactives l’option « Aider à améliorer Alber » (ils sont alors supprimés) ou que ton compte soit fermé.</li>
-<li>À la fermeture du compte, nous supprimons tes renseignements, sauf ceux que la loi nous oblige à garder (par exemple, des registres de paiement chez Stripe).</li>
+<li>À la fermeture du compte, nous supprimons tes renseignements, sauf ceux que la loi nous oblige à garder (par exemple, des registres de paiement).</li>
 </ul>
 
 <h2>7. Stockage dans ton navigateur</h2>

@@ -120,6 +120,13 @@ input:focus,textarea:focus{border-color:var(--accent)}
 #plans .plab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 #plans .pcard>.btn{margin-top:auto}
 #plans .pbadge{position:absolute;top:-11px;right:16px;background:var(--accent);color:var(--accent-t);font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+.lk,#plan .lk,#pay .lk{color:var(--link);text-decoration:underline;font:inherit;padding:0;background:none}
+#pay{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at top,var(--g1) 0,var(--g2) 55%),var(--bg);overflow:auto;padding:24px 16px;display:flex}
+#pay .pbox{margin:auto;width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:14px}
+#pay h2{margin:0;font-size:24px;text-align:center}#pay .psub{margin:0;text-align:center;color:var(--muted)}
+#pay ol{margin:0;padding-left:20px;display:grid;gap:14px}#pay .pnote{margin:0;font-size:13px;color:var(--muted)}
+#pay .pcopy{display:flex;gap:8px;align-items:center;margin-top:6px}#pay .pcopy code{flex:1;min-width:0;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+#pay .pcopy .btn{padding:10px 12px}#pay .row{display:flex;gap:8px;flex-wrap:wrap}#pay .row .btn{flex:1}
 #asktrain{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;width:min(460px,94%);z-index:40;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px #0008;display:grid;gap:8px}
 #asktrain p{margin:0;font-size:14px;color:var(--muted)}#asktrain .lk{color:var(--link);text-decoration:underline;font-size:14px}
 #terms,#settings{position:fixed;inset:0;z-index:50;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -245,9 +252,20 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
       <button id="p-free" type="button" class="btn alt">Continuer gratuitement</button></section>
     <section class="pcard pro"><span class="pbadge">Recommandé</span><h3>Alber Pro</h3><div class="pprice">3 $ <small>/ mois</small></div>
       <div class="plab">Avantages</div>
-      <ul class="pyes"><li>Tout ce qui est gratuit</li><li>Alber Max : le modèle le plus puissant</li><li>Alber Code : conçu pour programmer, crée des jeux et des programmes complets</li><li>500 messages par jour</li><li>Annulable à tout moment</li></ul>
-      <a id="p-pro" class="btn" target="_blank" rel="noopener">Passer à Pro : 3 $/mois</a></section>
+      <ul class="pyes"><li>Tout ce qui est gratuit</li><li>Alber Max : le modèle le plus puissant</li><li>Alber Code : conçu pour programmer, crée des jeux et des programmes complets</li><li>500 messages par jour</li><li>Sans renouvellement automatique : tu paies quand tu veux</li></ul>
+      <button id="p-pro" type="button" class="btn">Passer à Pro : 3 $/mois</button></section>
   </div></div></div>
+
+<div id="pay" class="hidden" role="dialog" aria-modal="true" aria-label="Payer Alber Pro"><div class="pbox">
+  <h2>Passer à Alber Pro</h2><p class="psub">3 $ par mois, payé par virement Interac. Ton Pro est activé dès que le virement est vérifié.</p>
+  <ol>
+    <li><b>Envoie 3 $</b> par virement Interac à cette adresse :<div class="pcopy"><code id="pay-to">…</code><button type="button" class="btn alt" data-copy="pay-to">Copier</button></div></li>
+    <li><b>Dans le message du virement</b>, écris exactement le courriel de ton compte Alber :<div class="pcopy"><code id="pay-me"></code><button type="button" class="btn alt" data-copy="pay-me">Copier</button></div></li>
+    <li>Attends l’activation (de quelques minutes à quelques heures), puis reviens sur Alber : Max et Code seront débloqués.</li>
+  </ol>
+  <p class="pnote">3 $ = 31 jours, 6 $ = 62 jours, et ainsi de suite. Pas de renouvellement automatique : envoie un nouveau virement avant la fin pour continuer. Sans ton courriel dans le message, l’activation sera plus lente.</p>
+  <div class="row"><button id="pay-done" type="button" class="btn">J’ai envoyé le virement</button><button id="pay-close" type="button" class="btn alt">Fermer</button></div>
+</div></div>
 
 <div id="asktrain" class="hidden" role="dialog" aria-label="Aider à améliorer Alber"><b>Aider à améliorer Alber ?</b>
   <p>Si tu veux, les échanges que tu notes 👍 ou 👎 pourront servir à entraîner les modèles d’AlberLabs. Jamais avec des fichiers ou des photos. C’est facultatif, et tu peux changer d’avis à tout moment dans Réglages. <button type="button" class="lk" data-terms>En savoir plus</button></p>
@@ -694,7 +712,7 @@ const TERMS_HTML = `
 <ul>
 <li><b>Gratuit</b> : nombre limité de messages Alber Lite par jour (actuellement 25). Alber Max et Alber Code ne sont pas inclus.</li>
 <li><b>Alber Pro</b> : 3 $ par mois, avec une limite quotidienne plus élevée et l’accès à Alber Max et Alber Code. L’abonnement se renouvelle automatiquement chaque mois jusqu’à ce que tu l’annules.</li>
-<li>Le paiement est traité par <b>Stripe</b>. Nous ne voyons ni ne conservons ton numéro de carte. Les taxes applicables peuvent s’ajouter.</li>
+<li>Le paiement se fait par <b>virement Interac</b>, à l’adresse indiquée au moment de passer à Pro. Chaque tranche de 3 $ reçue donne 31 jours de Pro. L’abonnement ne se renouvelle pas automatiquement : pour le prolonger, tu envoies un nouveau virement. Les taxes applicables peuvent s’ajouter.</li>
 <li>Tu peux annuler à tout moment depuis « Réglages » (lien « Gérer ou annuler l’abonnement »). À la fin de la période payée, l’accès à Alber Max et Alber Code est retiré. L’annulation prend effet à la fin de la période déjà payée. Sauf si la loi l’exige, la période en cours n’est pas remboursée.</li>
 <li>Nous pouvons modifier les limites ou les prix. Pour un abonné actif, un nouveau prix ne s’applique qu’après un préavis raisonnable.</li>
 </ul>
@@ -751,7 +769,7 @@ const PRIV_HTML = `
 <li><b>Conversations</b> : les messages que tu écris, les réponses d’Alber et le titre de chaque conversation, pour afficher ton historique. Pour les fichiers joints : le nom, une vignette et le texte extrait (jusqu’à 20 000 caractères).</li>
 <li><b>Exemples d’entraînement (seulement si tu l’actives)</b> : la question et la réponse que tu notes 👍 ou 👎, rattachées à ton compte uniquement pour pouvoir les supprimer si tu changes d’avis. Elles sont dépersonnalisées (sans nom ni courriel, coordonnées évidentes retirées) avant tout entraînement.</li>
 <li><b>Forfait et utilisation</b> : ton forfait (gratuit ou Pro) et le nombre de messages envoyés chaque jour, pour appliquer les limites.</li>
-<li><b>Abonnement</b> : si tu t’abonnes, Stripe nous transmet un identifiant client et l’état de ton abonnement. Nous ne recevons ni ne conservons ton numéro de carte.</li>
+<li><b>Abonnement</b> : si tu paies par virement Interac, nous conservons le montant, le nom de l’expéditeur et le message du virement (qui contient le courriel de ton compte) pour activer ton abonnement. Nous ne recevons ni ne conservons ton numéro de compte bancaire ou de carte.</li>
 <li><b>Position (facultatif)</b> : si tu demandes la météo sans nommer de ville et que tu autorises ta position, elle est utilisée pour cette requête seulement. Nous ne la conservons pas.</li>
 <li><b>Données techniques</b> : nos fournisseurs peuvent enregistrer des données techniques (adresse IP, type d’appareil, date et heure) pour faire fonctionner et sécuriser le service.</li>
 </ul>
@@ -775,7 +793,7 @@ const PRIV_HTML = `
 <tr><td>Groq</td><td>Génération des réponses (Alber Lite, Max et Code)</td><td>Les messages de la conversation en cours (réponses, titres, résumés)</td></tr>
 <tr><td>Cerebras</td><td>Secours pour les réponses</td><td>Les messages de la conversation en cours</td></tr>
 <tr><td>NVIDIA</td><td>Création d’images ; secours pour les réponses</td><td>La description de l’image demandée ; les messages si le fournisseur principal est saturé</td></tr>
-<tr><td>Stripe</td><td>Paiement des abonnements</td><td>Courriel et informations de paiement que tu saisis chez Stripe</td></tr>
+<tr><td>Interac / ta banque</td><td>Paiement des abonnements</td><td>Montant, nom de l’expéditeur et message du virement, reçus par courriel</td></tr>
 <tr><td>Google</td><td>Connexion avec Google (facultatif); flux Google Actualités</td><td>Ton compte Google si tu choisis ce mode; le sujet des nouvelles demandées</td></tr>
 <tr><td>DuckDuckGo (ou Serper, résultats Google)</td><td>Recherche web dans Alber Lite</td><td>La requête de recherche formulée à partir de ta question</td></tr>
 <tr><td>Sites web consultés</td><td>Lecture de pages dans Alber Lite</td><td>Une requête provenant de nos serveurs vers l’adresse demandée (ton adresse IP n’est pas transmise)</td></tr>
@@ -793,7 +811,7 @@ const PRIV_HTML = `
 <li>Tes conversations sont conservées jusqu’à ce que tu les supprimes (croix à côté de chaque conversation) ou que ton compte soit fermé.</li>
 <li>Ton compte, ton forfait et tes compteurs de messages sont conservés tant que ton compte existe.</li>
 <li>Tes exemples d’entraînement sont conservés jusqu’à ce que tu désactives l’option « Aider à améliorer Alber » (ils sont alors supprimés) ou que ton compte soit fermé.</li>
-<li>À la fermeture du compte, nous supprimons tes renseignements, sauf ceux que la loi nous oblige à garder (par exemple, des registres de paiement chez Stripe).</li>
+<li>À la fermeture du compte, nous supprimons tes renseignements, sauf ceux que la loi nous oblige à garder (par exemple, des registres de paiement).</li>
 </ul>
 
 <h3>7. Stockage dans ton navigateur</h3>
@@ -830,17 +848,13 @@ if (location.search.includes("conditions")) openTerms();
 if (location.search.includes("confidentialite")) openPriv();
 
 /* ---------- Alber Lite (Groq via Supabase) + forfait ---------- */
-const STRIPE_LINK = "https://buy.stripe.com/test_00w9AMe9S1SQf310Xb08g00";   // ← colle ici ton Payment Link Stripe (https://buy.stripe.com/...)
-const PORTAL_URL = "https://billing.stripe.com/p/login/test_00w9AMe9S1SQf310Xb08g00";    // ← colle ici le lien du portail client Stripe (gérer / annuler)
 let abortCtl = null;
-const proLink = () => STRIPE_LINK + (STRIPE_LINK.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(user.id) + "&prefilled_email=" + encodeURIComponent(user.email || "");
-const portalLink = () => PORTAL_URL + (PORTAL_URL.includes("?") ? "&" : "?") + "prefilled_email=" + encodeURIComponent(user.email || "");
 function showPlan() {
   const el = $("plan"); if (!el) return;
   if (!plan) { el.textContent = ""; return; }
   if (plan.admin) el.innerHTML = "<b>Administrateur</b> · tous les modèles";
-  else if (plan.pro) el.innerHTML = "<b>Alber Pro</b>" + (PORTAL_URL ? ' · <a href="' + esc(portalLink()) + '" target="_blank" rel="noopener">Gérer l’abonnement</a>' : "");
-  else el.innerHTML = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + " messages Lite restants aujourd’hui" + (STRIPE_LINK ? ' · <a href="' + esc(proLink()) + '" target="_blank" rel="noopener">Passer à Pro : 3 $/mois</a>' : "");
+  else if (plan.pro) el.innerHTML = "<b>Alber Pro</b>" + (plan.until ? " · jusqu’au " + esc(new Date(plan.until).toLocaleDateString("fr-CA", { dateStyle: "medium" })) + ' · <button type="button" class="lk" data-pay>Renouveler</button>' : "");
+  else el.innerHTML = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + " messages Lite restants aujourd’hui · <button type=\"button\" class=\"lk\" data-pay>Passer à Pro : 3 $/mois</button>";
   renderSettings();
 }
 /* Dernier forfait connu gardé sur l'appareil : Max démarre sans attendre le serveur, et reste utilisable si le réseau coupe. */
@@ -871,10 +885,33 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 function hidePlans() { $("plans").classList.add("hidden"); }
 function showPlans() {
   const pro = $("p-pro"), isP = !!plan?.pro;
-  if (STRIPE_LINK && user && !isP) { pro.href = proLink(); pro.classList.remove("hidden"); } else pro.classList.add("hidden");
+  if (user && !isP) pro.classList.remove("hidden"); else pro.classList.add("hidden");
   $("p-free").textContent = isP ? "Fermer" : "Continuer gratuitement";
   $("plans").classList.remove("hidden"); $("plans").scrollTop = 0;
 }
+/* ---------- Paiement par virement Interac ---------- */
+let payEmail = null;
+async function openPay() {
+  if (!user) return;
+  $("pay-me").textContent = user.email || "";
+  $("pay").classList.remove("hidden"); $("pay").scrollTop = 0;
+  if (!payEmail) {
+    try { const { data, error } = await sb.rpc("get_pay_email"); payEmail = !error && data ? String(data) : ""; } catch { payEmail = ""; }
+  }
+  $("pay-to").textContent = payEmail || "Adresse indisponible : réessaie dans un instant.";
+}
+$("p-pro").onclick = openPay;
+$("pay-close").onclick = () => $("pay").classList.add("hidden");
+$("pay-done").onclick = () => { $("pay").classList.add("hidden"); loadPlan(); };
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-pay]")) { openPay(); return; }
+  const c = e.target.closest("[data-copy]");
+  if (c) {
+    const txt = $(c.dataset.copy).textContent, old = c.textContent;
+    try { await navigator.clipboard.writeText(txt); c.textContent = "Copié ✓"; } catch { c.textContent = "Sélectionne le texte"; }
+    setTimeout(() => { c.textContent = old; }, 1500);
+  }
+});
 function maybePlans() {
   const sp = $("s-plans"); if (sp) sp.classList.toggle("hidden", !!plan?.pro);
   if (!user || !plan) return;
@@ -916,7 +953,7 @@ async function enforceAccess() {
 function limitMsg() {
   const n = plan?.limit || 25;
   return "Tu as atteint la limite de <b>" + n + " messages gratuits</b> d’Alber Lite pour aujourd’hui. Elle revient demain." +
-    (STRIPE_LINK ? " Pour continuer maintenant, passe à <b>Alber Pro</b> pour 3 $/mois (plus de messages, Alber Max et Alber Code) : <a href=\"" + esc(proLink()) + "\" target=\"_blank\" rel=\"noopener\">s’abonner</a>." : "");
+    " Pour continuer maintenant, passe à <b>Alber Pro</b> pour 3 $/mois (plus de messages, Alber Max et Alber Code) : <button type=\"button\" class=\"lk\" data-pay>s’abonner</button>.";
 }
 async function cloudChat(messages, onText, kind = "chat", onSearch = null, mode = "lite") {
   const { data } = await sb.auth.getSession();
@@ -1398,12 +1435,11 @@ function renderSettings() {
   const ur = $("s-usage-row");
   if (plan && !plan.pro) { ur.classList.remove("hidden"); $("s-usage").textContent = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + " restants"; } else ur.classList.add("hidden");
   const acts = $("s-acts"); acts.replaceChildren();
-  const href = plan?.admin ? "" : pro ? (PORTAL_URL && portalLink()) : (STRIPE_LINK && proLink());
-  if (href) {
-    const a = document.createElement("a"); a.className = "btn" + (pro ? " alt" : ""); a.href = href; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = pro ? "Gérer ou annuler l’abonnement" : "Passer à Pro : 3 $/mois"; acts.appendChild(a);
+  if (!plan?.admin) {
+    const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn" + (pro ? " alt" : ""); bt.dataset.pay = "1";
+    bt.textContent = pro ? "Renouveler Pro (virement Interac)" : "Passer à Pro : 3 $/mois"; acts.appendChild(bt);
   }
-  $("s-hint").textContent = plan?.admin ? "Compte administrateur : accès à tous les modèles, sans abonnement." : pro ? "L’annulation prend effet à la fin de la période déjà payée." : "Pro débloque Alber Max, Alber Code et plus de messages Lite.";
+  $("s-hint").textContent = plan?.admin ? "Compte administrateur : accès à tous les modèles, sans abonnement." : pro ? "Pas de renouvellement automatique : renvoie un virement avant la fin pour continuer." : "Pro débloque Alber Max, Alber Code et plus de messages Lite.";
   for (const seg of settingsEl.querySelectorAll(".seg")) for (const b of seg.children) b.classList.toggle("on", prefs[seg.dataset.key] === b.dataset.v);
 }
 function openSettings(note) {
@@ -1431,7 +1467,7 @@ settingsEl.addEventListener("click", async e => {
 });
 $("gear").onclick = () => openSettings();
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSettings(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && user && Date.now() - lastPlan > 10000) loadPlan(); });   // après un paiement Stripe, Max se débloque tout seul
+document.addEventListener("visibilitychange", () => { if (!document.hidden && user && Date.now() - lastPlan > 10000) loadPlan(); });   // après une activation, Max se débloque tout seul
 
 /* ---------- Barre latérale ---------- */
 const side = $("side"), back = $("back");
