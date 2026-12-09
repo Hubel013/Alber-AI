@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<title>Alber · Admin</title>
+<style>
+:root{--bg:#07111f;--card:#0f1d33;--tx:#e8eefb;--mut:#8fa3c4;--ok:#3ddc97;--bad:#ff6b6b;--warn:#ffc85c;--ac:#6aa8ff;--bd:#1e3052;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root{--bg:#f4f7fc;--card:#fff;--tx:#0d1b33;--mut:#5a6b86;--ok:#13875a;--bad:#c93030;--warn:#a86b00;--ac:#1f6fe0;--bd:#d6dfee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.mut{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{flex:1;padding:10px 6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}
+.tabs button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}
+.amt{font-size:22px;font-weight:700}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;margin:6px 0}
+input.d{width:80px}
+button.b{padding:10px 14px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--ac);color:#fff}
+button.b.ok{background:var(--ok);color:#04130c}button.b.no{background:transparent;border:1px solid var(--bd);color:var(--tx)}button.b.bad{background:var(--bad);color:#fff}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.bad{color:var(--bad);border-color:var(--bad)}
+.hidden{display:none}#msg{position:sticky;top:8px;z-index:5}.note{padding:10px 12px;border-radius:10px;margin:8px 0;background:var(--card);border:1px solid var(--ac)}.note.err{border-color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Alber · Administration</h1>
+  <div class="mut" id="who">Chargement…</div>
+  <div id="msg"></div>
+
+  <section id="login" class="card hidden">
+    <b>Connexion administrateur</b>
+    <input id="em" type="email" placeholder="Courriel" autocomplete="username">
+    <input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password">
+    <div class="row"><button class="b" id="go">Se connecter</button><button class="b no" id="goog">Google</button></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="tabs">
+      <button data-t="pending" class="on">À traiter <span id="cnt"></span></button>
+      <button data-t="pro">Abonnés Pro</button>
+      <button data-t="hist">Historique</button>
+    </div>
+    <div id="pending"></div>
+    <div id="pro" class="hidden"></div>
+    <div id="hist" class="hidden"></div>
+    <p class="row"><button class="b no" id="refresh">Actualiser</button><span class="mut" id="upd"></span></p>
+  </section>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+const sb = createClient("https://tgucsggtiinwogvxdwws.supabase.co", "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci");
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (d) => d ? new Date(d).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "—";
+const fday = (d) => d ? new Date(d).toLocaleDateString("fr-CA", { dateStyle: "medium" }) : "—";
+const PRICE = 3, DAYS = 31;
+let data = { pay: [], pro: [] }, tab = "pending", armed = null;
+
+const say = (t, err) => { $("msg").innerHTML = t ? `<div class="note${err ? " err" : ""}">${esc(t)}</div>` : ""; if (t) setTimeout(() => { if ($("msg").textContent === t) $("msg").innerHTML = ""; }, 6000); };
+const days = (amount) => Math.max(1, Math.min(12, Math.floor(Number(amount) / PRICE + 1e-9))) * DAYS;
+
+async function load() {
+  const [a, b] = await Promise.all([sb.rpc("admin_list_payments"), sb.rpc("admin_list_pro")]);
+  const err = a.error || b.error;
+  if (err) {
+    const denied = /pas_admin/.test(err.message || "");
+    $("app").classList.add("hidden");
+    $("who").textContent = denied ? "Accès refusé : ce compte n’est pas administrateur." : "Erreur : " + (err.message || "inconnue");
+    return;
+  }
+  data = { pay: a.data || [], pro: b.data || [] };
+  $("upd").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-CA", { timeStyle: "short" });
+  render();
+}
+
+function render() {
+  const pend = data.pay.filter((p) => p.status === "pending");
+  $("cnt").textContent = pend.length ? "(" + pend.length + ")" : "";
+  $("pending").innerHTML = pend.length ? pend.map(card).join("") : `<p class="mut">Aucun virement à traiter.</p>`;
+  $("pro").innerHTML = `
+    <div class="card"><b>Ajouter / prolonger à la main</b>
+      <input id="mEmail" type="email" placeholder="Courriel du compte Alber">
+      <div class="row"><input class="d" id="mDays" type="number" min="1" max="400" value="${DAYS}"><span class="mut">jours</span>
+      <button class="b ok" data-act="manual">Activer</button></div></div>` +
+    (data.pro.length ? data.pro.map((u) => {
+      const left = u.pro_until ? Math.ceil((new Date(u.pro_until) - Date.now()) / 864e5) : null;
+      const st = u.stripe ? `<span class="tag ok">Stripe</span>` : left > 0 ? `<span class="tag ok">${left} j restants</span>` : `<span class="tag bad">expiré</span>`;
+      return `<div class="card"><div class="row"><b style="flex:1;word-break:break-all">${esc(u.email)}</b>${st}</div>
+        <div class="mut">${u.pro_until ? "Jusqu’au " + fday(u.pro_until) : "Abonnement Stripe"}</div>
+        <div class="row"><button class="b ok" data-act="extend" data-email="${esc(u.email)}">+${DAYS} jours</button>
+        <button class="b ${armed === "rm:" + u.email ? "bad" : "no"}" data-act="remove" data-email="${esc(u.email)}">${armed === "rm:" + u.email ? "Confirmer le retrait" : "Retirer"}</button></div></div>`;
+    }).join("") : `<p class="mut">Aucun abonné Pro.</p>`);
+  const hist = data.pay.filter((p) => p.status !== "pending");
+  $("hist").innerHTML = hist.length ? hist.map((p) => `<div class="card"><div class="row"><span class="amt">${esc(p.amount)} $</span>
+      <span class="tag ${p.status === "activated" ? "ok" : ""}">${p.status === "activated" ? "Activé" : "Ignoré"}</span></div>
+      <div>${esc(p.sender_name || "—")} · ${esc(p.matched_email || "sans courriel")}</div>
+      <div class="mut">${fmt(p.received_at)}${p.activated_until ? " · Pro jusqu’au " + fday(p.activated_until) : ""}</div></div>`).join("") : `<p class="mut">Rien pour l’instant.</p>`;
+}
+
+function card(p) {
+  const warn = !p.auth_ok ? `<span class="tag warn">Courriel non vérifié</span>` : `<span class="tag ok">Courriel authentique</span>`;
+  const nf = p.matched_email && !p.user_found ? `<span class="tag bad">Aucun compte avec ce courriel</span>` : "";
+  return `<div class="card" data-id="${esc(p.id)}">
+    <div class="row"><span class="amt">${esc(p.amount)} $</span>${warn}${nf}</div>
+    <div><b>${esc(p.sender_name || "Expéditeur inconnu")}</b></div>
+    <div class="mut">${fmt(p.received_at)}</div>
+    <div class="mut" style="margin-top:6px">Message : ${esc(p.memo || "—")}</div>
+    <input type="email" class="em" placeholder="Courriel du compte Alber" value="${esc(p.matched_email || "")}">
+    <div class="row"><input class="d dd" type="number" min="1" max="400" value="${days(p.amount)}"><span class="mut">jours</span>
+      <button class="b ${armed === "ok:" + p.id ? "ok" : ""}" data-act="activate">${armed === "ok:" + p.id ? "Confirmer l’activation" : "Activer Pro"}</button>
+      <button class="b no" data-act="ignore">Ignorer</button></div>
+  </div>`;
+}
+
+async function rpc(name, args, okMsg) {
+  const { data: r, error } = await sb.rpc(name, args);
+  armed = null;
+  if (error) { say("Erreur : " + error.message, true); return; }
+  if (r && r.ok === false) { say(r.error === "utilisateur_introuvable" ? "Aucun compte Alber avec ce courriel (il doit d’abord s’inscrire)." : "Refusé : " + r.error, true); return; }
+  say(okMsg + (r && r.until ? " Pro jusqu’au " + fday(r.until) + "." : ""));
+  await load();
+}
+
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("button[data-act], .tabs button");
+  if (!t) return;
+  if (t.closest(".tabs")) { tab = t.dataset.t; document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b === t)); for (const k of ["pending", "pro", "hist"]) $(k).classList.toggle("hidden", k !== tab); return; }
+  const act = t.dataset.act, c = t.closest(".card"), id = c && c.dataset.id;
+  if (act === "activate") {
+    const email = c.querySelector(".em").value.trim(), d = parseInt(c.querySelector(".dd").value, 10);
+    if (!/^\S+@\S+\.\S+$/.test(email) || !(d >= 1)) { say("Courriel ou durée invalide.", true); return; }
+    if (armed !== "ok:" + id) { armed = "ok:" + id; render(); return; }   // 2e appui = confirmer
+    await rpc("admin_activate", { p_payment_id: id, p_email: email, p_days: d }, "Pro activé pour " + email + ".");
+  } else if (act === "ignore") await rpc("admin_ignore", { p_payment_id: id }, "Virement ignoré.");
+  else if (act === "extend") await rpc("admin_set_pro", { p_email: t.dataset.email, p_days: DAYS }, "Prolongé de " + DAYS + " jours.");
+  else if (act === "remove") {
+    if (armed !== "rm:" + t.dataset.email) { armed = "rm:" + t.dataset.email; render(); return; }
+    await rpc("admin_set_pro", { p_email: t.dataset.email, p_days: 0 }, "Pro manuel retiré.");
+  } else if (act === "manual") {
+    const email = $("mEmail").value.trim(), d = parseInt($("mDays").value, 10);
+    if (!/^\S+@\S+\.\S+$/.test(email) || !(d >= 1)) { say("Courriel ou durée invalide.", true); return; }
+    await rpc("admin_set_pro", { p_email: email, p_days: d }, "Pro activé pour " + email + ".");
+  }
+});
+
+$("refresh").onclick = load;
+$("go").onclick = async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $("em").value.trim(), password: $("pw").value });
+  if (error) say("Connexion refusée : " + error.message, true); else start();
+};
+$("goog").onclick = () => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $("who").textContent = "Non connecté"; $("login").classList.remove("hidden"); $("app").classList.add("hidden"); return; }
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("who").textContent = session.user.email;
+  await load();
+}
+start();
+setInterval(() => { if (!document.hidden && !armed && !$("app").classList.contains("hidden")) load(); }, 60000);
+</script>
+</body>
+</html>
