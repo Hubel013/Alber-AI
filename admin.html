@@ -45,23 +45,26 @@ button.b.ok{background:var(--ok);color:#04130c}button.b.no{background:transparen
       <button data-t="pending" class="on">À traiter <span id="cnt"></span></button>
       <button data-t="pro">Abonnés Pro</button>
       <button data-t="hist">Historique</button>
+      <button data-t="svc">Services</button>
     </div>
     <div id="pending"></div>
     <div id="pro" class="hidden"></div>
     <div id="hist" class="hidden"></div>
+    <div id="svc" class="hidden"></div>
     <p class="row"><button class="b no" id="refresh">Actualiser</button><span class="mut" id="upd"></span></p>
   </section>
 </main>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-const sb = createClient("https://tgucsggtiinwogvxdwws.supabase.co", "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci");
+const SB_URL = "https://tgucsggtiinwogvxdwws.supabase.co", SB_KEY = "sb_publishable_-_euO7EYvLbs29Gd1eFCfQ_ydXz9Jci";
+const sb = createClient(SB_URL, SB_KEY);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (d) => d ? new Date(d).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" }) : "—";
 const fday = (d) => d ? new Date(d).toLocaleDateString("fr-CA", { dateStyle: "medium" }) : "—";
 const PRICE = 3, DAYS = 31;
-let data = { pay: [], pro: [] }, tab = "pending", armed = null;
+let data = { pay: [], pro: [], stats: null }, tab = "pending", armed = null;
 
 const say = (t, err) => { $("msg").innerHTML = t ? `<div class="note${err ? " err" : ""}">${esc(t)}</div>` : ""; if (t) setTimeout(() => { if ($("msg").textContent === t) $("msg").innerHTML = ""; }, 6000); };
 const days = (amount) => Math.max(1, Math.min(12, Math.floor(Number(amount) / PRICE + 1e-9))) * DAYS;
@@ -75,7 +78,8 @@ async function load() {
     $("who").textContent = denied ? "Accès refusé : ce compte n’est pas administrateur." : "Erreur : " + (err.message || "inconnue");
     return;
   }
-  data = { pay: a.data || [], pro: b.data || [] };
+  const st = await sb.rpc("admin_stats");
+  data = { pay: a.data || [], pro: b.data || [], stats: st.error ? null : st.data };
   $("upd").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-CA", { timeStyle: "short" });
   render();
 }
@@ -97,11 +101,57 @@ function render() {
         <div class="row"><button class="b ok" data-act="extend" data-email="${esc(u.email)}">+${DAYS} jours</button>
         <button class="b ${armed === "rm:" + u.email ? "bad" : "no"}" data-act="remove" data-email="${esc(u.email)}">${armed === "rm:" + u.email ? "Confirmer le retrait" : "Retirer"}</button></div></div>`;
     }).join("") : `<p class="mut">Aucun abonné Pro.</p>`);
+  renderSvc();
   const hist = data.pay.filter((p) => p.status !== "pending");
   $("hist").innerHTML = hist.length ? hist.map((p) => `<div class="card"><div class="row"><span class="amt">${esc(p.amount)} $</span>
       <span class="tag ${p.status === "activated" ? "ok" : ""}">${p.status === "activated" ? "Activé" : "Ignoré"}</span></div>
       <div>${esc(p.sender_name || "—")} · ${esc(p.matched_email || "sans courriel")}</div>
       <div class="mut">${fmt(p.received_at)}${p.activated_until ? " · Pro jusqu’au " + fday(p.activated_until) : ""}</div></div>`).join("") : `<p class="mut">Rien pour l’instant.</p>`;
+}
+
+const repo = location.pathname.split("/")[1] || "Alber-AI";
+const LINKS = [
+  ["Supabase", "Base de données, comptes, fonctions", "https://supabase.com/dashboard/project/tgucsggtiinwogvxdwws"],
+  ["Google Cloud", "Connexion Google, facturation", "https://console.cloud.google.com/billing"],
+  ["Serper", "Recherche web : crédits restants", "https://serper.dev/dashboard"],
+  ["Groq", "Utilisation et limites", "https://console.groq.com/dashboard/usage"],
+  ["NVIDIA", "Clés API et modèles", "https://build.nvidia.com/settings/api-keys"],
+  ["GitHub", "Code du site (" + repo + ")", "https://github.com/hubel013/" + repo],
+];
+let svc = null, svcBusy = false;
+function renderSvc() {
+  const st = data.stats;
+  const stats = st ? `<div class="card"><b>Supabase (en direct)</b>
+    <div class="mut">Base de données : <b>${esc(st.db_mb)} Mo</b> sur 500 Mo gratuits · Comptes : <b>${esc(st.users)}</b> · Pro actifs : <b>${esc(st.pro_active)}</b></div>
+    <div class="mut">Messages aujourd’hui : <b>${esc(st.msgs_today)}</b> · Virements à traiter : <b>${esc(st.pending)}</b></div></div>`
+    : `<div class="card mut">Statistiques Supabase indisponibles : exécute la fin de alber-interac.sql (admin_stats).</div>`;
+  const links = LINKS.map(([n, d, u]) => `<a class="card" style="display:block;text-decoration:none;color:inherit" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><b>${esc(n)} ↗</b><div class="mut">${esc(d)}</div></a>`).join("");
+  let res = `<p class="mut">Crédits et limites : appuie sur le bouton pour interroger Serper, Groq et NVIDIA.</p>`;
+  if (svc) {
+    const n = (v) => (v === null || v === undefined || v === "" ? "?" : Number(v).toLocaleString("fr-CA"));
+    const s = svc.serper || {}, g = svc.groq || {}, v = svc.nvidia || {};
+    const tag = (ok) => `<span class="tag ${ok ? "ok" : "bad"}">${ok ? "OK" : "Problème"}</span>`;
+    res = `<div class="card"><div class="row"><b style="flex:1">Serper</b>${tag(s.ok)}</div>
+        <div>${s.balance != null ? "<b>" + n(s.balance) + "</b> crédits restants" : esc(s.note || "")}</div></div>
+      <div class="card"><div class="row"><b style="flex:1">Groq</b>${tag(g.ok)}</div>
+        ${g.req_limit ? `<div>Requêtes restantes (jour) : <b>${n(g.req_remaining)}</b> / ${n(g.req_limit)} <span class="mut">· remise à zéro dans ${esc(g.req_reset || "?")}</span></div>` : ""}
+        ${g.tok_limit ? `<div>Jetons restants (minute) : <b>${n(g.tok_remaining)}</b> / ${n(g.tok_limit)}</div>` : ""}
+        ${g.note ? `<div class="mut">${esc(g.note)}</div>` : ""}</div>
+      <div class="card"><div class="row"><b style="flex:1">NVIDIA</b>${tag(v.ok)}</div><div class="mut">${esc(v.note || "")}</div></div>
+      <p class="mut">Vérifié à ${esc(new Date(svc.at).toLocaleTimeString("fr-CA", { timeStyle: "short" }))}.</p>`;
+  }
+  $("svc").innerHTML = stats + `<div class="card"><button class="b" data-act="svc" ${svcBusy ? "disabled" : ""}>${svcBusy ? "Vérification…" : "Vérifier les crédits"}</button></div>` + res + `<p class="mut">Liens rapides</p>` + links
+    + `<p class="mut">Google Cloud, GitHub et NVIDIA n’offrent pas de solde consultable ici : ouvre leur tableau de bord.</p>`;
+}
+async function checkSvc() {
+  svcBusy = true; renderSvc();
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(SB_URL + "/functions/v1/admin-usage", { method: "POST", headers: { Authorization: "Bearer " + session.access_token, apikey: SB_KEY, "Content-Type": "application/json" }, body: "{}" });
+    if (!r.ok) throw new Error(r.status === 404 ? "fonction admin-usage non créée" : "erreur " + r.status);
+    svc = await r.json();
+  } catch (e) { say("Vérification impossible : " + e.message, true); }
+  svcBusy = false; renderSvc();
 }
 
 function card(p) {
@@ -131,8 +181,9 @@ async function rpc(name, args, okMsg) {
 document.addEventListener("click", async (e) => {
   const t = e.target.closest("button[data-act], .tabs button");
   if (!t) return;
-  if (t.closest(".tabs")) { tab = t.dataset.t; document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b === t)); for (const k of ["pending", "pro", "hist"]) $(k).classList.toggle("hidden", k !== tab); return; }
+  if (t.closest(".tabs")) { tab = t.dataset.t; document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b === t)); for (const k of ["pending", "pro", "hist", "svc"]) $(k).classList.toggle("hidden", k !== tab); return; }
   const act = t.dataset.act, c = t.closest(".card"), id = c && c.dataset.id;
+  if (act === "svc") { await checkSvc(); return; }
   if (act === "activate") {
     const email = c.querySelector(".em").value.trim(), d = parseInt(c.querySelector(".dd").value, 10);
     if (!/^\S+@\S+\.\S+$/.test(email) || !(d >= 1)) { say("Courriel ou durée invalide.", true); return; }
