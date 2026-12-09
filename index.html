@@ -1224,13 +1224,16 @@ async function imgSet(k, v) { try { const db = await idbOpen(); db.transaction("
 async function genImage(spec) {
   const { data } = await sb.auth.getSession(); const token = data.session?.access_token;
   if (!token) throw new Error("Session expirée, reconnecte-toi.");
-  const r = await fetch(SUPABASE_URL + "/functions/v1/alber-image", {
-    method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
-    body: JSON.stringify({ prompt: spec.prompt, ratio: spec.ratio })
-  });
+  let r;
+  try {
+    r = await fetch(SUPABASE_URL + "/functions/v1/alber-image", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
+      body: JSON.stringify({ prompt: spec.prompt, ratio: spec.ratio }), signal: AbortSignal.timeout(125000)
+    });
+  } catch (e) { throw new Error("La création d’image a pris trop de temps ou la connexion s’est coupée. Réessaie : le générateur est peut-être très sollicité."); }
   if (r.status === 402) throw new Error("Limite de messages atteinte pour aujourd’hui.");
   let j = {}; try { j = await r.json(); } catch {}
-  if (!r.ok || !j.image) throw new Error(j.error === "contenu_refuse" ? "Cette image ne peut pas être créée (contenu refusé)." : j.error === "occupe" ? "Le générateur d’images est très sollicité. Réessaie dans une minute." : "Impossible de créer l’image pour le moment (" + r.status + (j.detail ? " · " + String(j.detail).slice(0, 140) : "") + ").");
+  if (!r.ok || !j.image) throw new Error(j.error === "contenu_refuse" ? "Cette image ne peut pas être créée (contenu refusé)." : j.error === "occupe" || j.error === "delai" ? "Le générateur d’images est très sollicité. Réessaie dans une minute." : "Impossible de créer l’image pour le moment (" + r.status + (j.detail ? " · " + String(j.detail).slice(0, 140) : "") + ").");
   return "data:" + (j.mime || "image/jpeg") + ";base64," + j.image;
 }
 function showImg(c, url, spec) {
