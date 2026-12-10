@@ -257,6 +257,9 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
     <div class="seg" id="seg-size" data-key="size" style="margin-top:8px"><button data-v="s">Texte petit</button><button data-v="m">Normal</button><button data-v="l">Grand</button></div>
     <h4>Couleur d’Alber</h4>
     <div class="sws" id="sws"></div>
+    <div id="s-app"><h4>Application</h4>
+    <div class="acts"><button id="install" type="button" class="btn">Télécharger l’app</button></div>
+    <span class="hint" id="inst-hint">Installe Alber sur ton écran d’accueil : il s’ouvre comme une vraie app, en plein écran.</span></div>
     <h4>Améliorer Alber</h4>
     <label class="kv" style="cursor:pointer;gap:12px"><span>Aider à améliorer Alber</span><input id="s-train" type="checkbox" style="width:22px;height:22px;padding:0;flex:none"></label>
     <span class="hint">Facultatif, désactivé par défaut. Si tu l’actives, des boutons 👍 / 👎 apparaissent sous les réponses : seuls les échanges que tu notes peuvent servir à entraîner les modèles d’AlberLabs (jamais ceux avec fichiers ou photos). Tu peux désactiver à tout moment : tes exemples sont alors supprimés. Voir les Conditions, section 7.</span>
@@ -1505,8 +1508,25 @@ function renderColors() {
     b.firstChild.style.background = c; b.classList.toggle("on", (prefs.color || "ocean") === b.dataset.color);
   }
 }
+let deferredInstall = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
+addEventListener("appinstalled", () => { deferredInstall = null; renderInstall(); });
+function renderInstall() { $("s-app").classList.toggle("hidden", isStandalone()); }
+async function installApp() {
+  const h = $("inst-hint");
+  if (deferredInstall) {
+    deferredInstall.prompt(); const r = await deferredInstall.userChoice.catch(() => null); deferredInstall = null;
+    if (r?.outcome === "accepted") h.textContent = "Alber s’installe. Tu le trouveras avec tes autres apps.";
+    return;
+  }
+  h.textContent = isIOS
+    ? "Sur iPhone : ouvre Alber dans Safari, touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil »."
+    : "Ouvre le menu de ton navigateur (⋮ ou ⋯), puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».";
+}
 function renderSettings() {
-  renderColors();
+  renderColors(); renderInstall();
   if (!user) return;
   const pro = isPro();
   $("s-mail").textContent = user.email || "";
@@ -1539,6 +1559,7 @@ settingsEl.addEventListener("click", async e => {
     }
     return;
   }
+  if (e.target.closest("#install")) return installApp();
   if (e.target.closest("#delall")) {
     if (generating || !user || !confirm("Supprimer TOUTES tes conversations ? Cette action est définitive.")) return;
     const { error } = await sb.from("conversations").delete().eq("user_id", user.id);
