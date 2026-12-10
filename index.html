@@ -1408,8 +1408,11 @@ async function ask() {
       }
     }
     else if (MODES[loadedMode || modeKey].cloud) {
-      const sys = { role: "system", content: MODES[loadedMode || modeKey].system };
-      acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(MODES[loadedMode || modeKey].api === "code" ? -20 : -12), MODES[loadedMode || modeKey])], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
+      const M = MODES[loadedMode || modeKey], WIN = 30;   // fenêtre de mémoire : les 30 derniers messages, plus la demande initiale si elle est plus ancienne
+      const oldAsk = cur.messages.length > WIN ? cur.messages.slice(0, cur.messages.length - WIN).find(m => m.role === "user" && m.content) : null;
+      const pin = oldAsk ? "\n\n[Demande initiale de cette conversation, plus ancienne que les messages ci-dessous : " + String(oldAsk.content).replace(/\s+/g, " ").slice(0, 1200) + "]" : "";
+      const sys = { role: "system", content: M.system + pin };
+      acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(-WIN), M)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
         msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; }, MODES[loadedMode || modeKey].api);
     }
     else {
