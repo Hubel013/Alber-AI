@@ -339,6 +339,9 @@ const MODES = {
     "JEUX : visuels soignés (canvas ou CSS, animations fluides, couleurs cohérentes), contrôles clavier ET tactiles, score, pause, fin de partie et rejouer, difficulté progressive, sons avec Web Audio (jamais de fichier audio externe), meilleur score gardé avec localStorage (dans un try/catch). Dessine tout toi-même, sans image externe. " +
     "JEUX 2D : utilise <canvas>. JEUX 3D : utilise TOUJOURS une vraie 3D WebGL avec Three.js chargé par <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\/script> (version fixe r128 : pas de CapsuleGeometry ni d’OrbitControls). N’imite JAMAIS la 3D avec du CSS (perspective, rotateX, des div) : c’est une fausse 3D qui donne un mauvais résultat. " +
     "QUALITÉ D’UN JEU 3D : scène avec lumières, brouillard et ombres, objets construits avec des géométries et des matériaux soignés (plusieurs formes assemblées par personnage ou obstacle, pas de simples cubes), caméra qui suit le joueur, boucle requestAnimationFrame avec delta-time, détection de collision, particules ou effets, interface (score, vies, meilleur score), redimensionnement de la fenêtre, contrôles clavier et tactiles (glisser). " +
+    "POINTS À RESPECTER EN 3D : décor cohérent avec le sujet (un jeu de ski se passe sur de la neige blanche, avec ciel dégradé, pistes et relief, pas sur une prairie verte unie) ; chaque personnage et chaque obstacle est un groupe de plusieurs formes (un arbre = tronc + plusieurs cônes superposés ; un skieur = corps, tête, casque, skis, bâtons) ; le terrain défile et se recycle sans vide visible, les objets apparaissent au loin dans le brouillard et sont supprimés une fois dépassés (parcours le tableau à l’envers quand tu retires des éléments) ; ajuste la zone d’ombre de la lumière directionnelle ; tous les textes de l’interface sont dans la langue de l’utilisateur (français si on te parle en français) ; localStorage toujours dans un try/catch. " +
+    "MÉTHODE POUR UN JEU : avant d’écrire le code, donne un PLAN en 8 à 12 puces courtes (mécaniques, décor, personnage et de quelles pièces il est fait, obstacles, objets à ramasser, interface, sons, difficulté). Puis écris le jeu en suivant ce plan point par point, sans en sauter un seul. " +
+    "TAILLE ET RICHESSE : un vrai jeu fait en général 700 à 1200 lignes (30 à 50 Ko). Un fichier de 300 lignes est trop pauvre : ajoute de la vie (écran titre avec bouton Jouer, compte à rebours, animations du personnage, particules de neige ou de poussière, décor lointain comme montagnes, soleil et nuages, pièces et bonus, plusieurs types d’obstacles, vitesse qui augmente, effets sonores, écran de fin avec score et meilleur score). Chaque élément doit être animé et soigné. " +
     "FIDÉLITÉ : si on demande un jeu « style X », reprends ses vraies mécaniques (par exemple pour un runner à la Subway Surfers : 3 voies, saut, glissade, obstacles variés, pièces, vitesse croissante, décor qui défile). Livre toujours un jeu COMPLET et rejouable, jamais une « démo », un squelette ou une version simplifiée : vise plusieurs centaines de lignes de code. " +
     "PAGES WEB : adaptées au téléphone (responsive), accessibles, thème clair/sombre quand c’est pertinent. " +
     "Chaque fois que tu crées un fichier, termine ta réponse par une courte section « Comment l’ouvrir (en privé) » : le fichier reste sur l’appareil de l’utilisateur, rien n’est publié en ligne. Explique en étapes simples : 1) appuie sur Télécharger ; 2) ouvre l’application Fichiers (ou le dossier Téléchargements) ; 3) clique sur le fichier, ou fais un clic droit puis « Ouvrir avec » et choisis ton navigateur (Chrome, Edge, Firefox ou Safari) ; sur téléphone, ouvre-le depuis l’application Fichiers et choisis le navigateur. " +
@@ -562,7 +565,17 @@ function addActions(d, content, idx) {
   const a = document.createElement("div"); a.className = "act";
   const b = document.createElement("button"); b.textContent = "Copier";
   b.onclick = async () => { try { await navigator.clipboard.writeText(content); b.textContent = "Copié"; setTimeout(() => b.textContent = "Copier", 1500); } catch {} };
-  a.appendChild(b); addRating(a, idx); d.appendChild(a);
+  a.appendChild(b);
+  if ((loadedMode || modeKey) === "code" && /```(?:file:|html)/.test(content)) {   // code livré : une passe d'amélioration en un clic
+    const up = document.createElement("button"); up.textContent = "✨ Améliorer";
+    up.onclick = () => {
+      if (generating) return;
+      box.value = "Relis ton code comme un testeur : corrige tous les bugs, puis améliore-le nettement. Plus de détails visuels (formes, couleurs, éclairage, animations), plus de contenu (obstacles, bonus, effets, sons) et une interface plus soignée. Renvoie le fichier COMPLET mis à jour, pas seulement les changements.";
+      grow(); sendBtn.click();
+    };
+    a.appendChild(up);
+  }
+  addRating(a, idx); d.appendChild(a);
 }
 function renderMsgs() {
   msgs.replaceChildren();
