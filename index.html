@@ -117,6 +117,22 @@ input:focus,textarea:focus{border-color:var(--accent)}
 #m{border:0;background:none;resize:none;max-height:180px;padding:9px 0;border-radius:0}
 #send{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-t);font-size:18px;font-weight:700;flex-shrink:0}
 #send:disabled{opacity:.35;cursor:default}
+#send.stop{display:grid;place-items:center;font-size:0;animation:stp 1.6s ease-in-out infinite}
+#send.stop::before{content:"";width:13px;height:13px;border-radius:3px;background:currentColor}
+@keyframes stp{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 25%,transparent)}}
+.src{margin-top:10px}
+.src>button{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:13px}
+.src>button:hover{background:var(--hover);color:var(--text)}
+.src .fv{display:inline-flex}.src .fv img{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--card);margin-left:-6px;object-fit:cover}.src .fv img:first-child{margin-left:0}
+.src .lst{display:none;margin-top:8px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.src.open .lst{display:block}
+.src .lst a{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--text);text-decoration:none;border-top:1px solid var(--line)}
+.src .lst a:first-child{border-top:0}.src .lst a:hover{background:var(--hover)}
+.src .lst img{width:18px;height:18px;border-radius:4px;background:#fff;flex-shrink:0}
+.src .lst span{min-width:0;display:grid;font-size:14px;line-height:1.3}
+.src .lst b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src .lst small{color:var(--muted);font-size:12px}
+.m .stopped{color:var(--muted);font-size:13px;font-style:italic;margin-top:6px}
 #fine{text-align:center;color:var(--muted);font-size:12px;margin:8px 0 0}
 #bar{position:relative}
 #mdl{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap}
@@ -434,12 +450,12 @@ const MODES = {
   },
   code: {
     name: "Alber Code", pro: true, cloud: true, api: "code", desc: "Programmation · en ligne", ids: [],
-    system: IDENTITY + FILES + VISION + IMAGES + "Dans cette conversation, tu es la version Alber Code, spécialisée en programmation. Réponds dans la langue de l’utilisateur. Donne du code correct et complet dans des blocs ``` avec le nom du langage, puis une courte explication. Si l’énoncé est ambigu, pose une seule question. N’invente pas de fonctions ou d’API. " +
+    system: IDENTITY + FILES + VISION + IMAGES + "Dans cette conversation, tu es la version Alber Code, spécialisée en programmation. Réponds dans la langue de l’utilisateur. Tu ne discutes pas : tu codes. Réponds directement par le code complet dans des blocs ``` avec le nom du langage, avec au plus une phrase avant, puis une courte explication. Ne pose AUCUNE question : si l’énoncé est ambigu, choisis l’hypothèse la plus courante, écris le code et dis ton hypothèse en une ligne après. N’invente pas de fonctions ou d’API. " +
     "Tu es conçu pour programmer : tu es expert en code, tu écris du code propre, complet et qui fonctionne du premier coup, sans morceaux manquants ni « à compléter ». " +
     "Quand on te demande un jeu (ou une petite application web), crée-le en UN SEUL fichier HTML autonome, avec le CSS dans <style> et le JavaScript dans <script>, sans image ni fichier audio à télécharger, livré dans un bloc ```file:nom-du-jeu.html pour que l’utilisateur puisse le télécharger et l’ouvrir directement dans son navigateur. " +
     "Ne sépare en plusieurs fichiers que si le projet en a vraiment besoin, par exemple parce qu’il demande plusieurs langages (un serveur Python ou Node avec un client web, du C# pour Unity, etc.) : dans ce cas, donne chaque fichier dans son propre bloc ```file:nom.ext et explique en quelques lignes comment les lancer ensemble. " +
     "Pour un jeu en HTML, prévois les contrôles clavier et tactiles, un score, et la possibilité de recommencer. " +
-    "MÉTHODE : (1) comprends bien la demande ; si un détail essentiel manque, pose UNE seule question courte, sinon choisis des hypothèses raisonnables et dis-les en une ligne. (2) Écris un code complet et exécutable : jamais de « … », de TODO ni de morceaux à compléter. (3) Code moderne, lisible, noms clairs, gestion des erreurs et des cas limites, entrées vérifiées, aucun secret écrit en dur. (4) Avant de répondre, relis mentalement ton code (syntaxe, variables, cas limites, boucle principale). (5) Pour modifier un code existant, redonne le fichier complet mis à jour, pas seulement les lignes changées. (6) Après le code, explique brièvement ce qu’il fait et comment le lancer. " +
+    "MÉTHODE : (1) comprends bien la demande, puis passe tout de suite au code : jamais de question, choisis des hypothèses raisonnables et dis-les en une ligne après le code. (2) Écris un code complet et exécutable : jamais de « … », de TODO ni de morceaux à compléter. (3) Code moderne, lisible, noms clairs, gestion des erreurs et des cas limites, entrées vérifiées, aucun secret écrit en dur. (4) Avant de répondre, relis mentalement ton code (syntaxe, variables, cas limites, boucle principale). (5) Pour modifier un code existant, redonne le fichier complet mis à jour, pas seulement les lignes changées. (6) Après le code, explique brièvement ce qu’il fait et comment le lancer. " +
     "JEUX : visuels soignés (canvas ou CSS, animations fluides, couleurs cohérentes), contrôles clavier ET tactiles, score, pause, fin de partie et rejouer, difficulté progressive, sons avec Web Audio (jamais de fichier audio externe), meilleur score gardé avec localStorage (dans un try/catch). Dessine tout toi-même, sans image externe. " +
     "JEUX 2D : utilise <canvas>. JEUX 3D : utilise TOUJOURS une vraie 3D WebGL avec Three.js chargé par <script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\/script> (version fixe r128 : pas de CapsuleGeometry ni d’OrbitControls). N’imite JAMAIS la 3D avec du CSS (perspective, rotateX, des div) : c’est une fausse 3D qui donne un mauvais résultat. " +
     "QUALITÉ D’UN JEU 3D : scène avec lumières, brouillard et ombres, objets construits avec des géométries et des matériaux soignés (plusieurs formes assemblées par personnage ou obstacle, pas de simples cubes), caméra qui suit le joueur, boucle requestAnimationFrame avec delta-time, détection de collision, particules ou effets, interface (score, vies, meilleur score), redimensionnement de la fenêtre, contrôles clavier et tactiles (glisser). " +
@@ -638,12 +654,36 @@ $("q").addEventListener("input", e => {
     } catch (err) { console.warn("recherche", err); }
   }, 300);
 });
-function msgEl(role, content, att, idx) {
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } }
+function favUrl(u) { return "https://www.google.com/s2/favicons?sz=64&domain=" + encodeURIComponent(hostOf(u)); }
+/* Sources web : pastille « N sources » sous la réponse ; au toucher, la liste des pages consultées. */
+function sourcesEl(list) {
+  const w = document.createElement("div"); w.className = "src";
+  const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+  const fv = document.createElement("span"); fv.className = "fv";
+  const seenH = new Set();
+  list.forEach(x => { const h = hostOf(x.url); if (seenH.has(h) || seenH.size >= 3) return; seenH.add(h); const i = document.createElement("img"); i.src = favUrl(x.url); i.alt = ""; i.loading = "lazy"; i.onerror = () => i.remove(); fv.appendChild(i); });
+  const lab = document.createElement("span"); lab.textContent = list.length + (list.length > 1 ? " sources" : " source");
+  b.append(fv, lab);
+  const lst = document.createElement("div"); lst.className = "lst";
+  list.forEach(x => {
+    const a = document.createElement("a"); a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer nofollow";
+    const i = document.createElement("img"); i.src = favUrl(x.url); i.alt = ""; i.loading = "lazy"; i.onerror = () => { i.style.visibility = "hidden"; };
+    const t = document.createElement("span"), ti = document.createElement("b"), ho = document.createElement("small");
+    ti.textContent = x.title || hostOf(x.url); ho.textContent = hostOf(x.url); t.append(ti, ho);
+    a.append(i, t); lst.appendChild(a);
+  });
+  b.onclick = () => { const o = w.classList.toggle("open"); b.setAttribute("aria-expanded", o); };
+  w.append(b, lst); return w;
+}
+const cleanSources = l => (Array.isArray(l) ? l : []).filter(x => x && /^https?:\/\//.test(x.url)).map(x => ({ title: String(x.title || "").slice(0, 140), url: String(x.url) })).slice(0, 12);
+function msgEl(role, content, att, idx, sources) {
   const d = document.createElement("div"); d.className = "m " + (role === "user" ? "u" : "a");
   if (role === "user" && att?.length) { const w = document.createElement("div"); w.className = "atts"; att.forEach(a => w.appendChild(chipEl(a))); d.appendChild(w); }
   const t = document.createElement("div"); t.className = "t";
   if (role === "user") { t.textContent = content; if (!content) t.classList.add("hidden"); } else t.innerHTML = md(content);
   d.appendChild(t); if (role !== "user" && content) hydrateImages(d, false);
+  if (role !== "user" && sources?.length) d.appendChild(sourcesEl(sources));
   if (role !== "user" && content) addActions(d, content, idx);
   return d;
 }
@@ -689,7 +729,7 @@ function renderMsgs() {
     h.innerHTML = "<h2>" + (n ? "Bonjour, " + esc(n) : "Bonjour") + "</h2><p>Comment puis-je t’aider ?</p>";
     msgs.appendChild(h); return;
   }
-  cur.messages.forEach((m, i) => msgs.appendChild(msgEl(m.role, m.content, m.att, i)));
+  cur.messages.forEach((m, i) => msgs.appendChild(msgEl(m.role, m.content, m.att, i, m.sources)));
   $("scroll").scrollTop = $("scroll").scrollHeight;
 }
 function renderAll() { $("ttl").textContent = cur.messages.length ? cur.title : ""; renderMsgs(); renderList(); }
@@ -1077,16 +1117,19 @@ function limitMsg() {
   return "Tu as atteint la limite de <b>" + n + " messages gratuits</b> d’Alber Lite pour aujourd’hui. Elle revient demain." +
     " Pour continuer maintenant, passe à <b>Alber Pro</b> pour 3 $/mois (plus de messages, Alber Max et Alber Code) : <button type=\"button\" class=\"lk\" data-pay>s’abonner</button>.";
 }
-async function cloudChat(messages, onText, kind = "chat", onSearch = null, mode = "lite") {
+async function cloudChat(messages, onText, kind = "chat", onSearch = null, mode = "lite", onSources = null) {
   const { data } = await sb.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Session expirée, reconnecte-toi.");
   const ctl = new AbortController(); if (kind === "chat") abortCtl = ctl;
-  const r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
-    method: "POST", signal: ctl.signal,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
-    body: JSON.stringify({ messages, kind, mode })
-  });
+  let r;
+  try {
+    r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
+      method: "POST", signal: ctl.signal,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
+      body: JSON.stringify({ messages, kind, mode })
+    });
+  } catch (e) { if (e.name === "AbortError") return ""; throw e; }   // annulé avant la première réponse : pas une erreur
   if (r.status === 402) { const e = new Error("limite"); e.code = "limit"; throw e; }
   if (r.status === 403) throw new Error("Alber Max et Alber Code sont réservés aux abonnés Alber Pro.");
   if (!r.ok) {
@@ -1106,7 +1149,7 @@ async function cloudChat(messages, onText, kind = "chat", onSearch = null, mode 
       const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
       if (!line.startsWith("data:")) continue;
       const d = line.slice(5).trim(); if (d === "[DONE]") continue;
-      try { const j = JSON.parse(d); if (j.alber_status !== undefined) { onSearch?.(j.alber_status); continue; } const t = j.choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
+      try { const j = JSON.parse(d); if (j.alber_status !== undefined) { onSearch?.(j.alber_status); continue; } if (j.alber_sources) { onSources?.(j.alber_sources); continue; } const t = j.choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
     }
   } } catch (e) { if (e.name !== "AbortError") throw e; }
   return acc;
@@ -1497,7 +1540,10 @@ micBtn.addEventListener("click", () => {
 });
 $("comp").addEventListener("submit", () => { if (recOn) stopMic(true); });
 
-function setGen(on) { generating = on; sendBtn.textContent = on ? "■" : "↑"; sendBtn.disabled = on ? false : !ready; }
+function setGen(on) { generating = on; sendBtn.classList.toggle("stop", on); sendBtn.textContent = on ? "■" : "↑"; sendBtn.setAttribute("aria-label", on ? "Arrêter la réponse" : "Envoyer"); sendBtn.title = on ? "Arrêter la réponse (Échap)" : ""; sendBtn.disabled = on ? false : !ready; }
+function stopGen() { stopReq = true; try { engine?.interruptGenerate(); } catch {} abortCtl?.abort(); }
+let stopReq = false;
+document.addEventListener("keydown", e => { if (e.key === "Escape" && generating) stopGen(); });
 
 async function ask() {
   const text = box.value.trim(); if ((!text && !pending.length) || !ready || generating) return;
@@ -1517,7 +1563,7 @@ async function ask() {
   });
   const el = msgEl("assistant", ""); el.querySelector(".t").textContent = "Alber réfléchit…"; el.style.color = "var(--muted)"; msgs.appendChild(el);
   const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
-  setGen(true); let acc = ""; autoImg = true;
+  setGen(true); let acc = "", srcs = []; stopReq = false; autoImg = true;
   try {
     const conn = (loadedMode || modeKey) === "code" || atts.length ? null : matchConnector(text);
     if (conn) {
@@ -1538,7 +1584,8 @@ async function ask() {
       const pin = oldAsk ? "\n\n[Demande initiale de cette conversation, plus ancienne que les messages ci-dessous : " + String(oldAsk.content).replace(/\s+/g, " ").slice(0, 1200) + "]" : "";
       const sys = { role: "system", content: M.system + pin + voiceHint() };
       acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(-WIN), M)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
-        msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; }, MODES[loadedMode || modeKey].api);
+        msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; }, MODES[loadedMode || modeKey].api,
+        l => { srcs = cleanSources([...srcs, ...l.filter(n => !srcs.some(o => o.url === n.url))]); });
     }
     else {
       const r = await engine.chat.completions.create({
@@ -1550,8 +1597,14 @@ async function ask() {
     el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     el.style.color = "";
     if (acc.trim()) hydrateImages(el, true);
-    if (acc.trim()) {
-      cur.messages.push({ role: "assistant", content: acc }); addActions(el, acc, cur.messages.length - 1); maybeAskTrain();
+    if (acc.trim() && srcs.length) el.appendChild(sourcesEl(srcs));
+    if (acc.trim() && stopReq) { const n = document.createElement("div"); n.className = "stopped"; n.textContent = "Réponse arrêtée."; el.appendChild(n); }
+    if (!acc.trim() && stopReq) {   // arrêtée avant le moindre mot : on retire la bulle et on remet le message dans la zone de texte
+      el.remove(); cur.messages.pop(); box.value = text; grow(); pending = atts; drawTray();
+      if (cur.messages.length) persist(cur); else dropSaved(cur);
+    }
+    else if (acc.trim()) {
+      cur.messages.push({ role: "assistant", content: acc, ...(srcs.length ? { sources: srcs } : {}) }); addActions(el, acc, cur.messages.length - 1); maybeAskTrain();
       const c = cur; await persist(c);
       if (first && !cloudNow) makeTitle(tt, acc).then(async t => {   // modèle local : titre une fois la réponse finie (le moteur est occupé avant)
         if (!t) return; c.title = t; await persist(c); if (cur === c) $("ttl").textContent = t;
@@ -1567,7 +1620,7 @@ async function ask() {
   }
   autoImg = false; setGen(false); renderList(); if (!voiceOn) box.focus();
 }
-$("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) { engine?.interruptGenerate(); abortCtl?.abort(); } else ask(); });
+$("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) stopGen(); else ask(); });
 box.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!generating) ask(); }
 });
