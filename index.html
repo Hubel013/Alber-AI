@@ -99,7 +99,7 @@ input:focus,textarea:focus{border-color:var(--accent)}
 #scroll{flex:1;overflow:auto}
 #msgs{max-width:760px;margin:0 auto;padding:8px 18px 24px;display:flex;flex-direction:column;gap:22px;min-height:100%}
 #hello{margin:auto;text-align:center;padding:40px 0}
-#hello h2{font-size:clamp(26px,6vw,36px);line-height:1.15;font-weight:700;margin:0 0 8px}
+#hello h2{font-size:clamp(26px,6vw,36px);line-height:1.15;font-weight:700;margin:0 0 8px;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #hello p{color:var(--muted);margin:0}
 .m .t{white-space:pre-wrap;overflow-wrap:anywhere}
 .m.u{align-self:flex-end;max-width:85%;background:var(--ubg);border-radius:18px;padding:10px 16px}
@@ -133,8 +133,8 @@ input:focus,textarea:focus{border-color:var(--accent)}
 .src .lst b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .src .lst small{color:var(--muted);font-size:12px}
 
-#egg{position:fixed;inset:0;z-index:90;background:#0b1226;touch-action:none;user-select:none}
-#egg canvas{display:block}
+#egg{position:fixed;inset:0;z-index:90;background:#0b1226;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#egg canvas{position:absolute;inset:0;display:block}
 #egg button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;background:#ffffff1f;color:#fff;font-size:18px}
 #eggfx{position:fixed;inset:0;z-index:95;pointer-events:none}
 #fete{position:fixed;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));z-index:60;font-size:38px;line-height:1;animation:fbob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 10px #0006)}
@@ -1996,8 +1996,10 @@ sb.auth.onAuthStateChange((event, session) => {
 
   // Pluie d'étincelles (confettis en forme d'étoiles)
   function confetti(n = 80) {
+    document.querySelectorAll("#eggfx").forEach(x => x.remove());
     const c = document.createElement("canvas"); c.id = "eggfx"; document.body.appendChild(c);
-    const g = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight;
+    const W = innerWidth, H = innerHeight, d = Math.min(2, devicePixelRatio || 1); c.width = W * d; c.height = H * d;
+    const g = c.getContext("2d"); g.scale(d, d);
     const ps = Array.from({ length: n }, () => ({ x: W / 2, y: H * 0.6, vx: (Math.random() - .5) * 14, vy: -8 - Math.random() * 10, r: 8 + Math.random() * 12, c: COL[Math.random() * COL.length | 0], a: Math.random() * 6 }));
     let f = 0;
     (function tick() {
@@ -2010,36 +2012,54 @@ sb.auth.onAuthStateChange((event, session) => {
   // Mini-jeu : « Éclat d'Alber » — attrape les étincelles, évite les 404
   function game() {
     if (document.getElementById("egg")) return;
+    try { document.activeElement?.blur(); } catch {}   // ferme le clavier du téléphone et empêche d'écrire dans le chat pendant la partie
     const o = document.createElement("div"); o.id = "egg";
     o.innerHTML = '<canvas></canvas><button type="button" aria-label="Fermer">✕</button>'; document.body.appendChild(o);
-    const cv = o.querySelector("canvas"), g = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
-    let W, H, px, tx, score, lives, items, state = "title", spawn, speed, best = best0(), raf, keys = {}, t = 0;
+    const cv = o.querySelector("canvas"), g = cv.getContext("2d");
+    let W = 0, H = 0, ST = 0, SB = 0, px = 0, tx = 0, score = 0, lives = 3, items = [], state = "title", spawn = 0, speed = 2.6,
+        best = best0(), raf = 0, last = 0, keys = {}, t = 0, inv = 0, endAt = 0, newBest = false, lastKey = 0;
     const bg = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 1.6 + .4 }));
-    const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const clampX = x => Math.max(30, Math.min(W - 30, x));
+    const fit = () => {   // taille réelle de l'overlay (et non innerHeight, faux sur mobile avec la barre d'adresse) + zones sûres (encoche)
+      const dpr = Math.min(2, devicePixelRatio || 1), cs = getComputedStyle(o);
+      W = o.clientWidth || innerWidth; H = o.clientHeight || innerHeight;
+      ST = parseFloat(cs.paddingTop) || 0; SB = parseFloat(cs.paddingBottom) || 0;
+      cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      px = clampX(px || W / 2); tx = clampX(tx || W / 2);
+    };
     fit();
-    const reset = () => { px = tx = W / 2; score = 0; lives = 3; items = []; spawn = 0; speed = 2.6; state = "play"; };
+    const canRestart = () => performance.now() - endAt > 700;   // évite de relancer sans le vouloir en tapant au moment de mourir
+    const reset = () => { px = tx = W / 2; score = 0; lives = 3; items = []; spawn = 0; speed = 2.6; inv = 0; newBest = false; state = "play"; };
     const star = (x, y, s, rot, a = 1) => {   // l'étoile à 8 branches d'Alber
       g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = a; g.lineCap = "round"; g.lineWidth = s * .26;
       const gr = g.createLinearGradient(-s, -s, s, s); gr.addColorStop(0, "#6bd6f4"); gr.addColorStop(1, "#b48cff"); g.strokeStyle = gr; g.shadowColor = "#6bd6f4"; g.shadowBlur = s * .7;
       for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(0, s * .38); g.lineTo(0, s); g.stroke(); }
       g.restore();
     };
-    const spark = (x, y, r, c, rot) => { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 12; g.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .35 : r; g.lineTo(Math.cos(i * Math.PI / 4) * rr, Math.sin(i * Math.PI / 4) * rr); } g.fill(); g.restore(); };
-    const bug = (x, y) => { g.save(); g.translate(x, y); g.fillStyle = "#ff5a6e"; g.shadowColor = "#ff5a6e"; g.shadowBlur = 10; g.beginPath(); g.roundRect(-24, -13, 48, 26, 8); g.fill(); g.shadowBlur = 0; g.fillStyle = "#fff"; g.font = "700 15px ui-monospace,monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("404", 0, 1); g.restore(); };
-    const text = (t, y, sz, c = "#fff") => { g.fillStyle = c; g.font = "700 " + sz + "px system-ui,sans-serif"; g.textAlign = "center"; g.fillText(t, W / 2, y); };
-    function step() {
-      t++;
-      if (keys.ArrowLeft || keys.a) tx -= 9; if (keys.ArrowRight || keys.d) tx += 9;
-      tx = Math.max(30, Math.min(W - 30, tx)); px += (tx - px) * .25;
-      const py = H - 90;
+    const spark = (x, y, r, c, rot) => { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 12; g.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .35 : r; g.lineTo(Math.cos(i * Math.PI / 4) * rr, Math.sin(i * Math.PI / 4) * rr); } g.closePath(); g.fill(); g.restore(); };
+    const bug = (x, y) => { g.save(); g.translate(x, y); g.fillStyle = "#ff5a6e"; g.shadowColor = "#ff5a6e"; g.shadowBlur = 10; g.beginPath(); if (g.roundRect) g.roundRect(-24, -13, 48, 26, 8); else g.rect(-24, -13, 48, 26); g.fill(); g.shadowBlur = 0; g.fillStyle = "#fff"; g.font = "700 15px ui-monospace,monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("404", 0, 1); g.restore(); };
+    const text = (s, y, sz, c = "#fff") => { g.fillStyle = c; g.font = "700 " + sz + "px system-ui,sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(s, W / 2, y); };
+    function step(now) {
+      raf = requestAnimationFrame(step);
+      const dt = Math.min(2.5, (now - (last || now)) / 16.667); last = now;   // delta-time : même vitesse à 60, 90 ou 120 Hz
+      t += dt;
+      const py = H - SB - 80;
+      if (keys.ArrowLeft || keys.a || keys.q) tx -= 9 * dt;
+      if (keys.ArrowRight || keys.d) tx += 9 * dt;
+      tx = clampX(tx); px += (tx - px) * (1 - Math.pow(.75, dt));
       if (state === "play") {
-        if (--spawn <= 0) { spawn = Math.max(14, 40 - score * .6); const r = Math.random(); items.push({ x: 30 + Math.random() * (W - 60), y: -30, k: r < .27 ? "b" : r < .32 ? "g" : "s", v: speed * (.8 + Math.random() * .5), a: 0 }); }
         speed = 2.6 + Math.min(5, score * .06);
-        items.forEach(i => { i.y += i.v; i.a += .06; });
+        spawn -= dt;
+        if (spawn <= 0) { spawn = Math.max(14, 40 - score * .6); const r = Math.random(); items.push({ x: 30 + Math.random() * (W - 60), y: -30, k: r < .27 ? "b" : r < .32 ? "g" : "s", v: speed * (.8 + Math.random() * .5), a: 0 }); }
+        if (inv > 0) inv -= dt;
         items = items.filter(i => {
-          if (Math.abs(i.y - py) < 30 && Math.abs(i.x - px) < 38) {
-            if (i.k === "b") { lives--; if (navigator.vibrate) navigator.vibrate(60); if (lives <= 0) { state = "over"; if (score > best) { best = score; try { localStorage.setItem("alber_egg_best", best); } catch {} } } }
-            else score += i.k === "g" ? 5 : 1;
+          const y0 = i.y; i.y += i.v * dt; i.a += .06 * dt;
+          if (i.y > py - 30 && y0 < py + 30 && Math.abs(i.x - px) < 38) {   // trajectoire balayée : plus d'objet qui traverse le joueur
+            if (i.k === "b") {
+              if (inv > 0) return true;   // brève invincibilité après un choc
+              lives--; inv = 60; if (navigator.vibrate) navigator.vibrate(60);
+              if (lives <= 0) { state = "over"; endAt = performance.now(); if (score > best) { best = score; newBest = true; try { localStorage.setItem("alber_egg_best", best); } catch {} } }
+            } else score += i.k === "g" ? 5 : 1;
             return false;
           }
           return i.y < H + 40;
@@ -2049,24 +2069,40 @@ sb.auth.onAuthStateChange((event, session) => {
       const bgr = g.createLinearGradient(0, 0, 0, H); bgr.addColorStop(0, "#0b1226"); bgr.addColorStop(1, "#1d1240"); g.fillStyle = bgr; g.fillRect(0, 0, W, H);
       bg.forEach(b => { g.fillStyle = "rgba(255,255,255," + (.25 + .35 * Math.abs(Math.sin(t / 40 + b.x * 9))) + ")"; g.fillRect(b.x * W, (b.y * H + t * b.s * .4) % H, b.s, b.s); });
       items.forEach(i => i.k === "b" ? bug(i.x, i.y) : spark(i.x, i.y, i.k === "g" ? 20 : 13, i.k === "g" ? "#ffe08a" : "#6bd6f4", i.a));
-      if (state !== "title") star(px, py, 34, t / 70);
+      if (state !== "title") star(px, py, 34, t / 70, inv > 0 && (inv | 0) % 8 < 4 ? .35 : 1);
       if (state === "title") { star(W / 2, H * .34, 70, t / 60); text("Éclat d’Alber", H * .5, 34); text("Attrape les étincelles ✦ évite les 404", H * .5 + 34, 16, "#9aacc1"); text("Glisse le doigt ou utilise ← →", H * .5 + 60, 14, "#9aacc1"); text("Touche pour jouer", H * .5 + 110, 18, "#6bd6f4"); }
       else {
-        g.textAlign = "left"; g.fillStyle = "#fff"; g.font = "700 22px system-ui,sans-serif"; g.fillText("✦ " + score, 18, 38 + 0);
-        g.fillStyle = "#9aacc1"; g.font = "13px system-ui,sans-serif"; g.fillText("Record " + best, 18, 60);
-        g.textAlign = "center"; g.font = "20px system-ui,sans-serif"; g.fillText("❤".repeat(Math.max(0, lives)), W / 2, 38);
+        g.textBaseline = "alphabetic"; g.textAlign = "left"; g.fillStyle = "#fff"; g.font = "700 22px system-ui,sans-serif"; g.fillText("✦ " + score, 18, ST + 38);
+        g.fillStyle = "#9aacc1"; g.font = "13px system-ui,sans-serif"; g.fillText("Record " + Math.max(best, state === "play" ? 0 : best), 18, ST + 60);
+        g.textAlign = "center"; g.font = "20px system-ui,sans-serif"; g.fillStyle = "#fff"; g.fillText("❤".repeat(Math.max(0, lives)), W / 2, ST + 38);
       }
-      if (state === "over") { g.fillStyle = "#0b1226cc"; g.fillRect(0, 0, W, H); text("Bug fatal : 404", H * .42, 30, "#ff8a98"); text("Score : " + score + (score && score >= best ? "  🏆 record !" : ""), H * .42 + 40, 20); text("Touche pour rejouer", H * .42 + 86, 17, "#6bd6f4"); }
-      raf = requestAnimationFrame(step);
+      if (state === "over") { g.fillStyle = "#0b1226cc"; g.fillRect(0, 0, W, H); text("Bug fatal : 404", H * .42, 30, "#ff8a98"); text("Score : " + score + (newBest ? "  🏆 record !" : ""), H * .42 + 40, 20); text(canRestart() ? "Touche pour rejouer" : " ", H * .42 + 86, 17, "#6bd6f4"); }
     }
-    const move = e => { tx = e.clientX; };
-    const tap = e => { if (e.target.tagName === "BUTTON") return; tx = e.clientX; if (state !== "play") { reset(); if (score === 0 && !best) { /* première partie */ } } };
-    const kd = e => { if (e.key === "Escape") return close(); keys[e.key] = true; if ((e.key === " " || e.key === "Enter") && state !== "play") reset(); };
-    const ku = e => { keys[e.key] = false; };
-    function close() { cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("resize", fit); o.remove(); }
+    const move = e => { if (e.pointerType === "mouse" && performance.now() - lastKey < 400) return; tx = clampX(e.clientX); };
+    const tap = e => {
+      if (e.target.closest && e.target.closest("button")) return;
+      tx = clampX(e.clientX);
+      if (state === "title" || (state === "over" && canRestart())) reset();
+    };
+    const kd = e => {
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;   // A/Q/D marchent aussi avec Verr. Maj
+      if (k === "Escape") { e.preventDefault(); e.stopPropagation(); return close(); }
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " "].includes(k)) e.preventDefault();
+      e.stopPropagation();   // le chat ne reçoit aucune touche pendant la partie
+      keys[k] = true; lastKey = performance.now();
+      if ((k === " " || k === "Enter") && !e.repeat && (state === "title" || (state === "over" && canRestart()))) reset();
+    };
+    const ku = e => { keys[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; };
+    const lose = () => { keys = {}; };   // fenêtre/onglet quitté : on relâche les touches pour que le joueur ne parte pas tout seul
+    function close() {
+      cancelAnimationFrame(raf);
+      removeEventListener("keydown", kd, true); removeEventListener("keyup", ku, true); removeEventListener("resize", fit); removeEventListener("orientationchange", fit); removeEventListener("blur", lose);
+      document.removeEventListener("visibilitychange", lose); o.remove();
+    }
     o.addEventListener("pointermove", move); o.addEventListener("pointerdown", tap); o.querySelector("button").onclick = close;
-    addEventListener("keydown", kd); addEventListener("keyup", ku); addEventListener("resize", fit);
-    px = tx = W / 2; step();
+    addEventListener("keydown", kd, true); addEventListener("keyup", ku, true); addEventListener("resize", fit); addEventListener("orientationchange", fit); addEventListener("blur", lose);
+    document.addEventListener("visibilitychange", lose);
+    raf = requestAnimationFrame(step);
   }
 
   // Commandes secrètes tapées dans la zone de message
@@ -2093,7 +2129,7 @@ sb.auth.onAuthStateChange((event, session) => {
   // Code Konami : ↑ ↑ ↓ ↓ ← → ← → B A
   const K = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]; let ki = 0;
   addEventListener("keydown", e => {
-    if (document.getElementById("egg")) return;
+    if (document.getElementById("egg")) { ki = 0; return; }
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     ki = k === K[ki] ? ki + 1 : (k === K[0] ? 1 : 0);
     if (ki === K.length) { ki = 0; confetti(); setTimeout(game, 600); }
