@@ -219,6 +219,22 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
 .tact{padding:6px 0 0;text-align:right}.tbl td,.tbl th{white-space:normal}.tbl{min-width:max-content}
 .fcard .fview{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;max-height:320px}
 .fcard iframe{display:block;width:100%;height:320px;border:0;border-top:1px solid var(--line);background:#fff}
+/* Conversation vocale (Pro) */
+#vbtn{position:relative;width:38px;height:38px;border-radius:50%;color:var(--muted);flex-shrink:0;display:grid;place-items:center}
+#vbtn:hover{background:var(--hover);color:var(--accent)}
+#vbtn svg{display:block}
+#vbtn.lock::after{content:"Pro";position:absolute;top:-3px;right:-6px;font-size:9px;font-weight:700;line-height:1;background:var(--accent);color:var(--accent-t);border-radius:999px;padding:2px 5px}
+#voice{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 38%,var(--g1) 0,var(--g2) 62%),var(--bg)}
+#voice .vtop{width:100%;max-width:760px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px}
+#vclose{width:40px;height:40px;border-radius:50%;color:var(--muted)}#vclose:hover{background:var(--hover)}
+#voice .vmid{flex:1;min-height:0;width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#vorb{width:min(320px,78vw,42vh);height:auto;aspect-ratio:1;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;outline-offset:6px}
+#vst{font-size:20px;font-weight:600;text-align:center}
+#vcap{min-height:4.2em;max-width:100%;text-align:center;color:var(--muted);font-size:16px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#voice .vbot{display:flex;gap:12px}
+#voice .vb{border-radius:999px;padding:12px 22px;font-weight:600;background:var(--card);border:1px solid var(--line)}
+#voice .vb:disabled{opacity:.45;cursor:default}
+#voice .vb.end{background:var(--accent);color:var(--accent-t);border-color:transparent}
 </style>
 </head>
 <body>
@@ -252,10 +268,16 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
     <div id="scroll"><div id="msgs"></div></div>
     <div id="compwrap">
       <div id="tray"></div>
-      <form id="comp"><button id="attach" type="button" aria-label="Joindre un fichier, une photo ou une vidéo">+</button><input id="file" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.toml,.ini,.log,.svg,.tex,.srt,.vtt"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="mic" type="button" aria-label="Dicter un message vocal" title="Dicter un message vocal">🎤</button><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
+      <form id="comp"><button id="attach" type="button" aria-label="Joindre un fichier, une photo ou une vidéo">+</button><input id="file" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.toml,.ini,.log,.svg,.tex,.srt,.vtt"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="mic" type="button" aria-label="Dicter un message vocal" title="Dicter un message vocal">🎤</button><button id="vbtn" type="button" aria-label="Conversation vocale" title="Parler à Alber à voix haute (Pro)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
       <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes. · <button type="button" data-terms>Conditions</button> · <button type="button" data-priv>Confidentialité</button></p>
     </div>
   </main>
+</div>
+
+<div id="voice" class="hidden" role="dialog" aria-modal="true" aria-label="Conversation vocale" data-state="idle">
+  <div class="vtop"><span id="vmodel"></span><button id="vclose" type="button" aria-label="Fermer">✕</button></div>
+  <div class="vmid"><canvas id="vorb" width="320" height="320" role="button" tabindex="0"></canvas><div id="vst" aria-live="polite"></div><div id="vcap"></div></div>
+  <div class="vbot"><button id="vmic" type="button" class="vb"></button><button id="vend" type="button" class="vb end"></button></div>
 </div>
 
 <div id="settings" class="hidden" role="dialog" aria-modal="true" aria-label="Réglages"><div class="box">
@@ -711,6 +733,7 @@ async function loadModel() {
 /* ---------- Choix du modèle ---------- */
 const mmenu = $("mmenu");
 function drawModes() {
+  syncVoiceBtn();
   mmenu.replaceChildren();
   for (const [k, m] of Object.entries(MODES)) {
     const b = document.createElement("button"), locked = m.pro && !isPro();
@@ -942,6 +965,7 @@ if (location.search.includes("confidentialite")) openPriv();
 /* ---------- Alber Lite (Groq via Supabase) + forfait ---------- */
 let abortCtl = null;
 function showPlan() {
+  syncVoiceBtn();
   const el = $("plan"); if (!el) return;
   if (!plan) { el.textContent = ""; return; }
   if (plan.admin) el.innerHTML = "<b>Administrateur</b> · tous les modèles";
@@ -1506,13 +1530,13 @@ async function ask() {
       const M = MODES[loadedMode || modeKey], WIN = 30;   // fenêtre de mémoire : les 30 derniers messages, plus la demande initiale si elle est plus ancienne
       const oldAsk = cur.messages.length > WIN ? cur.messages.slice(0, cur.messages.length - WIN).find(m => m.role === "user" && m.content) : null;
       const pin = oldAsk ? "\n\n[Demande initiale de cette conversation, plus ancienne que les messages ci-dessous : " + String(oldAsk.content).replace(/\s+/g, " ").slice(0, 1200) + "]" : "";
-      const sys = { role: "system", content: M.system + pin };
+      const sys = { role: "system", content: M.system + pin + voiceHint() };
       acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(-WIN), M)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
         msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; }, MODES[loadedMode || modeKey].api);
     }
     else {
       const r = await engine.chat.completions.create({
-        messages: [{ role: "system", content: MODES[loadedMode || modeKey].system }, ...apiMsgs(cur.messages.slice(-12), MODES[loadedMode || modeKey])],
+        messages: [{ role: "system", content: MODES[loadedMode || modeKey].system + voiceHint() }, ...apiMsgs(cur.messages.slice(-12), MODES[loadedMode || modeKey])],
         stream: false, temperature: 0.7
       });
       acc = r.choices[0]?.message?.content || "";
@@ -1535,12 +1559,211 @@ async function ask() {
     cur.messages.pop(); box.value = text; grow(); pending = atts; drawTray();
     if (cur.messages.length) persist(cur); else dropSaved(cur);
   }
-  autoImg = false; setGen(false); renderList(); box.focus();
+  autoImg = false; setGen(false); renderList(); if (!voiceOn) box.focus();
 }
 $("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) { engine?.interruptGenerate(); abortCtl?.abort(); } else ask(); });
 box.addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!generating) ask(); }
 });
+
+/* ---------- Conversation vocale (Pro) : tu parles, Alber répond à voix haute ---------- */
+Object.assign(I18N, {
+  "Conversation vocale": { en: "Voice conversation", es: "Conversación de voz" },
+  "Parler à Alber à voix haute (Pro)": { en: "Talk to Alber out loud (Pro)", es: "Habla con Alber en voz alta (Pro)" },
+  "La conversation vocale est réservée aux abonnés Alber Pro.": { en: "Voice conversation is reserved for Alber Pro subscribers.", es: "La conversación de voz es solo para suscriptores de Alber Pro." },
+  "La conversation vocale n’est pas disponible dans ce navigateur. Essaie Chrome, Edge ou Safari.": { en: "Voice conversation isn’t available in this browser. Try Chrome, Edge or Safari.", es: "La conversación de voz no está disponible en este navegador. Prueba Chrome, Edge o Safari." },
+  "Je t’écoute…": { en: "I’m listening…", es: "Te escucho…" },
+  "Alber réfléchit…": { en: "Alber is thinking…", es: "Alber está pensando…" },
+  "Alber parle…": { en: "Alber is speaking…", es: "Alber está hablando…" },
+  "Touche l’orbe pour parler.": { en: "Tap the orb to talk.", es: "Toca la esfera para hablar." },
+  "Alber n’a pas pu répondre. Touche l’orbe pour réessayer.": { en: "Alber couldn’t answer. Tap the orb to try again.", es: "Alber no pudo responder. Toca la esfera para reintentar." },
+  "Alber est occupé. Touche l’orbe dans un instant.": { en: "Alber is busy. Tap the orb in a moment.", es: "Alber está ocupado. Toca la esfera en un momento." },
+  "J’ai mis le résultat à l’écran.": { en: "I put the result on screen.", es: "Puse el resultado en la pantalla." },
+  "Alber se prépare…": { en: "Alber is getting ready…", es: "Alber se está preparando…" },
+  "Vérification de l’abonnement…": { en: "Checking your subscription…", es: "Comprobando la suscripción…" },
+  "Terminer": { en: "End", es: "Terminar" },
+  "Parler": { en: "Talk", es: "Hablar" },
+  "Couper la parole": { en: "Interrupt", es: "Interrumpir" }
+});
+const synth = window.speechSynthesis, vov = $("voice"), vcv = $("vorb"), vcap = $("vcap"), vst = $("vst"), vmic = $("vmic"), vend = $("vend");
+let voiceOn = false, vState = "idle", vTok = 0, vLevel = 0, vSmooth = 0.06, vTarget = 0.06, vRec = null, vRaf = 0, vMiss = 0, vRGB = [107, 214, 244];
+const vLogo = new Image(); vLogo.src = "icon-512.png";
+
+function syncVoiceBtn() { const b = $("vbtn"); if (b) b.classList.toggle("lock", !isPro()); }
+function voiceHint() {
+  return voiceOn ? "\n\n[MODE VOCAL : ta réponse sera lue à voix haute. Réponds en 1 à 4 phrases courtes et naturelles, comme à l’oral, dans la langue de l’utilisateur, sans liste, sans tableau, sans markdown et sans émoji, sauf si l’utilisateur demande explicitement du code, un fichier ou un long texte.]" : "";
+}
+function vLang() {
+  return LANG === "fr" ? (/^fr-/i.test(navigator.language) ? navigator.language : "fr-CA") : LANG === "es" ? (/^es-/i.test(navigator.language) ? navigator.language : "es-ES") : (/^en-/i.test(navigator.language) ? navigator.language : "en-CA");
+}
+function pickVoice() {
+  const tag = vLang().replace("_", "-").toLowerCase(), base = tag.slice(0, 2);
+  const vs = (synth.getVoices() || []).filter(v => v.lang && v.lang.replace("_", "-").toLowerCase().startsWith(base));
+  if (!vs.length) return null;
+  const score = v => (v.lang.replace("_", "-").toLowerCase() === tag ? 4 : 0) + (/natural|neural|premium|enhanced|online|google/i.test(v.name) ? 3 : 0) + (v.localService ? 0 : 1);
+  return vs.sort((a, b) => score(b) - score(a))[0];
+}
+/* Texte lisible à voix haute : sans markdown, sans code, sans liens, sans émojis */
+function speakable(t) {
+  let blocks = 0;
+  t = String(t).replace(/```[\s\S]*?(```|$)/g, () => { blocks++; return " "; });
+  t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/https?:\/\/\S+/g, " ")
+    .replace(/^\s*\|.*\|\s*$/gm, " ").replace(/^\s{0,3}#{1,6}\s*/gm, "").replace(/^\s*[-*•]\s+/gm, "").replace(/^\s*\d+[.)]\s+/gm, "")
+    .replace(/[*_~`>#]/g, "").replace(/\p{Extended_Pictographic}|\uFE0F/gu, "")
+    .replace(/\s*\n+\s*/g, ". ").replace(/([.!?…])\s*\./g, "$1").replace(/\s{2,}/g, " ").trim();
+  if (blocks) t = (t + " " + tr("J’ai mis le résultat à l’écran.")).trim();
+  return t;
+}
+function chunkText(t) {   // morceaux courts : évite la coupure des longues phrases sur Chrome
+  const out = []; let cur = "";
+  for (const s of (t.match(/[^.!?…]+[.!?…]*\s*/g) || [t])) {
+    if ((cur + s).length > 200 && cur) { out.push(cur.trim()); cur = s; } else cur += s;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out.flatMap(p => { const r = []; while (p.length > 240) { let i = p.lastIndexOf(" ", 240); if (i < 60) i = 240; r.push(p.slice(0, i)); p = p.slice(i); } r.push(p); return r; }).filter(p => p.trim());
+}
+function speak(text, tok) {
+  return new Promise(res => {
+    const parts = chunkText(text); let i = 0;
+    const next = () => {
+      if (tok !== vTok || i >= parts.length) return res();
+      const part = parts[i++], u = new SpeechSynthesisUtterance(part), v = pickVoice();
+      if (v) u.voice = v; u.lang = v ? v.lang : vLang(); u.rate = 1.03;
+      u.onstart = () => { vcap.textContent = part; };
+      u.onboundary = () => { vLevel = Math.min(1, vLevel + 0.35); };
+      u.onend = next; u.onerror = next;
+      synth.speak(u);
+    };
+    next();
+  });
+}
+function vSet(state, msg) {
+  vState = state; vov.dataset.state = state; vst.textContent = msg || "";
+  vmic.disabled = state === "thinking";
+  vmic.textContent = tr(state === "listening" ? "Envoyer" : state === "speaking" ? "Couper la parole" : "Parler");
+  vRGB = accentRGB();
+}
+function stopRec() { if (vRec) { const r = vRec; vRec = null; r.onresult = r.onend = r.onerror = r.onstart = null; try { r.abort(); } catch {} } }
+function listen() {
+  if (!voiceOn) return;
+  stopRec();
+  const tok = vTok, r = new SR(); vRec = r; r.lang = vLang(); r.interimResults = true; r.continuous = false;
+  let got = "";
+  r.onstart = () => { if (tok === vTok) { vSet("listening", tr("Je t’écoute…")); vcap.textContent = ""; } };
+  r.onresult = e => { got = [...e.results].map(x => x[0].transcript).join("").trim(); vcap.textContent = got; vLevel = Math.min(1, vLevel + 0.5); };
+  r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") { alert(tr("Autorise le micro pour Alber dans les réglages de ton navigateur, puis réessaie.")); closeVoice(); } };
+  r.onend = () => {
+    if (tok !== vTok || vRec !== r) return;
+    vRec = null;
+    if (got) { vMiss = 0; handleVoice(got); }
+    else if (voiceOn && ++vMiss < 3) listen();
+    else if (voiceOn) { vSet("idle", tr("Touche l’orbe pour parler.")); vcap.textContent = ""; }
+  };
+  try { r.start(); } catch { vRec = null; vSet("idle", tr("Touche l’orbe pour parler.")); }
+}
+async function handleVoice(text) {
+  const tok = vTok;
+  if (generating || !ready) { vSet("idle", tr("Alber est occupé. Touche l’orbe dans un instant.")); return; }
+  const c = cur, n = c.messages.length;
+  vSet("thinking", tr("Alber réfléchit…")); vcap.textContent = text;
+  box.value = text; grow();
+  await ask();
+  if (tok !== vTok || !voiceOn) return;
+  const last = c.messages[c.messages.length - 1];
+  if (c.messages.length === n + 2 && last.role === "assistant") {
+    const say = speakable(last.content);
+    vSet("speaking", tr("Alber parle…")); vcap.textContent = "";
+    if (say) await speak(say, tok);
+    if (tok !== vTok || !voiceOn) return;
+    vMiss = 0; listen();
+  } else {
+    box.value = ""; grow(); vcap.textContent = "";
+    vSet("idle", tr("Alber n’a pas pu répondre. Touche l’orbe pour réessayer."));
+  }
+}
+function voiceTap() {
+  if (!voiceOn) return;
+  if (vState === "speaking") { vTok++; synth.cancel(); vMiss = 0; listen(); }
+  else if (vState === "listening") { if (vRec) { try { vRec.stop(); } catch {} } }
+  else if (vState === "idle") { vMiss = 0; listen(); }
+}
+function accentRGB() {
+  try {
+    const col = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#6bd6f4";
+    const cv = document.createElement("canvas"); cv.width = cv.height = 1;
+    const x = cv.getContext("2d", { willReadFrequently: true }); x.fillStyle = col; x.fillRect(0, 0, 1, 1);
+    const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]];
+  } catch { return [107, 214, 244]; }
+}
+/* L’orbe : le logo d’Alber au centre, des anneaux qui respirent (repos), vibrent (écoute), tournent (réflexion) et pulsent (parole) */
+function drawOrb(t) {
+  vRaf = requestAnimationFrame(drawOrb);
+  const rect = vcv.getBoundingClientRect(), s = Math.max(64, Math.round(rect.width * Math.min(devicePixelRatio || 1, 2)));
+  if (vcv.width !== s) vcv.width = vcv.height = s;
+  const c = vcv.getContext("2d"), cx = s / 2, k = s / 320, sec = t / 1000, calm = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.35 : 1;
+  if (vState === "speaking") vTarget = 0.42 + 0.22 * Math.sin(sec * 7) + 0.12 * Math.sin(sec * 13.3) + vLevel * 0.3;
+  else if (vState === "thinking") vTarget = 0.16 + 0.06 * Math.sin(sec * 3);
+  else if (vState === "listening") vTarget = 0.12 + vLevel * 0.65;
+  else vTarget = 0.06 + 0.03 * Math.sin(sec * 1.6);
+  vLevel *= 0.93; vSmooth += (vTarget - vSmooth) * 0.12;
+  const L = vSmooth * calm, [r, g, b] = vRGB;
+  c.clearRect(0, 0, s, s);
+  const gr = c.createRadialGradient(cx, cx, 20 * k, cx, cx, 155 * k);
+  gr.addColorStop(0, "rgba(" + r + "," + g + "," + b + "," + (0.30 + L * 0.45) + ")"); gr.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)");
+  c.fillStyle = gr; c.fillRect(0, 0, s, s);
+  for (let i = 0; i < 3; i++) {
+    c.beginPath();
+    const base = (78 + i * 17) * k, amp = (4 + L * 24) * (1 + i * 0.35) * k;
+    for (let a = 0; a <= 72; a++) {
+      const th = a / 72 * Math.PI * 2, n = Math.sin(th * 3 + sec * (1.1 + i * 0.5) * calm + i) + 0.6 * Math.sin(th * 5 - sec * (1.7 - i * 0.3) * calm);
+      const rad = base + amp * n * 0.5, x = cx + Math.cos(th) * rad, y = cx + Math.sin(th) * rad;
+      a ? c.lineTo(x, y) : c.moveTo(x, y);
+    }
+    c.closePath();
+    if (i === 0) { c.fillStyle = "rgba(" + r + "," + g + "," + b + ",0.07)"; c.fill(); }
+    c.strokeStyle = "rgba(" + r + "," + g + "," + b + "," + (0.8 - i * 0.22) + ")"; c.lineWidth = (2.4 - i * 0.6) * k; c.stroke();
+  }
+  if (vState === "thinking") for (let j = 0; j < 3; j++) {
+    const a = sec * 2.2 * calm + j * 2.094;
+    c.beginPath(); c.arc(cx + Math.cos(a) * 116 * k, cx + Math.sin(a) * 116 * k, 5 * k, 0, Math.PI * 2);
+    c.fillStyle = "rgba(" + r + "," + g + "," + b + ",0.9)"; c.fill();
+  }
+  const cr = 52 * k * (1 + L * 0.14);
+  c.save(); c.beginPath(); c.arc(cx, cx, cr, 0, Math.PI * 2); c.closePath();
+  c.fillStyle = "rgba(" + r + "," + g + "," + b + ",0.2)"; c.fill(); c.clip();
+  if (vLogo.complete && vLogo.naturalWidth) c.drawImage(vLogo, cx - cr, cx - cr, cr * 2, cr * 2);
+  c.restore();
+  c.beginPath(); c.arc(cx, cx, cr, 0, Math.PI * 2); c.strokeStyle = "rgba(" + r + "," + g + "," + b + ",0.9)"; c.lineWidth = 2 * k; c.stroke();
+}
+function openVoice() {
+  if (!user) return;
+  if (!isPro()) {
+    if (!planKnown()) { flash(tr("Vérification de l’abonnement…")); return; }
+    openSettings(tr("La conversation vocale est réservée aux abonnés Alber Pro.")); return;
+  }
+  if (!SR || !synth) { alert(tr("La conversation vocale n’est pas disponible dans ce navigateur. Essaie Chrome, Edge ou Safari.")); return; }
+  if (!ready || generating) { flash(tr("Alber se prépare…")); return; }
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch {}   // déverrouille la voix sur iPhone (geste de l’utilisateur)
+  voiceOn = true; vTok++; vMiss = 0; vLevel = 0;
+  $("vmodel").textContent = MODES[loadedMode || modeKey].name;
+  $("vclose").setAttribute("aria-label", tr("Fermer")); vend.textContent = tr("Terminer");
+  vcv.setAttribute("aria-label", tr("Conversation vocale")); vov.setAttribute("aria-label", tr("Conversation vocale"));
+  vcap.textContent = ""; vSet("idle", ""); vov.classList.remove("hidden"); closeSide();
+  cancelAnimationFrame(vRaf); vRaf = requestAnimationFrame(drawOrb);
+  listen();
+}
+function closeVoice() {
+  if (!voiceOn && vov.classList.contains("hidden")) return;
+  voiceOn = false; vTok++; stopRec(); try { synth.cancel(); } catch {}
+  cancelAnimationFrame(vRaf); vov.classList.add("hidden");
+}
+$("vbtn").addEventListener("click", openVoice);
+$("vclose").addEventListener("click", closeVoice); vend.addEventListener("click", closeVoice);
+vcv.addEventListener("click", voiceTap); vmic.addEventListener("click", voiceTap);
+vcv.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); voiceTap(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && voiceOn) closeVoice(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && voiceOn) closeVoice(); });
+if (synth) synth.getVoices();
 
 /* ---------- Réglages ---------- */
 const settingsEl = $("settings");
