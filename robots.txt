@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /Alber-AI/admin.html
+
+Sitemap: https://hubel013.github.io/Alber-AI/sitemap.xml
