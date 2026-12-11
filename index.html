@@ -189,7 +189,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .slinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--muted)}.slinks a,.slinks button{color:inherit;text-decoration:underline;font:inherit;padding:0}
 #mmenu .lock{opacity:.65}#mmenu .lock b::after{content:" 🔒";color:inherit}
 #pbar{height:3px;margin:0 14px}#pbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .25s}
-#gear{text-decoration:none!important}
+#gear{text-decoration:none!important;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);border-radius:10px}#gear:hover{background:var(--hover)}
 .tblw{overflow-x:auto;margin:10px 0}.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{background:var(--card)}
 button[data-terms],button[data-priv]{background:none;border:0;padding:0;font:inherit;color:var(--link);text-decoration:underline;cursor:pointer}
 
@@ -204,7 +204,7 @@ button[data-terms],button[data-priv]{background:none;border:0;padding:0;font:inh
 #mic{width:38px;height:38px;border-radius:50%;font-size:18px;color:var(--muted);flex-shrink:0}#mic:hover{background:var(--hover)}
 #mic.rec{background:var(--err);color:#fff;animation:micp 1.1s ease-in-out infinite}
 @keyframes micp{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--err) 55%,transparent)}50%{box-shadow:0 0 0 8px transparent}}
-#attach{width:38px;height:38px;border-radius:50%;font-size:19px;color:var(--muted);flex-shrink:0}#attach:hover{background:var(--hover)}
+#attach{width:38px;height:38px;border-radius:50%;font-size:28px;font-weight:300;line-height:1;padding:0 0 3px;color:var(--muted);flex-shrink:0}#attach:hover{background:var(--hover)}
 #comp{padding-left:8px}#m{padding-left:4px}#comp.drag{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
 .m .atts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.m.u .atts .chip{background:color-mix(in srgb,var(--card) 65%,transparent)}
 .fcard{border:1px solid var(--line);background:var(--card);border-radius:12px;margin:10px 0;overflow:hidden;white-space:normal}
@@ -243,7 +243,7 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
     <div class="head"><button id="newc">✎ Nouvelle conversation</button><input id="q" type="search" placeholder="Rechercher une conversation…" aria-label="Rechercher dans les conversations" autocomplete="off" enterkeyhint="search"></div>
     <div id="list"></div>
     <div id="plan"></div>
-    <div id="me"><span id="who"></span><button id="gear" type="button" aria-label="Réglages">⚙ Réglages</button></div>
+    <div id="me"><span id="who"></span><button id="gear" type="button" aria-label="Réglages"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg>Réglages</button></div>
   </aside>
   <div id="back"></div>
   <main id="main">
@@ -252,7 +252,7 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
     <div id="scroll"><div id="msgs"></div></div>
     <div id="compwrap">
       <div id="tray"></div>
-      <form id="comp"><button id="attach" type="button" aria-label="Joindre un fichier, une photo ou une vidéo">📎</button><input id="file" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.toml,.ini,.log,.svg,.tex,.srt,.vtt"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="mic" type="button" aria-label="Dicter un message vocal" title="Dicter un message vocal">🎤</button><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
+      <form id="comp"><button id="attach" type="button" aria-label="Joindre un fichier, une photo ou une vidéo">+</button><input id="file" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.toml,.ini,.log,.svg,.tex,.srt,.vtt"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="mic" type="button" aria-label="Dicter un message vocal" title="Dicter un message vocal">🎤</button><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
       <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes. · <button type="button" data-terms>Conditions</button> · <button type="button" data-priv>Confidentialité</button></p>
     </div>
   </main>
@@ -469,7 +469,7 @@ $("reset").onclick = attempt(async () => {
   if (!r.error) $("err").textContent = "Courriel de réinitialisation envoyé.";
   return r;
 });
-$("logout").onclick = () => sb.auth.signOut();
+$("logout").onclick = () => { closeSettings(); sb.auth.signOut(); };
 
 /* ---------- Mise en forme ---------- */
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -1642,7 +1642,7 @@ async function enter(session) {
     newConv(); loadModel();          // le modèle démarre tout de suite, sans attendre l'historique
     await loadConvs(); renderList();
   } else {
-    hidePlans(); $("asktrain").classList.add("hidden"); drawModes(); convs = []; cur = null; $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); $("pass").value = "";
+    closeSettings(); hidePlans(); $("asktrain").classList.add("hidden"); drawModes(); convs = []; cur = null; $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); $("pass").value = "";
   }
 }
 sb.auth.onAuthStateChange((event, session) => {
