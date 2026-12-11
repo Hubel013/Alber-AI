@@ -297,6 +297,12 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
     <h4>Langue</h4>
     <div class="seg" id="seg-lang" data-key="lang"><button data-v="auto">Auto</button><button data-v="fr">Français</button><button data-v="en">English</button><button data-v="es">Español</button></div>
     <span class="hint" id="s-lang-hint"></span>
+    <h4>Voix d’Alber</h4>
+    <div class="seg" id="seg-vgender" data-key="vgender"><button data-v="auto">Auto</button><button data-v="f">Féminine</button><button data-v="m">Masculine</button></div>
+    <select id="s-vname" aria-label="Voix" style="margin-top:8px;width:100%;padding:10px;border-radius:12px;background:var(--bg);color:var(--text,inherit);border:1px solid var(--line);font-size:14px"></select>
+    <div class="seg" id="seg-vrate" data-key="vrate" style="margin-top:8px"><button data-v="0.9">Lente</button><button data-v="1.03">Normale</button><button data-v="1.2">Rapide</button></div>
+    <div class="acts"><button id="s-vtest" type="button" class="btn alt">Écouter un exemple</button></div>
+    <span class="hint" id="s-vhint"></span>
     <h4>Couleur d’Alber</h4>
     <div class="sws" id="sws"></div>
     <div id="s-app"><h4>Application</h4>
@@ -360,7 +366,7 @@ async function hasF16() {
 }
 
 /* Préférences (thème, taille du texte, taille d'Alber Max) : gardées sur cet appareil */
-const prefs = { theme: "dark", size: "m", max: "fast", color: "ocean", lang: "auto" };
+const prefs = { theme: "dark", size: "m", max: "fast", color: "ocean", lang: "auto", vgender: "auto", vname: "", vrate: "1.03" };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("alber_prefs") || "{}")); } catch {}
 const savePrefs = () => { try { localStorage.setItem("alber_prefs", JSON.stringify(prefs)); } catch {} };
 function applyPrefs() {
@@ -1568,6 +1574,16 @@ box.addEventListener("keydown", e => {
 
 /* ---------- Conversation vocale (Pro) : tu parles, Alber répond à voix haute ---------- */
 Object.assign(I18N, {
+  "Voix d’Alber": { en: "Alber’s voice", es: "Voz de Alber" },
+  "Féminine": { en: "Female", es: "Femenina" }, "Masculine": { en: "Male", es: "Masculina" },
+  "Lente": { en: "Slow", es: "Lenta" }, "Rapide": { en: "Fast", es: "Rápida" },
+  "Voix automatique": { en: "Automatic voice", es: "Voz automática" },
+  "Écouter un exemple": { en: "Hear a sample", es: "Escuchar un ejemplo" },
+  "Salut, je suis Alber. Voici ma voix.": { en: "Hi, I’m Alber. This is my voice.", es: "Hola, soy Alber. Esta es mi voz." },
+  "La voix n’est pas disponible dans ce navigateur.": { en: "Voice isn’t available in this browser.", es: "La voz no está disponible en este navegador." },
+  "Aucune voix trouvée pour cette langue sur cet appareil.": { en: "No voice found for this language on this device.", es: "No se encontró ninguna voz para este idioma en este dispositivo." },
+  "Aucune voix de ce genre sur cet appareil pour cette langue : ajoute-en une dans les réglages de ton téléphone ou ordinateur (synthèse vocale).": { en: "No voice of this type for this language on this device: add one in your phone or computer’s speech settings.", es: "No hay una voz de este tipo para este idioma en este dispositivo: añade una en los ajustes de voz de tu teléfono u ordenador." },
+  "La voix d’Alber sert dans la conversation vocale. Le genre est deviné d’après le nom de la voix ; choisis-en une dans la liste pour être sûr.": { en: "Alber’s voice is used in voice conversation. Gender is guessed from the voice name; pick one from the list to be sure.", es: "La voz de Alber se usa en la conversación de voz. El género se deduce del nombre de la voz; elige una de la lista para estar seguro." },
   "Conversation vocale": { en: "Voice conversation", es: "Conversación de voz" },
   "Parler à Alber à voix haute (Pro)": { en: "Talk to Alber out loud (Pro)", es: "Habla con Alber en voz alta (Pro)" },
   "La conversation vocale est réservée aux abonnés Alber Pro.": { en: "Voice conversation is reserved for Alber Pro subscribers.", es: "La conversación de voz es solo para suscriptores de Alber Pro." },
@@ -1596,10 +1612,21 @@ function voiceHint() {
 function vLang() {
   return LANG === "fr" ? (/^fr-/i.test(navigator.language) ? navigator.language : "fr-CA") : LANG === "es" ? (/^es-/i.test(navigator.language) ? navigator.language : "es-ES") : (/^en-/i.test(navigator.language) ? navigator.language : "en-CA");
 }
+/* Le navigateur ne donne pas le genre des voix : on le devine d'après le nom (la liste reste modifiable à la main). */
+const V_FEM = /female|femme|woman|amélie|amelie|audrey|aurélie|aurelie|denise|éloïse|eloise|sylvie|catherine|julie|hortense|marie|chantal|charline|claire|léa|lea|paulina|sabina|helena|elvira|dalia|jenny|aria|samantha|karen|moira|tessa|victoria|zira|susan|monica|mónica|paloma|google (français|español|us english|uk english female)/i;
+const V_MAL = /\bmale\b|homme|\bman\b|thomas|henri|antoine|jean\b|claude|guillaume|paul\b|nicolas|daniel|jorge|diego|alex\b|fred\b|david|mark\b|james|george|álvaro|alvaro|jacques|bruno|reed|rishi|ryan|guy\b|davis|mateo|enrique|pablo|google uk english male/i;
+const vGender = v => V_FEM.test(v.name) ? "f" : V_MAL.test(v.name) ? "m" : "?";
+function langVoices() {
+  if (!synth) return [];
+  const base = vLang().slice(0, 2).toLowerCase();
+  return (synth.getVoices() || []).filter(v => v.lang && v.lang.replace("_", "-").toLowerCase().startsWith(base));
+}
 function pickVoice() {
-  const tag = vLang().replace("_", "-").toLowerCase(), base = tag.slice(0, 2);
-  const vs = (synth.getVoices() || []).filter(v => v.lang && v.lang.replace("_", "-").toLowerCase().startsWith(base));
+  const tag = vLang().replace("_", "-").toLowerCase();
+  let vs = langVoices();
   if (!vs.length) return null;
+  if (prefs.vname) { const w = vs.find(v => v.name === prefs.vname); if (w) return w; }
+  if (prefs.vgender === "f" || prefs.vgender === "m") { const g = vs.filter(v => vGender(v) === prefs.vgender); if (g.length) vs = g; }
   const score = v => (v.lang.replace("_", "-").toLowerCase() === tag ? 4 : 0) + (/natural|neural|premium|enhanced|online|google/i.test(v.name) ? 3 : 0) + (v.localService ? 0 : 1);
   return vs.sort((a, b) => score(b) - score(a))[0];
 }
@@ -1628,7 +1655,7 @@ function speak(text, tok) {
     const next = () => {
       if (tok !== vTok || i >= parts.length) return res();
       const part = parts[i++], u = new SpeechSynthesisUtterance(part), v = pickVoice();
-      if (v) u.voice = v; u.lang = v ? v.lang : vLang(); u.rate = 1.03;
+      if (v) u.voice = v; u.lang = v ? v.lang : vLang(); u.rate = parseFloat(prefs.vrate) || 1.03;
       u.onstart = () => { vcap.textContent = part; };
       u.onboundary = () => { vLevel = Math.min(1, vLevel + 0.35); };
       u.onend = next; u.onerror = next;
@@ -1798,8 +1825,24 @@ async function installApp() {
     ? "Sur iPhone : ouvre Alber dans Safari, touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil »."
     : "Ouvre le menu de ton navigateur (⋮ ou ⋯), puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».");
 }
+function renderVoices() {
+  const sel = $("s-vname"), hint = $("s-vhint"); if (!sel) return;
+  if (!synth) { sel.classList.add("hidden"); $("s-vtest").classList.add("hidden"); hint.textContent = tr("La voix n’est pas disponible dans ce navigateur."); return; }
+  const all = langVoices(), g = prefs.vgender;
+  let list = g === "f" || g === "m" ? all.filter(v => vGender(v) === g) : all;
+  const none = (g === "f" || g === "m") && all.length && !list.length;
+  if (none) list = all;
+  sel.replaceChildren();
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = tr("Voix automatique"); sel.appendChild(o0);
+  for (const v of list) { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + ")"; sel.appendChild(o); }
+  sel.value = list.some(v => v.name === prefs.vname) ? prefs.vname : "";
+  hint.textContent = !all.length ? tr("Aucune voix trouvée pour cette langue sur cet appareil.")
+    : none ? tr("Aucune voix de ce genre sur cet appareil pour cette langue : ajoute-en une dans les réglages de ton téléphone ou ordinateur (synthèse vocale).")
+    : tr("La voix d’Alber sert dans la conversation vocale. Le genre est deviné d’après le nom de la voix ; choisis-en une dans la liste pour être sûr.");
+}
+if (synth) synth.addEventListener?.("voiceschanged", () => { if (!settingsEl.classList.contains("hidden")) renderVoices(); });
 function renderSettings() {
-  renderColors(); renderInstall(); applyLang();
+  renderColors(); renderInstall(); applyLang(); renderVoices();
   if (!user) return;
   const pro = isPro();
   $("s-mail").textContent = user.email || "";
@@ -1819,18 +1862,23 @@ function openSettings(note) {
   renderSettings(); settingsEl.classList.remove("hidden"); $("sbody").scrollTop = 0; closeSide();
 }
 const closeSettings = () => settingsEl.classList.add("hidden");
+settingsEl.addEventListener("change", e => { if (e.target.id === "s-vname") { prefs.vname = e.target.value; savePrefs(); } });
 settingsEl.addEventListener("click", async e => {
   if (e.target === settingsEl || e.target.closest("#sclose")) return closeSettings();
   const sw = e.target.closest(".sw");
   if (sw) { prefs.color = sw.dataset.color; savePrefs(); applyPrefs(); renderSettings(); return; }
   const b = e.target.closest(".seg button");
   if (b) {
-    const key = b.parentElement.dataset.key; prefs[key] = b.dataset.v; savePrefs(); applyPrefs(); if (key === "lang") applyLang(); renderSettings();
+    const key = b.parentElement.dataset.key; prefs[key] = b.dataset.v; if (key === "vgender" || key === "lang") prefs.vname = ""; savePrefs(); applyPrefs(); if (key === "lang") applyLang(); renderSettings();
     if (key === "max") {
       if (loadedMode === "max") loadedMode = null;   // la taille a changé : on rechargera le bon modèle
       drawModes(); if (modeKey === "max" && !generating) loadModel();
     }
     return;
+  }
+  if (e.target.closest("#s-vtest")) {
+    if (!synth) return; synth.cancel(); const t = ++vTok;
+    return void speak(tr("Salut, je suis Alber. Voici ma voix."), t);
   }
   if (e.target.closest("#install")) return installApp();
   if (e.target.closest("#delall")) {
