@@ -255,6 +255,9 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
     <h4>Apparence</h4>
     <div class="seg" id="seg-theme" data-key="theme"><button data-v="dark">Sombre</button><button data-v="light">Clair</button><button data-v="auto">Auto</button></div>
     <div class="seg" id="seg-size" data-key="size" style="margin-top:8px"><button data-v="s">Texte petit</button><button data-v="m">Normal</button><button data-v="l">Grand</button></div>
+    <h4>Langue</h4>
+    <div class="seg" id="seg-lang" data-key="lang"><button data-v="auto">Auto</button><button data-v="fr">Français</button><button data-v="en">English</button><button data-v="es">Español</button></div>
+    <span class="hint" id="s-lang-hint"></span>
     <h4>Couleur d’Alber</h4>
     <div class="sws" id="sws"></div>
     <div id="s-app"><h4>Application</h4>
@@ -318,7 +321,7 @@ async function hasF16() {
 }
 
 /* Préférences (thème, taille du texte, taille d'Alber Max) : gardées sur cet appareil */
-const prefs = { theme: "dark", size: "m", max: "fast", color: "ocean" };
+const prefs = { theme: "dark", size: "m", max: "fast", color: "ocean", lang: "auto" };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem("alber_prefs") || "{}")); } catch {}
 const savePrefs = () => { try { localStorage.setItem("alber_prefs", JSON.stringify(prefs)); } catch {} };
 function applyPrefs() {
@@ -330,6 +333,34 @@ function applyPrefs() {
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (prefs.theme === "auto") applyPrefs(); });
 applyPrefs();
+const I18N = {"Continuer avec Google": {"en": "Continue with Google", "es": "Continuar con Google"}, "ou": {"en": "or", "es": "o"}, "Adresse courriel": {"en": "Email address", "es": "Correo electrónico"}, "Mot de passe (6 caractères min.)": {"en": "Password (6 characters min.)", "es": "Contraseña (mín. 6 caracteres)"}, "Se connecter": {"en": "Log in", "es": "Iniciar sesión"}, "Créer un compte": {"en": "Create account", "es": "Crear una cuenta"}, "Mot de passe oublié ?": {"en": "Forgot your password?", "es": "¿Olvidaste tu contraseña?"}, "En continuant, tu acceptes les": {"en": "By continuing, you accept the", "es": "Al continuar, aceptas los"}, "Conditions d’utilisation": {"en": "Terms of Use", "es": "Términos de uso"}, "et la": {"en": "and the", "es": "y la"}, "Politique de confidentialité": {"en": "Privacy Policy", "es": "Política de privacidad"}, "✎ Nouvelle conversation": {"en": "✎ New conversation", "es": "✎ Nueva conversación"}, "Rechercher une conversation…": {"en": "Search conversations…", "es": "Buscar una conversación…"}, "Rechercher dans les conversations": {"en": "Search in conversations", "es": "Buscar en las conversaciones"}, "Réglages": {"en": "Settings", "es": "Ajustes"}, "⚙ Réglages": {"en": "⚙ Settings", "es": "⚙ Ajustes"}, "Changer de modèle": {"en": "Change model", "es": "Cambiar de modelo"}, "Chargement du modèle…": {"en": "Loading the model…", "es": "Cargando el modelo…"}, "Joindre un fichier, une photo ou une vidéo": {"en": "Attach a file, photo or video", "es": "Adjuntar un archivo, una foto o un video"}, "Écris à Alber…": {"en": "Message Alber…", "es": "Escribe a Alber…"}, "Dicter un message vocal": {"en": "Dictate a voice message", "es": "Dictar un mensaje de voz"}, "Envoyer": {"en": "Send", "es": "Enviar"}, "Alber peut faire des erreurs. Vérifie les informations importantes. ·": {"en": "Alber can make mistakes. Check important information. ·", "es": "Alber puede cometer errores. Verifica la información importante. ·"}, "Conditions": {"en": "Terms", "es": "Términos"}, "Confidentialité": {"en": "Privacy", "es": "Privacidad"}, "Fermer": {"en": "Close", "es": "Cerrar"}, "Compte": {"en": "Account", "es": "Cuenta"}, "Courriel": {"en": "Email", "es": "Correo"}, "Forfait": {"en": "Plan", "es": "Plan"}, "Messages Lite aujourd’hui": {"en": "Lite messages today", "es": "Mensajes Lite hoy"}, "Comparer les forfaits": {"en": "Compare plans", "es": "Comparar planes"}, "Apparence": {"en": "Appearance", "es": "Apariencia"}, "Sombre": {"en": "Dark", "es": "Oscuro"}, "Clair": {"en": "Light", "es": "Claro"}, "Auto": {"en": "Auto", "es": "Auto"}, "Texte petit": {"en": "Small text", "es": "Texto pequeño"}, "Normal": {"en": "Normal", "es": "Normal"}, "Grand": {"en": "Large", "es": "Grande"}, "Couleur d’Alber": {"en": "Alber’s color", "es": "Color de Alber"}, "Application": {"en": "App", "es": "Aplicación"}, "Télécharger l’app": {"en": "Download the app", "es": "Descargar la app"}, "Installe Alber sur ton écran d’accueil : il s’ouvre comme une vraie app, en plein écran.": {"en": "Install Alber on your home screen: it opens like a real app, full screen.", "es": "Instala Alber en tu pantalla de inicio: se abre como una app de verdad, a pantalla completa."}, "Améliorer Alber": {"en": "Improve Alber", "es": "Mejorar Alber"}, "Aider à améliorer Alber": {"en": "Help improve Alber", "es": "Ayudar a mejorar Alber"}, "Facultatif, désactivé par défaut. Si tu l’actives, des boutons 👍 / 👎 apparaissent sous les réponses : seuls les échanges que tu notes peuvent servir à entraîner les modèles d’AlberLabs (jamais ceux avec fichiers ou photos). Tu peux désactiver à tout moment : tes exemples sont alors supprimés. Voir les Conditions, section 7.": {"en": "Optional, off by default. If you turn it on, 👍 / 👎 buttons appear under replies: only the exchanges you rate may be used to train AlberLabs models (never those with files or photos). You can turn it off at any time: your examples are then deleted. See the Terms, section 7.", "es": "Opcional, desactivado por defecto. Si lo activas, aparecen botones 👍 / 👎 bajo las respuestas: solo los intercambios que valores pueden servir para entrenar los modelos de AlberLabs (nunca los que incluyen archivos o fotos). Puedes desactivarlo en cualquier momento: tus ejemplos se eliminan. Consulta los Términos, sección 7."}, "Données": {"en": "Data", "es": "Datos"}, "Supprimer toutes mes conversations": {"en": "Delete all my conversations", "es": "Eliminar todas mis conversaciones"}, "Déconnexion": {"en": "Log out", "es": "Cerrar sesión"}, "Langue": {"en": "Language", "es": "Idioma"}, "Administrateur": {"en": "Administrator", "es": "Administrador"}, "Gratuit": {"en": "Free", "es": "Gratis"}, " restants": {"en": " left", "es": " restantes"}, "Renouveler Pro (virement Interac)": {"en": "Renew Pro (Interac transfer)", "es": "Renovar Pro (transferencia Interac)"}, "Passer à Pro : 3 $/mois": {"en": "Go Pro: $3/month", "es": "Pasar a Pro: 3 $/mes"}, "Compte administrateur : accès à tous les modèles, sans abonnement.": {"en": "Administrator account: access to all models, no subscription.", "es": "Cuenta de administrador: acceso a todos los modelos, sin suscripción."}, "Pas de renouvellement automatique : renvoie un virement avant la fin pour continuer.": {"en": "No automatic renewal: send another transfer before it ends to continue.", "es": "Sin renovación automática: envía otra transferencia antes del final para continuar."}, "Pro débloque Alber Max, Alber Code et plus de messages Lite.": {"en": "Pro unlocks Alber Max, Alber Code and more Lite messages.", "es": "Pro desbloquea Alber Max, Alber Code y más mensajes Lite."}, "Alber s’installe. Tu le trouveras avec tes autres apps.": {"en": "Alber is installing. You’ll find it with your other apps.", "es": "Alber se está instalando. Lo encontrarás con tus otras apps."}, "Sur iPhone : ouvre Alber dans Safari, touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil ».": {"en": "On iPhone: open Alber in Safari, tap the Share button (the square with an arrow pointing up), then “Add to Home Screen”.", "es": "En iPhone: abre Alber en Safari, toca el botón Compartir (el cuadrado con una flecha hacia arriba) y luego «Añadir a pantalla de inicio»."}, "Ouvre le menu de ton navigateur (⋮ ou ⋯), puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».": {"en": "Open your browser menu (⋮ or ⋯), then choose “Install app” or “Add to Home Screen”.", "es": "Abre el menú de tu navegador (⋮ o ⋯) y elige «Instalar aplicación» o «Añadir a pantalla de inicio»."}, "La dictée vocale n’est pas disponible dans ce navigateur. Sur téléphone, utilise le micro du clavier.": {"en": "Voice dictation isn’t available in this browser. On a phone, use the keyboard’s microphone.", "es": "El dictado por voz no está disponible en este navegador. En el teléfono, usa el micrófono del teclado."}, "Autorise le micro pour Alber dans les réglages de ton navigateur, puis réessaie.": {"en": "Allow the microphone for Alber in your browser settings, then try again.", "es": "Permite el micrófono para Alber en los ajustes de tu navegador y vuelve a intentarlo."}, "Océan": {"en": "Ocean", "es": "Océano"}, "Bleu": {"en": "Blue", "es": "Azul"}, "Rouge": {"en": "Red", "es": "Rojo"}, "Orange": {"en": "Orange", "es": "Naranja"}, "Jaune": {"en": "Yellow", "es": "Amarillo"}, "Vert": {"en": "Green", "es": "Verde"}, "Indigo": {"en": "Indigo", "es": "Índigo"}, "Violet": {"en": "Violet", "es": "Violeta"}, "Rose": {"en": "Pink", "es": "Rosa"}, "Graphite": {"en": "Graphite", "es": "Grafito"}, "Couleur ": {"en": "Color ", "es": "Color "}};
+/* Langue : Auto = langue de l'appareil/navigateur (celle du compte Google sur Android), sinon choix manuel */
+const LANGS = ["fr", "en", "es"];
+function deviceLang() {
+  for (const l of (navigator.languages?.length ? navigator.languages : [navigator.language || "fr"])) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS.includes(c)) return c; }
+  return "fr";
+}
+let LANG = "fr";
+const tr = fr => (LANG === "fr" ? fr : I18N[fr]?.[LANG]) ?? fr;
+function applyLang() {
+  LANG = LANGS.includes(prefs.lang) ? prefs.lang : deviceLang();
+  document.documentElement.lang = LANG;
+  for (const root of ["auth", "side", "bar", "compwrap", "settings"].map(i => document.getElementById(i)).filter(Boolean)) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      if (n.__fr === undefined) n.__fr = n.nodeValue;
+      const k = n.__fr.trim(), v = k && tr(k);
+      n.nodeValue = v && v !== k ? n.__fr.replace(k, () => v) : n.__fr;
+    }
+    for (const el of root.querySelectorAll("[placeholder],[aria-label],[title]")) for (const a of ["placeholder", "aria-label", "title"]) {
+      if (!el.hasAttribute(a)) continue; const key = "fr" + a; if (el.dataset[key] === undefined) el.dataset[key] = el.getAttribute(a);
+      el.setAttribute(a, tr(el.dataset[key]));
+    }
+  }
+  const hl = document.getElementById("s-lang-hint"); if (hl) hl.textContent = LANG === "fr" ? "Auto suit la langue de ton appareil." : LANG === "en" ? "Auto follows your device language." : "Auto sigue el idioma de tu dispositivo.";
+}
+applyLang();
+
 
 /* Ce qu'Alber sait de lui-même : ajouté devant le prompt de chaque modèle. */
 const IDENTITY = "Tu t’appelles Alber. Tu es un assistant d’intelligence artificielle créé par AlberLabs, l’entreprise qui développe Alber. AlberLabs a été fondée par Hubert Béliveau, son fondateur et créateur. " +
@@ -1408,11 +1439,11 @@ function stopMic(hard) {
 }
 micBtn.addEventListener("click", () => {
   if (recOn) return stopMic();
-  if (!SR) { alert("La dictée vocale n’est pas disponible dans ce navigateur. Sur téléphone, utilise le micro du clavier."); return; }
-  rec = new SR(); rec.lang = "fr-CA"; rec.interimResults = true; rec.continuous = true;
+  if (!SR) { alert(tr("La dictée vocale n’est pas disponible dans ce navigateur. Sur téléphone, utilise le micro du clavier.")); return; }
+  rec = new SR(); rec.lang = LANG === "fr" ? (/^fr-/i.test(navigator.language) ? navigator.language : "fr-CA") : LANG === "es" ? (/^es-/i.test(navigator.language) ? navigator.language : "es-ES") : (/^en-/i.test(navigator.language) ? navigator.language : "en-CA"); rec.interimResults = true; rec.continuous = true;
   const base = box.value ? box.value.replace(/\s*$/, " ") : "";
   rec.onresult = e => { box.value = (base + [...e.results].map(r => r[0].transcript).join("")).slice(0, 6000); grow(); };
-  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") alert("Autorise le micro pour Alber dans les réglages de ton navigateur, puis réessaie."); stopMic(true); };
+  rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") alert(tr("Autorise le micro pour Alber dans les réglages de ton navigateur, puis réessaie.")); stopMic(true); };
   rec.onend = () => { recOn = false; micBtn.classList.remove("rec"); };
   try { rec.start(); recOn = true; micBtn.classList.add("rec"); } catch { stopMic(true); }
 });
@@ -1499,12 +1530,13 @@ const COLORS = [["rouge", "Rouge"], ["orange", "Orange"], ["jaune", "Jaune"], ["
 function renderColors() {
   const box = $("sws"); if (!box) return;
   if (!box.children.length) for (const [id, name] of COLORS) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.dataset.color = id; b.title = name; b.setAttribute("aria-label", "Couleur " + name);
-    const dot = document.createElement("i"), lab = document.createElement("span"); lab.textContent = name;
+    const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.dataset.color = id; b.title = tr(name); b.setAttribute("aria-label", tr("Couleur ") + tr(name));
+    const dot = document.createElement("i"), lab = document.createElement("span"); lab.textContent = tr(name);
     b.append(dot, lab); box.appendChild(b);
   }
   for (const b of box.children) {
     const T = albThemes[b.dataset.color], c = T ? "hsl(" + T[0] + "," + Math.round(85 * T[1]) + "%,62%)" : "#6bd6f4";
+    b.title = tr(COLORS.find(x => x[0] === b.dataset.color)[1]); b.setAttribute("aria-label", tr("Couleur ") + b.title); b.lastChild.textContent = b.title;
     b.firstChild.style.background = c; b.classList.toggle("on", (prefs.color || "ocean") === b.dataset.color);
   }
 }
@@ -1518,27 +1550,27 @@ async function installApp() {
   const h = $("inst-hint");
   if (deferredInstall) {
     deferredInstall.prompt(); const r = await deferredInstall.userChoice.catch(() => null); deferredInstall = null;
-    if (r?.outcome === "accepted") h.textContent = "Alber s’installe. Tu le trouveras avec tes autres apps.";
+    if (r?.outcome === "accepted") h.textContent = tr("Alber s’installe. Tu le trouveras avec tes autres apps.");
     return;
   }
-  h.textContent = isIOS
+  h.textContent = tr(isIOS
     ? "Sur iPhone : ouvre Alber dans Safari, touche le bouton Partager (le carré avec une flèche vers le haut), puis « Sur l’écran d’accueil »."
-    : "Ouvre le menu de ton navigateur (⋮ ou ⋯), puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».";
+    : "Ouvre le menu de ton navigateur (⋮ ou ⋯), puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».");
 }
 function renderSettings() {
-  renderColors(); renderInstall();
+  renderColors(); renderInstall(); applyLang();
   if (!user) return;
   const pro = isPro();
   $("s-mail").textContent = user.email || "";
-  $("s-plan").textContent = plan?.admin ? "Administrateur" : pro ? "Alber Pro" : "Gratuit";
+  $("s-plan").textContent = plan?.admin ? tr("Administrateur") : pro ? "Alber Pro" : tr("Gratuit");
   const ur = $("s-usage-row");
-  if (plan && !plan.pro) { ur.classList.remove("hidden"); $("s-usage").textContent = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + " restants"; } else ur.classList.add("hidden");
+  if (plan && !plan.pro) { ur.classList.remove("hidden"); $("s-usage").textContent = Math.max(0, plan.limit - plan.used) + " / " + plan.limit + tr(" restants"); } else ur.classList.add("hidden");
   const acts = $("s-acts"); acts.replaceChildren();
   if (!plan?.admin) {
     const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn" + (pro ? " alt" : ""); bt.dataset.pay = "1";
-    bt.textContent = pro ? "Renouveler Pro (virement Interac)" : "Passer à Pro : 3 $/mois"; acts.appendChild(bt);
+    bt.textContent = pro ? tr("Renouveler Pro (virement Interac)") : tr("Passer à Pro : 3 $/mois"); acts.appendChild(bt);
   }
-  $("s-hint").textContent = plan?.admin ? "Compte administrateur : accès à tous les modèles, sans abonnement." : pro ? "Pas de renouvellement automatique : renvoie un virement avant la fin pour continuer." : "Pro débloque Alber Max, Alber Code et plus de messages Lite.";
+  $("s-hint").textContent = tr(plan?.admin ? "Compte administrateur : accès à tous les modèles, sans abonnement." : pro ? "Pas de renouvellement automatique : renvoie un virement avant la fin pour continuer." : "Pro débloque Alber Max, Alber Code et plus de messages Lite.");
   for (const seg of settingsEl.querySelectorAll(".seg")) for (const b of seg.children) b.classList.toggle("on", prefs[seg.dataset.key] === b.dataset.v);
 }
 function openSettings(note) {
@@ -1552,7 +1584,7 @@ settingsEl.addEventListener("click", async e => {
   if (sw) { prefs.color = sw.dataset.color; savePrefs(); applyPrefs(); renderSettings(); return; }
   const b = e.target.closest(".seg button");
   if (b) {
-    const key = b.parentElement.dataset.key; prefs[key] = b.dataset.v; savePrefs(); applyPrefs(); renderSettings();
+    const key = b.parentElement.dataset.key; prefs[key] = b.dataset.v; savePrefs(); applyPrefs(); if (key === "lang") applyLang(); renderSettings();
     if (key === "max") {
       if (loadedMode === "max") loadedMode = null;   // la taille a changé : on rechargera le bon modèle
       drawModes(); if (modeKey === "max" && !generating) loadModel();
