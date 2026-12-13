@@ -284,7 +284,9 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
 .tr{display:flex;gap:8px;align-items:center;margin:8px 0}
 .tr span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
 /* Personnage et points d’écriture façon iMessage */
-body.alby .m.a:not(.err)::before{content:var(--buddy,"🤖");display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--buddy-bg,#6ad5f2);font-size:19px;margin-bottom:6px}
+body.alby .m.a:not(.err)::before{content:"";display:block;width:56px;height:46px;background:var(--buddy,none) center/64px no-repeat;margin-bottom:4px}
+img.alby3d{display:block;width:170px;height:150px;object-fit:cover;margin:0 auto;animation:bob 3s ease-in-out infinite}
+img.alby3d:not([src^=data]){visibility:hidden}
 .m.a:has(.typ)::after{content:"Alby écrit…";display:block;font-size:12px;color:var(--muted);margin-top:4px}
 .m.a:has(.typ)::before{animation:bob 1.2s ease-in-out infinite}
 .typ{display:inline-flex;gap:5px;padding:13px 15px;border-radius:20px 20px 20px 5px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
@@ -294,7 +296,8 @@ body.alby .m.a:not(.err)::before{content:var(--buddy,"🤖");display:grid;place-
 @keyframes bob{50%{transform:translateY(-4px) rotate(-8deg)}}
 @media (prefers-reduced-motion:reduce){.typ i,.m.a:has(.typ)::before{animation:none}}
 #pdlg .tr{flex-wrap:wrap}
-#pdlg .tr button{width:44px;height:44px;padding:0;font-size:22px}
+#pdlg .tr button{min-width:36px;height:36px;padding:0 8px;font-size:13px}
+#pdlg .tr span{flex:0 0 100%}
 #pdlg button[aria-pressed=true]{outline:3px solid var(--accent)}
 /* Espace Alby */
 #abtn{padding:5px 10px;border:1px solid var(--line);border-radius:99px;color:inherit;white-space:nowrap}
@@ -840,7 +843,7 @@ function renderMsgs() {
     const h = document.createElement("div"); h.id = "hello";
     const n = firstName(user);
     h.innerHTML = "<h2>" + (n ? "Bonjour, " + esc(n) : "Bonjour") + "</h2><p>Comment puis-je t’aider ?</p>";
-    if (isAlby()) h.innerHTML = "<h2>Salut, c’est Alby</h2><p>Écris-moi comme à un ami.</p>";
+    if (isAlby()) h.innerHTML = '<img class="alby3d" alt="Alby" src="' + albyImg + '">' + "<h2>Salut, c’est Alby</h2><p>Écris-moi comme à un ami.</p>";
     msgs.appendChild(h); return;
   }
   cur.messages.forEach((m, i) => msgs.appendChild(msgEl(m.role, m.content, m.att, i, m.sources)));
@@ -2134,21 +2137,80 @@ $("abtn").onclick = () => { if (generating) return; if (isAlby()) newConv(); els
 const atools = Object.assign(document.createElement("div"), { id: "atools" });
 $("bar").after(atools); atools.append($("tbtn"), $("gbtn"), $("pbtn"));
 
-// ---- Mon personnage (choix gardé sur cet appareil)
-const buddy = { face: "🤖", col: "#6ad5f2" };
-try { Object.assign(buddy, JSON.parse(localStorage.getItem("alber-perso"))); } catch {}
+// ---- Alby en 3D (alby.glb) : rendu une fois en image, visage dessiné sur son écran. Choix gardé sur cet appareil.
+const buddy = { body: "#dfe8ff", glow: "#6ae8ff", eyes: "ronds", mouth: "sourire" };
+try { Object.assign(buddy, JSON.parse(localStorage.getItem("alber-alby-look"))); } catch {}
+let albyMesh = null, albyImg = "";
+async function loadAlby() {
+  const buf = await (await fetch("alby.glb")).arrayBuffer(), dv = new DataView(buf), n = dv.getUint32(12, true);
+  const j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n))), start = 28 + n;
+  const view = i => start + j.bufferViews[i].byteOffset;
+  const pos = new Float32Array(buf.slice(view(0), view(0) + j.bufferViews[0].byteLength));
+  const idx = new Uint16Array(buf.slice(view(1), view(1) + j.bufferViews[1].byteLength));
+  const nor = new Float32Array(pos.length);
+  for (let i = 0; i < idx.length; i += 3) {   // normales lissées
+    const [p, q, r] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3];
+    const u = [0, 1, 2].map(k => pos[q + k] - pos[p + k]), v = [0, 1, 2].map(k => pos[r + k] - pos[p + k]);
+    const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    for (const o of [p, q, r]) for (let k = 0; k < 3; k++) nor[o + k] += c[k];
+  }
+  const cv = Object.assign(document.createElement("canvas"), { width: 400, height: 400 });
+  const gl = cv.getContext("webgl", { preserveDrawingBuffer: true });
+  const prog = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec3 p,n;varying vec3 v;void main(){v=n;gl_Position=vec4(p.xy/.86,-p.z*.5,1);}"],
+    [gl.FRAGMENT_SHADER, "precision mediump float;uniform vec3 c;varying vec3 v;void main(){vec3 n=normalize(v);float d=max(dot(n,normalize(vec3(-.4,.6,.7))),0.);gl_FragColor=vec4(c*(.55+.45*d)+pow(d,24.)*.25,1);}"]]) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+  }
+  gl.linkProgram(prog); gl.useProgram(prog); gl.enable(gl.DEPTH_TEST);
+  for (const [name, data] of [["p", pos], ["n", nor]]) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+  albyMesh = { cv, gl, color: gl.getUniformLocation(prog, "c"), count: idx.length };
+}
+function paintAlby() {
+  if (!albyMesh) return;
+  const { cv, gl, color, count } = albyMesh;
+  gl.uniform3fv(color, [1, 3, 5].map(i => parseInt(buddy.body.slice(i, i + 2), 16) / 255));
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+  const out = Object.assign(document.createElement("canvas"), { width: 400, height: 400 }), x = out.getContext("2d");
+  x.drawImage(cv, 0, 0);
+  x.fillStyle = "#101a35"; x.beginPath();
+  x.moveTo(170, 115); x.arcTo(273, 115, 273, 213, 36); x.arcTo(273, 213, 127, 213, 40); x.arcTo(127, 213, 127, 115, 40); x.arcTo(127, 115, 273, 115, 36); x.fill();
+  x.fillStyle = x.strokeStyle = buddy.glow; x.lineWidth = 6; x.lineCap = "round"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "38px sans-serif";
+  for (const cx of [168, 232]) {
+    x.beginPath();
+    if (buddy.eyes === "ronds") {
+      x.ellipse(cx, 154, 13, 17, 0, 0, 7); x.fill();
+      x.fillStyle = "#fff"; x.beginPath(); x.arc(cx + 4, 147, 5, 0, 7); x.fill(); x.fillStyle = buddy.glow;
+    } else if (buddy.eyes === "joyeux") { x.arc(cx, 162, 14, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); }
+    else x.fillText(buddy.eyes === "étoiles" ? "★" : "♥", cx, 155);
+  }
+  x.beginPath();
+  if (buddy.mouth === "sourire") { x.arc(200, 174, 15, .2 * Math.PI, .8 * Math.PI); x.stroke(); }
+  else if (buddy.mouth === "ouvert") { x.arc(200, 179, 13, 0, Math.PI); x.fill(); }
+  else if (buddy.mouth === "chat") { x.arc(191, 181, 9, 0, Math.PI); x.stroke(); x.beginPath(); x.arc(209, 181, 9, 0, Math.PI); x.stroke(); }
+  else { x.arc(200, 185, 7, 0, 7); x.stroke(); }
+  x.fillStyle = "#ff8fb888";
+  for (const cx of [146, 254]) { x.beginPath(); x.ellipse(cx, 181, 11, 6, 0, 0, 7); x.fill(); }
+  albyImg = out.toDataURL();
+  document.documentElement.style.setProperty("--buddy", `url(${albyImg})`);
+  document.querySelectorAll("img.alby3d").forEach(i => i.src = albyImg);
+}
 function drawBuddy() {
-  const root = document.documentElement.style;
-  root.setProperty("--buddy", JSON.stringify(buddy.face)); root.setProperty("--buddy-bg", buddy.col);
-  for (const [id, key, list] of [["p-face", "face", ["🤖", "🦊", "🐼", "🐸", "🐯", "👽", "🦄", "🏒"]], ["p-col", "col", ["#6ad5f2", "#a98bfa", "#f58bb8", "#ffb547", "#63d68b", "#f26d6d"]]])
-    $(id).replaceChildren(...list.map(v => {
-      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", buddy[key] === v); b.setAttribute("aria-label", v);
-      if (key === "face") b.textContent = v; else b.style.background = v;
-      b.onclick = () => { buddy[key] = v; try { localStorage.setItem("alber-perso", JSON.stringify(buddy)); } catch {} drawBuddy(); };
+  paintAlby();
+  const colors = ["#dfe8ff", "#6ad5f2", "#a98bfa", "#f58bb8", "#ffb547", "#63d68b"], glows = ["#6ae8ff", "#ffffff", "#ff8fd0", "#ffe066", "#7dffa0"];
+  for (const [id, key, label, list] of [["p-col", "body", "Couleur", colors], ["p-glow", "glow", "Visage", glows], ["p-eyes", "eyes", "Yeux", ["ronds", "joyeux", "étoiles", "cœurs"]], ["p-mouth", "mouth", "Bouche", ["sourire", "ouvert", "chat", "surpris"]]])
+    $(id).replaceChildren(Object.assign(document.createElement("span"), { textContent: label }), ...list.map(v => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", buddy[key] === v); b.setAttribute("aria-label", label + " " + v);
+      if (v[0] === "#") b.style.background = v; else b.textContent = v;
+      b.onclick = () => { buddy[key] = v; try { localStorage.setItem("alber-alby-look", JSON.stringify(buddy)); } catch {} drawBuddy(); };
       return b;
     }));
 }
 drawBuddy();
+loadAlby().then(paintAlby).catch(e => console.warn("Alby 3D", e));
 $("pbtn").onclick = () => $("pdlg").showModal();
 
 // ---- Tâches quotidiennes (gardées sur cet appareil ; elles tournent quand l’app est ouverte)
@@ -2564,8 +2626,9 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </dialog>
 <dialog id="pdlg" aria-label="Personnaliser Alby">
   <h3>Personnaliser Alby</h3>
-  <div class="tr" id="p-face"></div>
-  <div class="tr" id="p-col"></div>
+  <img class="alby3d" alt="Alby">
+  <div class="tr" id="p-col"></div><div class="tr" id="p-glow"></div>
+  <div class="tr" id="p-eyes"></div><div class="tr" id="p-mouth"></div>
   <form method="dialog"><button>Terminé</button></form>
 </dialog>
 </body>
