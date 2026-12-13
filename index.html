@@ -267,6 +267,13 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
 #voice .vb:disabled{opacity:.45;cursor:default}
 #voice .vb.end{background:var(--accent);color:var(--accent-t);border-color:transparent}
 
+/* Avion en papier */
+#send svg,#plane svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#send svg{width:20px;height:20px;display:block;margin:auto}
+#send.stop::before{content:""}
+#plane{position:fixed;left:0;top:0;width:26px;height:26px;color:var(--accent);pointer-events:none;z-index:999}
+#plane svg{width:26px;height:26px}
+#mname{display:inline-block}
 /* Correctifs d'affichage */
 #auth{max-height:100%;overflow-y:auto}
 .tabs{flex-wrap:wrap;overflow:visible;flex-shrink:0}
@@ -309,7 +316,7 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
     <div id="scroll"><div id="msgs"></div></div>
     <div id="compwrap">
       <div id="tray"></div>
-      <form id="comp"><button id="attach" type="button" aria-label="Joindre un fichier, une photo ou une vidéo">+</button><input id="file" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.toml,.ini,.log,.svg,.tex,.srt,.vtt"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="mic" type="button" aria-label="Dicter un message vocal" title="Dicter un message vocal">🎤</button><button id="vbtn" type="button" aria-label="Conversation vocale" title="Parler à Alber à voix haute (Pro)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button><button id="send" type="submit" aria-label="Envoyer">↑</button></form>
+      <form id="comp"><button id="attach" type="button" aria-label="Joindre un fichier, une photo ou une vidéo">+</button><input id="file" type="file" multiple class="hidden" accept="image/*,video/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.rb,.sh,.sql,.yml,.yaml,.toml,.ini,.log,.svg,.tex,.srt,.vtt"><textarea id="m" rows="1" placeholder="Écris à Alber…" maxlength="6000"></textarea><button id="mic" type="button" aria-label="Dicter un message vocal" title="Dicter un message vocal">🎤</button><button id="vbtn" type="button" aria-label="Conversation vocale" title="Parler à Alber à voix haute (Pro)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button><button id="send" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 15 22l-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></form>
       <p id="fine">Alber peut faire des erreurs. Vérifie les informations importantes. · <button type="button" data-terms>Conditions</button> · <button type="button" data-priv>Confidentialité</button></p>
     </div>
   </main>
@@ -1600,7 +1607,28 @@ micBtn.addEventListener("click", () => {
 });
 $("comp").addEventListener("submit", () => { if (recOn) stopMic(true); });
 
-function setGen(on) { generating = on; sendBtn.classList.toggle("stop", on); sendBtn.textContent = on ? "■" : "↑"; sendBtn.setAttribute("aria-label", on ? "Arrêter la réponse" : "Envoyer"); sendBtn.title = on ? "Arrêter la réponse (Échap)" : ""; sendBtn.disabled = on ? false : !ready; }
+const PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 15 22l-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
+// L’avion part du bouton Envoyer et vole en arc jusqu’au nom « Alber ».
+function flyPlane() {
+  const to = $("mname");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !to.animate) return;
+  const a = sendBtn.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+  const cx = x0 + (x1 - x0) * .15, cy = y1 + (y0 - y1) * .25;   // point qui courbe la trajectoire
+  const frames = Array.from({ length: 31 }, (_, i) => {
+    const t = i / 30, u = 1 - t;
+    const x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+    const deg = Math.atan2(u * (cy - y0) + t * (y1 - cy), u * (cx - x0) + t * (x1 - cx)) * 180 / Math.PI + 45;
+    return { transform: `translate(${x - 13}px,${y - 13}px) rotate(${deg}deg) scale(${1.15 - .5 * t})`, opacity: t > .92 ? (1 - t) / .08 : 1 };
+  });
+  const el = document.createElement("div");
+  el.id = "plane"; el.innerHTML = PLANE; document.body.append(el);
+  el.animate(frames, { duration: 850, easing: "cubic-bezier(.45,.05,.4,1)", fill: "forwards" }).onfinish = () => {
+    el.remove();
+    to.animate([{ transform: "scale(1)" }, { transform: "scale(1.25)", color: "var(--accent)" }, { transform: "scale(1)" }], 350);
+  };
+}
+function setGen(on) { generating = on; sendBtn.classList.toggle("stop", on); sendBtn.innerHTML = on ? "" : PLANE; sendBtn.setAttribute("aria-label", on ? "Arrêter la réponse" : "Envoyer"); sendBtn.title = on ? "Arrêter la réponse (Échap)" : ""; sendBtn.disabled = on ? false : !ready; }
 function stopGen() { stopReq = true; try { engine?.interruptGenerate(); } catch {} abortCtl?.abort(); }
 let stopReq = false;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && generating) stopGen(); });
@@ -1611,7 +1639,7 @@ async function ask() {
   if (pending.some(a => a.busy)) { flash("Lecture du fichier en cours…"); return; }
   if (pending.some(a => a.imgs?.length) && !MODES[loadedMode || modeKey].cloud) { flash("Alber Max et Alber Code ne voient pas les images ni les vidéos : passe à Alber Lite."); return; }
   if (MODES[loadedMode || modeKey].pro && !isPro()) { enforceAccess(); openSettings("Alber Max et Alber Code sont réservés aux abonnés Alber Pro."); return; }
-  box.value = ""; grow();
+  box.value = ""; grow(); flyPlane();
   const atts = pending; pending = []; drawTray();
   const tt = text || atts[0]?.name || "";
   cur.messages.push({ role: "user", content: text, ...(atts.length ? { att: atts } : {}) });
