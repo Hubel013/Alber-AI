@@ -275,12 +275,12 @@ a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--
 #plane svg{width:26px;height:26px}
 #mname{display:inline-block}
 /* Tâches */
-#tbtn,#gbtn,#pbtn{margin:6px 12px;padding:9px;border:1px solid var(--line);border-radius:var(--rbi);color:inherit}
-#tdlg{width:min(420px,92vw);max-height:85vh;margin:auto;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--text)}
+#tbtn,#gbtn,#pbtn,#callbtn{margin:6px 12px;padding:9px;border:1px solid var(--line);border-radius:var(--rbi);color:inherit}
+#tdlg{width:min(420px,92vw);max-height:85vh;margin:auto;padding:18px;border:1px solid var(--line);border-radius:var(--rbc);background:var(--bg);color:var(--text)}
 #tdlg::backdrop{background:#0009}
 #tdlg p{font-size:13px;opacity:.75;margin:8px 0}
-#tdlg textarea,#tdlg input{width:100%;padding:9px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
-#tdlg button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;color:inherit}
+#tdlg textarea,#tdlg input{width:100%;padding:9px;font-size:16px;border:1px solid var(--line);border-radius:var(--rbi);background:transparent;color:inherit}
+#tdlg button{padding:8px 12px;border:1px solid var(--line);border-radius:var(--rbi);color:inherit}
 .tr{display:flex;gap:8px;align-items:center;margin:8px 0}
 .tr span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}
 /* Personnage et points d’écriture façon iMessage */
@@ -289,7 +289,7 @@ img.alby3d{display:block;width:170px;height:150px;object-fit:cover;margin:0 auto
 img.alby3d:not([src^=data]){visibility:hidden}
 .m.a:has(.typ)::after{content:"Alby écrit…";display:block;font-size:12px;color:var(--muted);margin-top:4px}
 .m.a:has(.typ)::before{animation:bob 1.2s ease-in-out infinite}
-.typ{display:inline-flex;gap:5px;padding:13px 15px;border-radius:20px 20px 20px 5px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
+.typ{display:inline-flex;gap:5px;padding:13px 15px;border-radius:var(--rbc) var(--rbc) var(--rbc) 4px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
 .typ i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:typ 1.2s infinite}
 .typ i:nth-child(2){animation-delay:.2s}.typ i:nth-child(3){animation-delay:.4s}
 @keyframes typ{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
@@ -298,13 +298,21 @@ img.alby3d:not([src^=data]){visibility:hidden}
 #pdlg .tr{flex-wrap:wrap}
 #pdlg .tr button{min-width:36px;height:36px;padding:0 8px;font-size:13px}
 #pdlg .tr span{flex:0 0 100%}
-#pdlg button[aria-pressed=true]{outline:3px solid var(--accent)}
 /* Espace Alby */
-#abtn{padding:5px 10px;border:1px solid var(--line);border-radius:99px;color:inherit;white-space:nowrap}
+#abtn{padding:5px 10px;border:1px solid var(--line);border-radius:var(--rbi);color:inherit;white-space:nowrap}
 body.alby #abtn{background:var(--accent);color:var(--accent-t)}
 #atools{display:none;flex-wrap:wrap;justify-content:center}
 body.alby #atools{display:flex}
 #atools button{margin:4px}
+/* Fenêtre Alby, au style de l’application */
+#pdlg{width:min(400px,92vw);max-height:88vh;margin:auto;padding:20px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--rbc);box-shadow:0 20px 60px #0007}
+#pdlg::backdrop{background:#0008;backdrop-filter:blur(4px)}
+#pdlg h3{text-align:center}
+#pdlg .tr span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#pdlg .tr button{border:1px solid var(--line);border-radius:var(--rbi);background:var(--bg);color:var(--text)}
+#p-col button,#p-glow button{width:36px;min-width:36px}
+#pdlg button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);outline:0}
+#pdlg form button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:var(--rbi);background:var(--accent);color:var(--accent-t);font-weight:700}
 /* Correctifs d'affichage */
 #auth{max-height:100%;overflow-y:auto}
 .tabs{flex-wrap:wrap;overflow:visible;flex-shrink:0}
@@ -339,6 +347,7 @@ body.alby #atools{display:flex}
     <div id="list"></div>
     <button id="tbtn" type="button">⏰ Tâches d’Alby</button>
     <button id="gbtn" type="button">📧 Mes courriels</button>
+    <button id="callbtn" type="button">📞 Appeler Alby</button>
     <button id="pbtn" type="button">🙂 Personnaliser Alby</button>
     <div id="plan"></div>
     <div id="me"><span id="who"></span><button id="gear" type="button" aria-label="Réglages"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg>Réglages</button></div>
@@ -1926,6 +1935,7 @@ function drawOrb(t) {
   else vTarget = 0.06 + 0.03 * Math.sin(sec * 1.6);
   vLevel *= 0.93; vSmooth += (vTarget - vSmooth) * 0.12;
   const L = vSmooth * calm, [r, g, b] = vRGB;
+  if (isAlby() && albyMesh) return drawAlbyCall(c, s, sec, L, calm);
   c.clearRect(0, 0, s, s);
   const gr = c.createRadialGradient(cx, cx, 20 * k, cx, cx, 155 * k);
   gr.addColorStop(0, "rgba(" + r + "," + g + "," + b + "," + (0.30 + L * 0.45) + ")"); gr.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)");
@@ -1964,7 +1974,7 @@ function openVoice() {
   if (!ready || generating) { flash(tr("Alber se prépare…")); return; }
   try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); } catch {}   // déverrouille la voix sur iPhone (geste de l’utilisateur)
   voiceOn = true; vTok++; vMiss = 0; vLevel = 0;
-  $("vmodel").textContent = MODES[loadedMode || modeKey].name;
+  $("vmodel").textContent = isAlby() ? "Alby" : MODES[loadedMode || modeKey].name;
   $("vclose").setAttribute("aria-label", tr("Fermer")); vend.textContent = tr("Terminer");
   vcv.setAttribute("aria-label", tr("Conversation vocale")); vov.setAttribute("aria-label", tr("Conversation vocale"));
   vcap.textContent = ""; vSet("idle", ""); vov.classList.remove("hidden"); closeSide();
@@ -2135,7 +2145,8 @@ $("gbtn").onclick = () => {
 
 $("abtn").onclick = () => { if (generating) return; if (isAlby()) newConv(); else openAlby(); };
 const atools = Object.assign(document.createElement("div"), { id: "atools" });
-$("bar").after(atools); atools.append($("tbtn"), $("gbtn"), $("pbtn"));
+$("bar").after(atools); atools.append($("callbtn"), $("tbtn"), $("gbtn"), $("pbtn"));
+$("callbtn").onclick = () => openVoice();
 
 // ---- Alby en 3D (alby.glb) : rendu une fois en image, visage dessiné sur son écran. Choix gardé sur cet appareil.
 const buddy = { body: "#dfe8ff", glow: "#6ae8ff", eyes: "ronds", mouth: "sourire" };
@@ -2174,29 +2185,49 @@ function paintAlby() {
   const { cv, gl, color, count } = albyMesh;
   gl.uniform3fv(color, [1, 3, 5].map(i => parseInt(buddy.body.slice(i, i + 2), 16) / 255));
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
-  const out = Object.assign(document.createElement("canvas"), { width: 400, height: 400 }), x = out.getContext("2d");
-  x.drawImage(cv, 0, 0);
+  const out = Object.assign(document.createElement("canvas"), { width: 400, height: 400 });
+  albyFace(out.getContext("2d"));
+  albyImg = out.toDataURL();
+  document.documentElement.style.setProperty("--buddy", `url(${albyImg})`);
+  document.querySelectorAll("img.alby3d").forEach(i => i.src = albyImg);
+}
+// Corps + visage. talk = ouverture de la bouche (0 à 1), blink = yeux fermés.
+function albyFace(x, talk = 0, blink = false) {
+  x.drawImage(albyMesh.cv, 0, 0);
   x.fillStyle = "#101a35"; x.beginPath();
   x.moveTo(170, 115); x.arcTo(273, 115, 273, 213, 36); x.arcTo(273, 213, 127, 213, 40); x.arcTo(127, 213, 127, 115, 40); x.arcTo(127, 115, 273, 115, 36); x.fill();
   x.fillStyle = x.strokeStyle = buddy.glow; x.lineWidth = 6; x.lineCap = "round"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "38px sans-serif";
   for (const cx of [168, 232]) {
     x.beginPath();
-    if (buddy.eyes === "ronds") {
+    if (blink) { x.moveTo(cx - 12, 155); x.lineTo(cx + 12, 155); x.stroke(); }
+    else if (buddy.eyes === "ronds") {
       x.ellipse(cx, 154, 13, 17, 0, 0, 7); x.fill();
       x.fillStyle = "#fff"; x.beginPath(); x.arc(cx + 4, 147, 5, 0, 7); x.fill(); x.fillStyle = buddy.glow;
     } else if (buddy.eyes === "joyeux") { x.arc(cx, 162, 14, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); }
     else x.fillText(buddy.eyes === "étoiles" ? "★" : "♥", cx, 155);
   }
   x.beginPath();
-  if (buddy.mouth === "sourire") { x.arc(200, 174, 15, .2 * Math.PI, .8 * Math.PI); x.stroke(); }
+  if (talk > .08) { x.ellipse(200, 182, 12, 3 + 12 * talk, 0, 0, 7); x.fill(); }
+  else if (buddy.mouth === "sourire") { x.arc(200, 174, 15, .2 * Math.PI, .8 * Math.PI); x.stroke(); }
   else if (buddy.mouth === "ouvert") { x.arc(200, 179, 13, 0, Math.PI); x.fill(); }
   else if (buddy.mouth === "chat") { x.arc(191, 181, 9, 0, Math.PI); x.stroke(); x.beginPath(); x.arc(209, 181, 9, 0, Math.PI); x.stroke(); }
   else { x.arc(200, 185, 7, 0, 7); x.stroke(); }
   x.fillStyle = "#ff8fb888";
   for (const cx of [146, 254]) { x.beginPath(); x.ellipse(cx, 181, 11, 6, 0, 0, 7); x.fill(); }
-  albyImg = out.toDataURL();
-  document.documentElement.style.setProperty("--buddy", `url(${albyImg})`);
-  document.querySelectorAll("img.alby3d").forEach(i => i.src = albyImg);
+}
+// Alby pendant l’appel : il flotte, cligne, penche la tête en réfléchissant et bouge la bouche en parlant.
+function drawAlbyCall(c, s, sec, L, calm) {
+  const [r, g, b] = vRGB, k = s / 400;
+  c.clearRect(0, 0, s, s);
+  for (let i = 0; i < 3; i++) {
+    c.beginPath(); c.arc(s / 2, s / 2, (125 + i * 24 + L * 45 * (i + 1) / 2) * k, 0, 7);
+    c.strokeStyle = `rgba(${r},${g},${b},${.45 - i * .13})`; c.lineWidth = 3 * k; c.stroke();
+  }
+  const talk = vState === "speaking" ? Math.abs(Math.sin(sec * 11) * Math.sin(sec * 4.3)) * .8 + .15 : 0;
+  const tilt = vState === "thinking" ? .14 : vState === "listening" ? -.05 : Math.sin(sec * 2) * .04;
+  c.save(); c.translate(s / 2, s / 2 + Math.sin(sec * 2.2) * 8 * k * calm); c.rotate(tilt * calm);
+  c.scale(k * (1 + L * .08), k * (1 + L * .08)); c.translate(-200, -200);
+  albyFace(c, talk, sec % 3.5 < .13); c.restore();
 }
 function drawBuddy() {
   paintAlby();
@@ -2204,7 +2235,7 @@ function drawBuddy() {
   for (const [id, key, label, list] of [["p-col", "body", "Couleur", colors], ["p-glow", "glow", "Visage", glows], ["p-eyes", "eyes", "Yeux", ["ronds", "joyeux", "étoiles", "cœurs"]], ["p-mouth", "mouth", "Bouche", ["sourire", "ouvert", "chat", "surpris"]]])
     $(id).replaceChildren(Object.assign(document.createElement("span"), { textContent: label }), ...list.map(v => {
       const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", buddy[key] === v); b.setAttribute("aria-label", label + " " + v);
-      if (v[0] === "#") b.style.background = v; else b.textContent = v;
+      if (v[0] === "#") b.style.setProperty("background", v, "important"); else b.textContent = v;
       b.onclick = () => { buddy[key] = v; try { localStorage.setItem("alber-alby-look", JSON.stringify(buddy)); } catch {} drawBuddy(); };
       return b;
     }));
