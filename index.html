@@ -885,6 +885,8 @@ async function albyActions(text, el) {
     return "";
   });
   if (last?.content?.includes("[COURRIELS]")) return text;   // un courriel ne doit jamais déclencher d’action
+  const forced = !text.includes("```tache") && askedTask(last?.content || "");
+  if (forced) text = forced;
   const blocks = [...text.matchAll(/```(tache|agenda|brouillon)[ \t]*\n([\s\S]*?)```/g)];
   for (const [all, kind, body] of blocks) {
     const field = k => body.match(new RegExp("^" + k + ":[ \\t]*(.*)$", "mi"))?.[1].trim() || "";
@@ -894,7 +896,7 @@ async function albyActions(text, el) {
     if (kind === "tache") {
       const h = field("heure").match(/^([01]?\d|2[0-3]):[0-5]\d/)?.[0] || null;
       const { error } = await sb.from("alby_tasks").insert({ txt: rest.slice(0, 500), run_at: h });
-      out = !error ? `✅ Tâche ajoutée (${h || "surveillance"}) : ${rest}` : error.message.includes("max_") ? "⚠️ Tu as atteint ton nombre maximal de tâches (3, ou 10 avec Pro)." : "⚠️ Je n’ai pas pu ajouter la tâche.";
+      out = !error ? `✅ Tâche ajoutée (${h ? "chaque jour à " + h : "surveillance"}) : ${rest}\nPour une seule fois, supprime-la dans Tâches après.` : error.message.includes("max_") ? "⚠️ Tu as atteint ton nombre maximal de tâches (3, ou 10 avec Pro)." : "⚠️ Je n’ai pas pu ajouter la tâche.";
     } else if (kind === "agenda") {
       const day = v => v.replace(/[-:]/g, "").slice(0, 13) + "00";
       out = link("📅 Ajouter à Google Agenda", "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(field("titre")) + "&dates=" + day(field("debut")) + "/" + day(field("fin") || field("debut")));
@@ -902,6 +904,16 @@ async function albyActions(text, el) {
     text = text.replace(all, () => out);
   }
   return text;
+}
+
+// Demande avec une heure (« à 18 h donne-moi… ») : on crée la tâche même si le modèle a oublié de le faire.
+function askedTask(msg) {
+  const m = msg.match(/(?:^|\s)(?:à|a|vers)\s+(midi|([01]?\d|2[0-3])\s*(?:heures?\b|h\b|h(?=\d)|:)(?:\s*([0-5]\d))?)(\s+(?:du soir|de l[’']après-midi))?/i);
+  if (!m || !/(donne|dis|envoie|rappelle|avertis|préviens|vérifie|cherche|écris|envoyer|rappeler)/i.test(msg)) return null;
+  let h = m[1].toLowerCase() === "midi" ? 12 : +m[2];
+  if (m[4] && h < 12) h += 12;
+  const what = msg.replace(m[0], " ").replace(/\s+/g, " ").trim();
+  return "```tache\nheure: " + String(h).padStart(2, "0") + ":" + (m[3] || "00") + "\n" + what + "\n```";
 }
 
 // ---- Espace Alby : ses conversations sont notées sur cet appareil
