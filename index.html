@@ -2387,6 +2387,26 @@ async function tDraw() {
   }));
 }
 $("tbtn").onclick = () => { tDraw(); $("tdlg").showModal(); };
+// Notifications sur cet appareil (la clé ci-dessous est publique).
+const VAPID_PUBLIC = "BGeWWIc5ebjCV4EZVIWjFXSU1gW5a1_8jDSIQJehWiSjMoMfflpfDhm8SflMm8KrAdwSXGs0ub4V9kbiMDCSaeM";
+$("t-notif").onclick = async () => {
+  const b = $("t-notif");
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !window.Notification) return alert("Notifications non disponibles ici. Sur iPhone, ajoute d’abord Alber à l’écran d’accueil.");
+  try {
+    if (await Notification.requestPermission() !== "granted") return alert("Notifications refusées. Tu peux les permettre dans les réglages du navigateur.");
+    const reg = await navigator.serviceWorker.ready;
+    const key = Uint8Array.from(atob(VAPID_PUBLIC.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    const old = await reg.pushManager.getSubscription();
+    if (old && b.dataset.on) {
+      await sb.from("alby_push").delete().eq("endpoint", old.endpoint); await old.unsubscribe();
+      delete b.dataset.on; b.textContent = "🔔 Activer les notifications"; return;
+    }
+    const sub = (old || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })).toJSON();
+    const { error } = await sb.from("alby_push").insert({ endpoint: sub.endpoint, p256dh: sub.keys.p256dh, auth: sub.keys.auth });
+    if (error && error.code !== "23505") throw error;
+    b.dataset.on = "1"; b.textContent = "🔕 Désactiver les notifications";
+  } catch (e) { alert("Impossible d’activer les notifications (" + (e.code || e.message) + ")."); }
+};
 $("t-add").onclick = async () => {
   const txt = $("t-txt").value.trim(), h = $("t-h").value;
   if (!txt || !user) return;
@@ -2768,6 +2788,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
   <p>Alby fait la tâche chaque jour vers l’heure choisie (heure du Québec), <b>même quand l’application est fermée</b>. Alby t’envoie le résultat par courriel. L’heure est facultative : sans heure, Alby surveille environ toutes les 6 heures et t’écrit s’il y a du nouveau. 3 tâches à la fois (10 avec Pro). Chaque vérification compte comme un message.</p>
   <textarea id="t-txt" rows="3" maxlength="500" placeholder="Ex. : Cherche les résultats de hockey d’hier soir et résume-les."></textarea>
   <div class="tr"><input id="t-h" type="time" aria-label="Heure (facultative)"><button type="button" id="t-add">Ajouter</button></div>
+  <button type="button" id="t-notif">🔔 Activer les notifications</button>
   <div id="t-list"></div>
   <form method="dialog"><button>Fermer</button></form>
 </dialog>
