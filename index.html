@@ -804,7 +804,7 @@ function msgEl(role, content, att, idx, sources) {
   const d = document.createElement("div"); d.className = "m " + (role === "user" ? "u" : "a");
   if (role === "user" && att?.length) { const w = document.createElement("div"); w.className = "atts"; att.forEach(a => w.appendChild(chipEl(a))); d.appendChild(w); }
   const t = document.createElement("div"); t.className = "t";
-  if (role === "user") { t.textContent = content; if (!content) t.classList.add("hidden"); } else t.innerHTML = md(content);
+  if (role === "user") { t.textContent = content; if (!content) t.classList.add("hidden"); } else t.innerHTML = md(closeImg(content));
   d.appendChild(t); if (role !== "user" && content) hydrateImages(d, false);
   if (role !== "user" && sources?.length) d.appendChild(sourcesEl(sources));
   if (role !== "user" && content) addActions(d, content, idx);
@@ -1508,6 +1508,8 @@ const fstore = new Map();
 /* Images créées par Alber : ```image … ``` devient une vraie image (générateur FLUX via la fonction alber-image) */
 const IMG_RE = /```image[ \t]*\n([\s\S]*?)(?:\n```\n?|$)/g;
 const istore = new Map(), pendingImg = new Map();
+// Une fois la réponse finie, on ferme le bloc image même si le modèle l’a mal fermé (sinon il reste « en préparation »).
+const closeImg = s => s.replace(/(```image[ \t]*\n[\s\S]*?)(?:\s*```[ \t]*|\s*$)/g, "$1\n```");
 let autoImg = false;   // vrai seulement pendant l’écriture d’une réponse neuve : on lance alors la création tout de suite
 function imgCard(body, done) {
   let ratio = "1:1", p = body.trim();
@@ -1755,6 +1757,7 @@ async function ask() {
       });
       acc = r.choices[0]?.message?.content || "";
     }
+    acc = closeImg(acc);
     el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     el.style.color = "";
     if (acc.trim()) hydrateImages(el, true);
@@ -2291,10 +2294,10 @@ function tRun(task) {   // bouton ▶ : tout de suite, dans la conversation d’
 }
 async function tDraw() {
   const { data, error } = await sb.from("alby_tasks").select("*").order("run_at");
-  if (error) return $("t-list").replaceChildren("Impossible de lire les tâches.");
+  if (error) return $("t-list").replaceChildren("Impossible de lire les tâches (" + (error.code || error.message) + ").");
   $("t-list").replaceChildren(...data.map(t => {
     const row = document.createElement("div"); row.className = "tr";
-    const label = document.createElement("span"); label.textContent = t.run_at.slice(0, 5) + " · " + t.txt;
+    const label = document.createElement("span"); label.textContent = (t.run_at ? t.run_at.slice(0, 5) : "Surveillance") + " · " + t.txt;
     const btn = (txt, name, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", name); b.onclick = fn; return b; };
     row.append(label,
       btn("▶", "Lancer maintenant", () => { if (tRun(t)) $("tdlg").close(); }),
@@ -2310,8 +2313,8 @@ async function tDraw() {
 $("tbtn").onclick = () => { tDraw(); $("tdlg").showModal(); };
 $("t-add").onclick = async () => {
   const txt = $("t-txt").value.trim(), h = $("t-h").value;
-  if (!txt || !h || !user) return;
-  const { error } = await sb.from("alby_tasks").insert({ txt, run_at: h });
+  if (!txt || !user) return;
+  const { error } = await sb.from("alby_tasks").insert({ txt, run_at: h || null });
   if (error) return alert(error.message.includes("max_3") ? "Maximum de 3 tâches." : "Impossible d’ajouter la tâche.");
   $("t-txt").value = ""; tDraw();
 };
@@ -2686,9 +2689,9 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </script>
 <dialog id="tdlg" aria-label="Tâches d’Alby">
   <h3>⏰ Tâches d’Alby</h3>
-  <p>Alby fait la tâche chaque jour vers l’heure choisie (heure du Québec), <b>même quand l’application est fermée</b>. Alby t’envoie le résultat par courriel. Maximum de 3 tâches. Chaque exécution compte comme un message.</p>
+  <p>Alby fait la tâche chaque jour vers l’heure choisie (heure du Québec), <b>même quand l’application est fermée</b>. Alby t’envoie le résultat par courriel. L’heure est facultative : sans heure, Alby surveille environ toutes les 6 heures et t’écrit s’il y a du nouveau. Maximum de 3 tâches. Chaque vérification compte comme un message.</p>
   <textarea id="t-txt" rows="3" maxlength="500" placeholder="Ex. : Cherche les résultats de hockey d’hier soir et résume-les."></textarea>
-  <div class="tr"><input id="t-h" type="time" value="08:00" aria-label="Heure"><button type="button" id="t-add">Ajouter</button></div>
+  <div class="tr"><input id="t-h" type="time" aria-label="Heure (facultative)"><button type="button" id="t-add">Ajouter</button></div>
   <div id="t-list"></div>
   <form method="dialog"><button>Fermer</button></form>
 </dialog>
