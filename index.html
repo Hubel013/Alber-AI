@@ -326,6 +326,21 @@ body.alby #callbtn{display:grid}
 #bdlg{width:min(320px,90vw);margin:auto;padding:18px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:var(--rbc);text-align:center}
 #bdlg::backdrop{background:#0008}
 #bdlg button{width:100%;margin-top:8px;padding:11px;border:1px solid var(--line);border-radius:var(--rbi);color:inherit}
+/* Alby façon iMessage */
+#ahead{display:none;flex-direction:column;align-items:center;font-size:12px;border-bottom:1px solid var(--line);padding-bottom:4px}
+body.alby #ahead{display:flex}
+#ahead img.alby3d{width:64px;height:56px;margin:0}
+body.alby .m.a:not(.err)::before,body.alby .m.a:has(.typ)::after{display:none}
+body.alby .hello img.alby3d{display:none}
+body.alby .m.u{background:none;padding:0;position:relative;overflow:visible}
+body.alby .m .t{position:relative;width:fit-content;max-width:100%;padding:9px 14px;border-radius:var(--rbc);background:color-mix(in srgb,var(--muted) 18%,transparent)}
+body.alby .m.u .t{margin-left:auto;background:var(--accent);color:var(--accent-t);border-bottom-right-radius:4px}
+body.alby .m.a .t{border-bottom-left-radius:4px}
+body.alby .m .t:has(.typ){background:none;padding:0}
+body.alby .m.u[data-react]{margin-top:16px}
+body.alby .m.u[data-react]::before{content:attr(data-react);position:absolute;top:-18px;right:calc(100% - 40px);z-index:1;background:var(--card);border:1px solid var(--line);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;animation:pop .3s}
+body.alby .m.u:last-of-type::after{content:"Distribué";display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:3px}
+@keyframes pop{from{transform:scale(0)}}
 /* Correctifs d'affichage */
 #auth{max-height:100%;overflow-y:auto}
 .tabs{flex-wrap:wrap;overflow:visible;flex-shrink:0}
@@ -454,13 +469,13 @@ body.alby #callbtn{display:grid}
   <div class="pgrid">
     <section class="pcard"><h3>Gratuit</h3><div class="pprice">0 $</div>
       <div class="plab">Avantages</div>
-      <ul class="pyes"><li>Alber Lite, rapide et en ligne</li><li>Lecture de photos, de vidéos, de PDF, de fichiers Word et Excel</li><li>Création de fichiers à télécharger</li><li>Création d’images (1 image = 1 message)</li><li>Historique et recherche dans tes conversations</li><li>Alby, ton assistant personnalisable, en messages écrits</li><li>Tâches d’Alby chaque jour, même quand l’application est fermée (3 au maximum)</li></ul>
+      <ul class="pyes"><li>Alber Lite, rapide et en ligne</li><li>Lecture de photos, de vidéos, de PDF, de fichiers Word et Excel</li><li>Création de fichiers à télécharger</li><li>Création d’images (1 image = 1 message)</li><li>Historique et recherche dans tes conversations</li><li>Alby, ton assistant personnalisable, en messages écrits</li><li>Tâches d’Alby chaque jour, même quand l’application est fermée (3 à la fois)</li></ul>
       <div class="plab">Désavantages</div>
       <ul class="pno"><li>25 messages par jour seulement, Alby et ses tâches compris</li><li>Pas d’appel vocal avec Alby ni de conversation vocale</li><li>Pas d’Alber Max (le plus puissant)</li><li>Pas d’Alber Code (programmation, jeux et programmes complets)</li></ul>
       <button id="p-free" type="button" class="btn alt">Continuer gratuitement</button></section>
     <section class="pcard pro"><span class="pbadge">Recommandé</span><h3>Alber Pro</h3><div class="pprice">3 $ <small>/ mois</small></div>
       <div class="plab">Avantages</div>
-      <ul class="pyes"><li>Tout ce qui est gratuit</li><li>Alber Max : le modèle le plus puissant</li><li>Alber Code : conçu pour programmer, crée des jeux et des programmes complets</li><li>Appel vocal avec Alby animé et conversation vocale</li><li>500 messages par jour, Alby et ses tâches compris</li><li>Sans renouvellement automatique : tu paies quand tu veux</li></ul>
+      <ul class="pyes"><li>Tout ce qui est gratuit</li><li>Alber Max : le modèle le plus puissant</li><li>Alber Code : conçu pour programmer, crée des jeux et des programmes complets</li><li>Appel vocal avec Alby animé et conversation vocale</li><li>10 tâches d’Alby à la fois</li><li>500 messages par jour, Alby et ses tâches compris</li><li>Sans renouvellement automatique : tu paies quand tu veux</li></ul>
       <button id="p-pro" type="button" class="btn">Passer à Pro : 3 $/mois</button></section>
   </div></div></div>
 
@@ -660,6 +675,7 @@ function tableize(h) {
   return out.reduce((a, x, k) => a + (k && typeof x === "string" && typeof out[k - 1] === "string" ? "\n" : "") + (typeof x === "string" ? x : x.t), "");
 }
 function md(src) {
+  src = src.replace(/^\s*\[reaction:[^\]]*\]?\s*/, "");
   const slots = [];
   src = src.replace(FILE_RE, (all, name, body) => { slots.push(fileCard(name.trim(), body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
   src = src.replace(IMG_RE, (all, body) => { slots.push(imgCard(body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
@@ -845,6 +861,49 @@ function addActions(d, content, idx) {
   }
   addRating(a, idx); d.appendChild(a);
 }
+// ---- Actions d’Alby (discussion écrite ou appel)
+const albyHint = () => `
+Nous sommes le ${new Date().toLocaleString("fr-CA")}. Tu peux agir avec ces blocs, seulement si l’utilisateur le demande :
+\`\`\`tache
+heure: 08:00 (ou « aucune » pour surveiller)
+ce qu’il faut faire
+\`\`\`
+\`\`\`agenda
+titre: …
+debut: 2026-01-31T15:00
+fin: 2026-01-31T16:00
+\`\`\`
+\`\`\`brouillon
+objet: …
+texte du courriel
+\`\`\`
+Parfois seulement (environ un message sur cinq, quand c’est naturel), commence par [reaction:👍] (ou ❤️, 😂, ‼️) pour réagir au message.`;
+async function albyActions(text, el) {
+  const i = cur.messages.length - 1, last = cur.messages[i];
+  text = text.replace(/^\s*\[reaction:\s*([^\]]+)\]\s*/, (_, e) => {
+    if (["👍", "❤️", "😂", "‼️"].includes(e.trim()) && last?.role === "user") { last.reaction = e.trim(); if (el.previousElementSibling) el.previousElementSibling.dataset.react = last.reaction; }
+    return "";
+  });
+  if (last?.content?.includes("[COURRIELS]")) return text;   // un courriel ne doit jamais déclencher d’action
+  const blocks = [...text.matchAll(/```(tache|agenda|brouillon)[ \t]*\n([\s\S]*?)```/g)];
+  for (const [all, kind, body] of blocks) {
+    const field = k => body.match(new RegExp("^" + k + ":[ \\t]*(.*)$", "mi"))?.[1].trim() || "";
+    const rest = body.replace(/^(heure|objet):.*$/gim, "").trim();
+    const link = (label, url) => `[${label}](${url.replace(/\(/g, "%28").replace(/\)/g, "%29")})`;
+    let out;
+    if (kind === "tache") {
+      const h = field("heure").match(/^([01]?\d|2[0-3]):[0-5]\d/)?.[0] || null;
+      const { error } = await sb.from("alby_tasks").insert({ txt: rest.slice(0, 500), run_at: h });
+      out = !error ? `✅ Tâche ajoutée (${h || "surveillance"}) : ${rest}` : error.message.includes("max_") ? "⚠️ Tu as atteint ton nombre maximal de tâches (3, ou 10 avec Pro)." : "⚠️ Je n’ai pas pu ajouter la tâche.";
+    } else if (kind === "agenda") {
+      const day = v => v.replace(/[-:]/g, "").slice(0, 13) + "00";
+      out = link("📅 Ajouter à Google Agenda", "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(field("titre")) + "&dates=" + day(field("debut")) + "/" + day(field("fin") || field("debut")));
+    } else out = link("✉️ Ouvrir le brouillon dans Gmail", "https://mail.google.com/mail/?view=cm&fs=1&su=" + encodeURIComponent(field("objet")) + "&body=" + encodeURIComponent(rest.slice(0, 1500)));
+    text = text.replace(all, () => out);
+  }
+  return text;
+}
+
 // ---- Espace Alby : ses conversations sont notées sur cet appareil
 const albyKey = () => "alber-alby-" + user?.id;
 const albyIds = () => { try { return JSON.parse(localStorage.getItem(albyKey())) || []; } catch { return []; } };
@@ -868,7 +927,7 @@ function renderMsgs() {
     if (isAlby()) h.innerHTML = '<img class="alby3d" alt="Alby" src="' + albyImg + '">' + "<h2>Salut, c’est Alby</h2><p>Écris-moi comme à un ami.</p>";
     msgs.appendChild(h); return;
   }
-  cur.messages.forEach((m, i) => msgs.appendChild(msgEl(m.role, m.content, m.att, i, m.sources)));
+  cur.messages.forEach((m, i) => { const e = msgEl(m.role, m.content, m.att, i, m.sources); if (m.reaction) e.dataset.react = m.reaction; msgs.appendChild(e); });
   $("scroll").scrollTop = $("scroll").scrollHeight;
 }
 function renderAll() { $("ttl").textContent = cur.messages.length ? cur.title : ""; renderMsgs(); renderList(); }
@@ -1745,7 +1804,7 @@ async function ask() {
       const M = MODES[loadedMode || modeKey], WIN = 30;   // fenêtre de mémoire : les 30 derniers messages, plus la demande initiale si elle est plus ancienne
       const oldAsk = cur.messages.length > WIN ? cur.messages.slice(0, cur.messages.length - WIN).find(m => m.role === "user" && m.content) : null;
       const pin = oldAsk ? "\n\n[Demande initiale de cette conversation, plus ancienne que les messages ci-dessous : " + String(oldAsk.content).replace(/\s+/g, " ").slice(0, 1200) + "]" : "";
-      const sys = { role: "system", content: M.system + pin + personaBlock() + memBlock() + voiceHint() + (isAlby() ? "\n\nTu es Alby, l’assistant personnel dans Alber. Réponds comme dans des textos : court, chaleureux, direct." : "") };
+      const sys = { role: "system", content: M.system + pin + personaBlock() + memBlock() + voiceHint() + (isAlby() ? "\n\nTu es Alby, l’assistant personnel dans Alber. Réponds comme dans des textos : court, chaleureux, direct." + albyHint() : "") };
       acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(-WIN), M)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
         msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; }, MODES[loadedMode || modeKey].api,
         l => { srcs = cleanSources([...srcs, ...l.filter(n => !srcs.some(o => o.url === n.url))]); });
@@ -1757,6 +1816,7 @@ async function ask() {
       });
       acc = r.choices[0]?.message?.content || "";
     }
+    if (isAlby() && !stopReq) acc = await albyActions(acc, el);
     acc = closeImg(acc);
     el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     el.style.color = "";
@@ -2190,6 +2250,10 @@ $("comp").before(atools);
 $("bar").append($("callbtn"));
 $("callbtn").onclick = () => openVoice();
 
+// En-tête façon iMessage : le visage animé d’Alby au milieu.
+const ahead = Object.assign(document.createElement("div"), { id: "ahead", innerHTML: '<img class="alby3d" alt=""><span>Alby</span>' });
+$("bar").after(ahead);
+
 // ---- Alby en 3D (alby.glb) : rendu une fois en image, visage dessiné sur son écran. Choix gardé sur cet appareil.
 const buddy = { body: "#dfe8ff", glow: "#6ae8ff", eyes: "ronds", mouth: "sourire" };
 try { Object.assign(buddy, JSON.parse(localStorage.getItem("alber-alby-look"))); } catch {}
@@ -2315,7 +2379,7 @@ $("t-add").onclick = async () => {
   const txt = $("t-txt").value.trim(), h = $("t-h").value;
   if (!txt || !user) return;
   const { error } = await sb.from("alby_tasks").insert({ txt, run_at: h || null });
-  if (error) return alert(error.message.includes("max_3") ? "Maximum de 3 tâches." : "Impossible d’ajouter la tâche.");
+  if (error) return alert(error.message.includes("max_") ? "Maximum atteint : 3 tâches, ou 10 avec Pro." : "Impossible d’ajouter la tâche.");
   $("t-txt").value = ""; tDraw();
 };
 
@@ -2689,7 +2753,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.servi
 </script>
 <dialog id="tdlg" aria-label="Tâches d’Alby">
   <h3>⏰ Tâches d’Alby</h3>
-  <p>Alby fait la tâche chaque jour vers l’heure choisie (heure du Québec), <b>même quand l’application est fermée</b>. Alby t’envoie le résultat par courriel. L’heure est facultative : sans heure, Alby surveille environ toutes les 6 heures et t’écrit s’il y a du nouveau. Maximum de 3 tâches. Chaque vérification compte comme un message.</p>
+  <p>Alby fait la tâche chaque jour vers l’heure choisie (heure du Québec), <b>même quand l’application est fermée</b>. Alby t’envoie le résultat par courriel. L’heure est facultative : sans heure, Alby surveille environ toutes les 6 heures et t’écrit s’il y a du nouveau. 3 tâches à la fois (10 avec Pro). Chaque vérification compte comme un message.</p>
   <textarea id="t-txt" rows="3" maxlength="500" placeholder="Ex. : Cherche les résultats de hockey d’hier soir et résume-les."></textarea>
   <div class="tr"><input id="t-h" type="time" aria-label="Heure (facultative)"><button type="button" id="t-add">Ajouter</button></div>
   <div id="t-list"></div>
