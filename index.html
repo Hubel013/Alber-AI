@@ -247,6 +247,23 @@ button[data-terms],button[data-priv]{background:none;border:0;padding:0;font:inh
 a.fb{display:inline-block;text-decoration:none;color:inherit}a.fb.p{color:var(--accent-t)}
 .m.a .act .rt{margin-left:10px}.m.a .act{display:flex;align-items:center;gap:6px}
 .fb{background:var(--hover);border:1px solid var(--line);border-radius:var(--rb4);padding:6px 10px;font-size:13px}.fb.p{background:var(--accent);color:var(--accent-t);border-color:transparent;font-weight:600}.fb:disabled{opacity:.5}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.sugg button{background:var(--hover);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13.5px;text-align:left;color:inherit}
+.sugg button:hover{border-color:var(--accent)}
+#exp{padding:6px 10px;border-radius:10px;font-size:16px;color:var(--muted)}
+.expm{position:fixed;z-index:120;background:var(--card);border:1px solid var(--line);border-radius:var(--rb);padding:6px;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.expm button{padding:9px 16px;border-radius:8px;text-align:left;font-size:14px}.expm button:hover{background:var(--hover)}
+#pv{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column}
+#pv .pvb{display:flex;gap:8px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:#111;color:#fff;font-size:14px}
+#pv .pvb button{background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:10px;padding:7px 12px;font-size:14px}
+#pv iframe{flex:1;width:100%;border:0;background:#fff}
+#pv .pad{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 18px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+#pv .pad.off{display:none}
+#pv .pad>div{pointer-events:auto;display:grid;gap:8px}
+#pv .dp{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px)}
+#pv .ab{grid-template-columns:repeat(2,64px);grid-template-rows:repeat(2,64px)}
+#pv .pad button{width:100%;height:100%;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,20,20,.45);color:#fff;font-size:22px;backdrop-filter:blur(4px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pv .pad button.on{background:rgba(255,255,255,.6);color:#000}
 .tact{padding:6px 0 0;text-align:right}.tbl td,.tbl th{white-space:normal}.tbl{min-width:max-content}
 .fcard .fview{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;max-height:320px}
 .fcard iframe{display:block;width:100%;height:320px;border:0;border-top:1px solid var(--line);background:#fff}
@@ -383,7 +400,7 @@ body.alby .m.u:last-of-type::after{content:"Distribué";display:block;text-align
   </aside>
   <div id="back"></div>
   <main id="main">
-    <div id="bar"><button id="menu" aria-label="Menu">☰</button><button id="mdl" aria-label="Changer de modèle"><span id="mname">Alber</span> ▾</button><div id="mmenu" class="hidden"></div><button id="abtn" type="button"><span class="aface"></span>Alby</button><div id="ttl"></div><div id="status">Chargement du modèle…</div></div>
+    <div id="bar"><button id="menu" aria-label="Menu">☰</button><button id="mdl" aria-label="Changer de modèle"><span id="mname">Alber</span> ▾</button><div id="mmenu" class="hidden"></div><button id="abtn" type="button"><span class="aface"></span>Alby</button><div id="ttl"></div><button id="exp" type="button" aria-label="Exporter la conversation" title="Exporter la conversation">⤓</button><div id="status">Chargement du modèle…</div></div>
     <div id="pbar" class="hidden"><i></i></div>
     <div id="scroll"><div id="msgs"></div></div>
     <div id="compwrap">
@@ -676,7 +693,10 @@ function tableize(h) {
   }
   return out.reduce((a, x, k) => a + (k && typeof x === "string" && typeof out[k - 1] === "string" ? "\n" : "") + (typeof x === "string" ? x : x.t), "");
 }
+const SUGG_STRIP = /\n*```suivi[^\n]*(?:\n[\s\S]*?)?(?:```|$)/g;
+const parseSugg = s => { const m = /```suivi[^\n]*\n([\s\S]*?)```/.exec(s || ""); return m ? m[1].split("\n").map(x => x.replace(/^[\s\-*•\d.)]+/, "").trim()).filter(x => x && x.length <= 90).slice(0, 3) : []; };
 function md(src) {
+  src = String(src).replace(SUGG_STRIP, "");
   src = src.replace(/^\s*\[reaction:[^\]]*\]?\s*/, "");
   const slots = [];
   src = src.replace(FILE_RE, (all, name, body) => { slots.push(fileCard(name.trim(), body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
@@ -850,7 +870,7 @@ function addRating(a, idx) {
 function addActions(d, content, idx) {
   const a = document.createElement("div"); a.className = "act";
   const b = document.createElement("button"); b.textContent = "Copier";
-  b.onclick = async () => { try { await navigator.clipboard.writeText(content); b.textContent = "Copié"; setTimeout(() => b.textContent = "Copier", 1500); } catch {} };
+  b.onclick = async () => { try { await navigator.clipboard.writeText(content.replace(SUGG_STRIP, "").trim()); b.textContent = "Copié"; setTimeout(() => b.textContent = "Copier", 1500); } catch {} };
   a.appendChild(b);
   if ((loadedMode || modeKey) === "code" && /```(?:file:|html)/.test(content)) {   // code livré : une passe d'amélioration en un clic
     const up = document.createElement("button"); up.textContent = "✨ Améliorer";
@@ -862,6 +882,12 @@ function addActions(d, content, idx) {
     a.appendChild(up);
   }
   addRating(a, idx); d.appendChild(a);
+  const sg = parseSugg(content);   // suites proposées : seulement sous la dernière réponse
+  if (sg.length && idx != null && cur && idx === cur.messages.length - 1) {
+    const w = document.createElement("div"); w.className = "sugg";
+    sg.forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => { if (generating) return; w.remove(); box.value = q; grow(); sendBtn.click(); }; w.appendChild(b); });
+    d.appendChild(w);
+  }
 }
 // ---- Actions d’Alby (discussion écrite ou appel)
 const albyHint = () => `
@@ -1680,7 +1706,7 @@ function fileCard(name, body, done) {
   const ic = ext === "pdf" ? "📕" : ext === "docx" ? "📘" : /^xlsx?$|^csv$/.test(ext) ? "📗" : "📄";
   const sub = done ? fmtSize(new Blob([body]).size) + " · " + (FLABEL[ext] || ext.toUpperCase() || "Fichier") : "Création en cours…";
   return '<div class="fcard" data-fid="' + id + '"><div class="fh"><span class="fi">' + ic + '</span><div class="fn"><b>' + esc(name) + '</b><small>' + sub + '</small></div>' +
-    (done ? '<button type="button" class="fb p" data-fdl>Télécharger</button>' + (/^(html?|svg)$/.test(ext) ? '<button type="button" class="fb" data-fprev>Aperçu</button>' : "") + '<button type="button" class="fb" data-fview>Voir</button>' : "") + '</div></div>';
+    (done ? '<button type="button" class="fb p" data-fdl>Télécharger</button>' + (/^(html?|svg)$/.test(ext) ? '<button type="button" class="fb" data-fprev>Aperçu</button>' + (/^html?$/.test(ext) ? '<button type="button" class="fb" data-ffull>Plein écran</button>' : "") : "") + '<button type="button" class="fb" data-fview>Voir</button>' : "") + '</div></div>';
 }
 const MIME = { txt: "text/plain", md: "text/markdown", csv: "text/csv", json: "application/json", html: "text/html", htm: "text/html", svg: "image/svg+xml", xml: "application/xml" };
 const plain = s => s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)");
@@ -1730,6 +1756,65 @@ async function makeXlsx(src) {
   await loadScript(LIBS.xlsx); const X = window.XLSX, wb = X.read(src.replace(/^\ufeff/, ""), { type: "string" });
   return new Blob([X.write(wb, { bookType: "xlsx", type: "array" })], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
+/* Aperçu plein écran d'un jeu ou d'une page : le code tourne dans un cadre isolé (aucun accès à Alber ni à tes données). Manette tactile facultative : elle envoie des touches du clavier au jeu. */
+const PV_BRIDGE = '<script>addEventListener("message",function(e){var d=e.data;if(!d||typeof d.alberKey!=="string")return;var K={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39," ":32,Enter:13,Escape:27,w:87,a:65,s:83,d:68,z:90,q:81},k=d.alberKey,c=K[k]||0;var t=document.activeElement&&document.activeElement!==document.body?document.activeElement:document;var ev=new KeyboardEvent(d.down?"keydown":"keyup",{key:k,code:k===" "?"Space":(k.length===1?"Key"+k.toUpperCase():k),keyCode:c,which:c,bubbles:true,cancelable:true});try{Object.defineProperty(ev,"keyCode",{get:function(){return c}});Object.defineProperty(ev,"which",{get:function(){return c}})}catch(x){}t.dispatchEvent(ev)});<\/script>';
+// Dans un cadre isolé, localStorage est interdit : un jeu qui sauvegarde son meilleur score planterait. On le remplace par une version en mémoire.
+const PV_SHIM = '<script>try{localStorage.getItem("x")}catch(e){var mk=function(){var s={};return{getItem:function(k){return k in s?s[k]:null},setItem:function(k,v){s[k]=String(v)},removeItem:function(k){delete s[k]},clear:function(){s={}},key:function(i){return Object.keys(s)[i]||null},get length(){return Object.keys(s).length}}};try{Object.defineProperty(window,"localStorage",{value:mk(),configurable:true});Object.defineProperty(window,"sessionStorage",{value:mk(),configurable:true})}catch(x){}}<\/script>';
+const withBridge = html => {
+  let h = String(html);
+  if (/<head[^>]*>/i.test(h)) h = h.replace(/<head[^>]*>/i, m => m + PV_SHIM); else if (/<html[^>]*>/i.test(h)) h = h.replace(/<html[^>]*>/i, m => m + PV_SHIM); else h = PV_SHIM + h;
+  return /<\/body>/i.test(h) ? h.replace(/<\/body>/i, () => PV_BRIDGE + "</body>") : h + PV_BRIDGE;
+};
+function closePreview() { document.getElementById("pv")?.remove(); }
+function openPreview(name, body) {
+  closePreview();
+  const o = document.createElement("div"); o.id = "pv";
+  const bar = document.createElement("div"); bar.className = "pvb";
+  const ttl = document.createElement("span"); ttl.textContent = name; ttl.style.cssText = "flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+  const mkb = (t, fn, label) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-label", label); b.onclick = fn; return b; };
+  const fr = document.createElement("iframe"); fr.setAttribute("sandbox", "allow-scripts allow-pointer-lock"); fr.setAttribute("allow", "autoplay; gamepad; fullscreen");
+  const load = () => { fr.srcdoc = withBridge(body); }; load(); fr.addEventListener("load", () => { try { fr.focus(); } catch {} });
+  const send = (key, down) => fr.contentWindow?.postMessage({ alberKey: key, down }, "*");
+  const key = (label, keys, area) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.style.gridArea = area; b.setAttribute("aria-label", label);
+    b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} b.classList.add("on"); keys.forEach(k => send(k, true)); navigator.vibrate?.(8); });
+    const off = () => { if (!b.classList.contains("on")) return; b.classList.remove("on"); keys.forEach(k => send(k, false)); };
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => b.addEventListener(t, off)); b.addEventListener("contextmenu", e => e.preventDefault());
+    return b;
+  };
+  const pad = document.createElement("div"); pad.className = "pad" + (matchMedia("(pointer: coarse)").matches ? "" : " off");
+  const dp = document.createElement("div"); dp.className = "dp";
+  dp.append(key("▲", ["ArrowUp", "w", "z"], "1/2"), key("◀", ["ArrowLeft", "a", "q"], "2/1"), key("▶", ["ArrowRight", "d"], "2/3"), key("▼", ["ArrowDown", "s"], "3/2"));
+  const ab = document.createElement("div"); ab.className = "ab";
+  ab.append(key("⏸", ["Escape"], "1/2"), key("B", ["Enter"], "2/1"), key("A", [" "], "2/2"));
+  pad.append(dp, ab);
+  bar.append(ttl, mkb("🎮", () => pad.classList.toggle("off"), "Manette"), mkb("↻", load, "Relancer"), mkb("⛶", () => { const d = document, el = o; if (d.fullscreenElement) d.exitFullscreen?.(); else el.requestFullscreen?.().catch(() => {}); }, "Plein écran du navigateur"), mkb("✕ Fermer", () => { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); closePreview(); }, "Fermer"));
+  o.append(bar, fr, pad); document.body.appendChild(o);
+}
+/* Export d'une conversation : Markdown ou PDF */
+function convMarkdown(c) {
+  const out = ["# " + (c.title || "Conversation Alber"), "", "_Exportée depuis Alber le " + new Date().toLocaleString() + "_", ""];
+  for (const m of c.messages) {
+    if (m.role !== "user" && m.role !== "assistant") continue;
+    const t = String(m.content || "").replace(SUGG_STRIP, "").trim(); if (!t && !m.att?.length) continue;
+    out.push("## " + (m.role === "user" ? "Toi" : "Alber"), "", (m.att?.length ? "_Pièces jointes : " + m.att.map(a => a.name).join(", ") + "_\n\n" : "") + t, "");
+  }
+  return out.join("\n");
+}
+$("exp").addEventListener("click", e => {
+  e.stopPropagation();
+  document.querySelectorAll(".expm").forEach(x => x.remove());
+  if (!cur || !cur.messages?.length) return flash("Rien à exporter pour l’instant.");
+  const m = document.createElement("div"); m.className = "expm"; const r = e.currentTarget.getBoundingClientRect();
+  m.style.top = (r.bottom + 6) + "px"; m.style.right = Math.max(8, innerWidth - r.right) + "px";
+  const slug = (cur.title || "conversation").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 40) || "conversation";
+  [["PDF", "pdf"], ["Markdown (.md)", "md"]].forEach(([lab, ext]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = lab;
+    b.onclick = async () => { m.remove(); try { await downloadFile("alber-" + slug + "." + ext, convMarkdown(cur)); } catch (err) { console.error(err); flash("Export impossible : " + (err.message || err)); } };
+    m.appendChild(b);
+  });
+  document.body.appendChild(m); setTimeout(() => document.addEventListener("click", () => m.remove(), { once: true }), 0);
+});
 async function downloadFile(name, body) {
   const ext = extOf(name); let blob;
   if (ext === "pdf") blob = await makePdf(body);
@@ -1747,8 +1832,9 @@ document.addEventListener("click", e => {
 document.addEventListener("click", async e => {
   const tb = e.target.closest("[data-tdl]");
   if (tb) { const f = fstore.get(tb.dataset.tdl); if (!f) return; const old = tb.textContent; tb.disabled = true; tb.textContent = "Création…"; try { await downloadFile(f.name, f.body); } catch (err) { console.error(err); alert("Impossible de créer le fichier : " + (err.message || err)); } tb.disabled = false; tb.textContent = old; return; }
-  const b = e.target.closest("[data-fdl],[data-fview],[data-fprev]"); if (!b) return;
+  const b = e.target.closest("[data-fdl],[data-fview],[data-fprev],[data-ffull]"); if (!b) return;
   const card = b.closest(".fcard"), f = card && fstore.get(card.dataset.fid); if (!f) return;
+  if (b.hasAttribute("data-ffull")) { openPreview(f.name, f.body); return; }
   if (b.hasAttribute("data-fdl")) {
     const old = b.textContent; b.disabled = true; b.textContent = "Création…";
     try { await downloadFile(f.name, f.body); } catch (err) { console.error(err); alert("Impossible de créer le fichier : " + (err.message || err)); }
@@ -1758,7 +1844,7 @@ document.addEventListener("click", async e => {
   card.querySelectorAll(".fview,iframe").forEach(x => x.remove()); card.querySelectorAll("[data-fview]").forEach(x => x.textContent = "Voir"); card.querySelectorAll("[data-fprev]").forEach(x => x.textContent = "Aperçu");
   if (cur2) return;
   if (b.hasAttribute("data-fview")) { const pre = document.createElement("pre"); pre.className = "fview"; pre.textContent = f.body; card.appendChild(pre); b.textContent = "Masquer"; }
-  else { const fr = document.createElement("iframe"); fr.setAttribute("sandbox", ""); fr.srcdoc = f.body; card.appendChild(fr); b.textContent = "Masquer"; }
+  else { const fr = document.createElement("iframe"); fr.setAttribute("sandbox", "allow-scripts allow-pointer-lock"); fr.srcdoc = withBridge(f.body); card.appendChild(fr); b.textContent = "Masquer"; }
 });
 
 /* ---------- Envoi ---------- */
@@ -1815,7 +1901,7 @@ async function ask() {
   if (pending.some(a => a.busy)) { flash("Lecture du fichier en cours…"); return; }
   if (pending.some(a => a.imgs?.length) && !MODES[loadedMode || modeKey].cloud) { flash("Alber Max et Alber Code ne voient pas les images ni les vidéos : passe à Alber Lite."); return; }
   if (MODES[loadedMode || modeKey].pro && !isPro()) { enforceAccess(); openSettings("Alber Max et Alber Code sont réservés aux abonnés Alber Pro."); return; }
-  box.value = ""; grow(); flyPlane();
+  box.value = ""; grow(); flyPlane(); document.querySelectorAll(".sugg").forEach(x => x.remove());
   const atts = pending; pending = []; drawTray();
   const tt = text || atts[0]?.name || "";
   cur.messages.push({ role: "user", content: text, ...(atts.length ? { att: atts } : {}) });
