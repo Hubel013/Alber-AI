@@ -1610,6 +1610,8 @@ const IMG_RE = /```image[ \t]*\n([\s\S]*?)(?:\n```\n?|$)/g;
 const istore = new Map(), pendingImg = new Map();
 // Une fois la réponse finie, on ferme le bloc image même si le modèle l’a mal fermé (sinon il reste « en préparation »).
 const closeImg = s => s.replace(/(```image[ \t]*\n[\s\S]*?)(?:\s*```[ \t]*|\s*$)/g, "$1\n```");
+// Une fois la réponse finie, on ferme aussi les blocs fichier (fermeture collée à la dernière ligne, espaces en trop, ou bloc jamais fermé) : sinon la carte reste sur « Création en cours… ».
+const closeFile = s => s.replace(/(```file:[ \t]*[^\n`]+\n[\s\S]*?)(?:[ \t]*\n[ \t]*```[ \t]*(?=\n|$)|[ \t]*```[ \t]*(?=\n|$)|\s*$)/g, "$1\n```");
 let autoImg = false;   // vrai seulement pendant l’écriture d’une réponse neuve : on lance alors la création tout de suite
 function imgCard(body, done) {
   let ratio = "1:1", p = body.trim();
@@ -1858,7 +1860,7 @@ async function ask() {
       acc = r.choices[0]?.message?.content || "";
     }
     if (isAlby() && !stopReq) acc = await albyActions(acc, el);
-    acc = closeImg(acc);
+    acc = closeFile(closeImg(acc));
     el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     el.style.color = "";
     if (acc.trim()) hydrateImages(el, true);
