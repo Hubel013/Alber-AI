@@ -1895,12 +1895,44 @@ function stopGen() { stopReq = true; try { engine?.interruptGenerate(); } catch 
 let stopReq = false;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && generating) stopGen(); });
 
+/* ---------- Test automatique des jeux (Alber Code) : le jeu est lancé en cachette dans un cadre isolé ; si le navigateur y voit des erreurs, Alber Code les reçoit et corrige ---------- */
+const PV_PROBE = '<script>(function(){var ID="__ID__";function P(m){try{parent.postMessage({alberTest:ID,m:String(m).slice(0,300)},"*")}catch(x){}}addEventListener("error",function(e){P((e.message||"Erreur")+(e.lineno?" (ligne "+e.lineno+")":""))});addEventListener("unhandledrejection",function(e){var r=e.reason;P("Promesse rejetée : "+(r&&r.message||r))});addEventListener("load",function(){setTimeout(function(){try{var bs=[].slice.call(document.querySelectorAll("button,[role=button],a,.btn,div,span"));var b=bs.filter(function(x){return x.children.length<3&&/^[▶► ]*(jouer|play|start|commencer|démarrer|demarrer|rejouer|go)\\b/i.test((x.textContent||"").trim())})[0];if(b)b.click();["Enter"," "].forEach(function(k){document.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true}));document.dispatchEvent(new KeyboardEvent("keyup",{key:k,bubbles:true}))})}catch(x){P(x.message)}},700)})})();<\/script>';
+const withProbe = (html, id) => { const pr = PV_PROBE.replace("__ID__", id); const h = String(html); return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + pr) : /<html[^>]*>/i.test(h) ? h.replace(/<html[^>]*>/i, m => m + pr) : pr + h; };
+const htmlOf = content => { for (const m of String(content).matchAll(FILE_RE)) if (/\.html?$/i.test(m[1].trim())) return { name: m[1].trim(), body: m[2] }; return null; };
+const TEST_IGNORE = /^Script error|ResizeObserver|NotAllowedError|AbortError|play\(\)|AudioContext|user (gesture|interact|activation)|[Ff]ullscreen|[Pp]ermission|vibrate/;
+function autoTest(html) {
+  return new Promise(res => {
+    const id = "t" + Math.random().toString(36).slice(2), errs = [], fr = document.createElement("iframe");
+    fr.setAttribute("sandbox", "allow-scripts"); fr.setAttribute("aria-hidden", "true");
+    fr.style.cssText = "position:fixed;left:-10000px;top:0;width:820px;height:600px;border:0;opacity:0;pointer-events:none";
+    const on = e => {
+      if (e.source !== fr.contentWindow || e.data?.alberTest !== id) return;
+      const m = String(e.data.m || ""); if (TEST_IGNORE.test(m) || errs.includes(m) || errs.length >= 6) return; errs.push(m);
+    };
+    addEventListener("message", on);
+    setTimeout(() => { removeEventListener("message", on); fr.remove(); res(errs); }, 6500);
+    fr.srcdoc = withBridge(withProbe(html, id)); document.body.appendChild(fr);
+  });
+}
+let autoJob = null, autoFixN = 0;
+async function runAutoTest(job) {
+  const f = htmlOf(job.content); if (!f) return;
+  const note = document.createElement("div"); note.className = "stopped"; note.textContent = "🧪 Test automatique du jeu…"; job.el.appendChild(note);
+  const errs = await autoTest(f.body);
+  if (!errs.length) { note.textContent = "🧪 Test automatique : aucune erreur détectée au démarrage."; return; }
+  if (autoFixN >= 2 || generating || cur !== job.conv || !ready) { note.textContent = "🧪 Test automatique : " + errs.length + " erreur(s) détectée(s) (" + errs[0].slice(0, 120) + "). Demande à Alber Code de les corriger."; return; }
+  note.textContent = "🧪 Test automatique : " + errs.length + " erreur(s) détectée(s), correction en cours…";
+  box.value = "🧪 Test automatique : le navigateur a détecté ces erreurs en lançant ton code :\n" + errs.map(e => "- " + e).join("\n") + "\nTrouve la cause réelle, corrige tout et renvoie le FICHIER COMPLET (même nom), sans rien omettre.";
+  grow(); ask();
+}
+
 async function ask() {
   const text = box.value.trim(); if ((!text && !pending.length) || !ready || generating) return;
   if (!pending.length && window.eggCmd?.(text)) return;   // secrets d'Alber : commandes « / » traitées sur place, sans compter de message
   if (pending.some(a => a.busy)) { flash("Lecture du fichier en cours…"); return; }
   if (pending.some(a => a.imgs?.length) && !MODES[loadedMode || modeKey].cloud) { flash("Alber Max et Alber Code ne voient pas les images ni les vidéos : passe à Alber Lite."); return; }
   if (MODES[loadedMode || modeKey].pro && !isPro()) { enforceAccess(); openSettings("Alber Max et Alber Code sont réservés aux abonnés Alber Pro."); return; }
+  if (text.startsWith("🧪")) autoFixN++; else autoFixN = 0;
   box.value = ""; grow(); flyPlane(); document.querySelectorAll(".sugg").forEach(x => x.remove());
   const atts = pending; pending = []; drawTray();
   const tt = text || atts[0]?.name || "";
@@ -1958,6 +1990,7 @@ async function ask() {
     }
     else if (acc.trim()) {
       cur.messages.push({ role: "assistant", content: acc, ...(srcs.length ? { sources: srcs } : {}) }); addActions(el, acc, cur.messages.length - 1); maybeAskTrain();
+      if ((loadedMode || modeKey) === "code" && !isAlby() && !stopReq && htmlOf(acc)) autoJob = { conv: c0, content: acc, el };
       const c = cur; await persist(c); if (cloudNow && !text.startsWith("[COURRIELS]")) memLearn(c0, text);
       if (first && !cloudNow) makeTitle(tt, acc).then(async t => {   // modèle local : titre une fois la réponse finie (le moteur est occupé avant)
         if (!t) return; c.title = t; await persist(c); if (cur === c) $("ttl").textContent = t;
@@ -1972,6 +2005,7 @@ async function ask() {
     if (cur.messages.length) persist(cur); else dropSaved(cur);
   }
   autoImg = false; setGen(false); renderList(); if (!voiceOn) box.focus();
+  const job = autoJob; autoJob = null; if (job && cur === job.conv) runAutoTest(job);   // test du jeu une fois la réponse terminée
 }
 $("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) stopGen(); else ask(); });
 box.addEventListener("keydown", e => {
