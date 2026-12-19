@@ -1085,7 +1085,7 @@ async function getNews(text) {
 /* ---------- Conditions d'utilisation ---------- */
 const CONTACT_EMAIL = "AlberAIservice@hotmail.com";   // courriel de contact (Conditions et Confidentialité)
 const TERMS_HTML = `
-<p class="upd">Dernière mise à jour : 7 décembre 2026</p>
+<p class="upd">Dernière mise à jour : 19 décembre 2026</p>
 <p>Bienvenue sur Alber. En créant un compte ou en utilisant Alber, tu acceptes ces conditions. Si tu n’es pas d’accord, n’utilise pas le service.</p>
 
 <h3>1. Le service</h3>
@@ -1119,7 +1119,7 @@ const TERMS_HTML = `
 <h3>6. Données et confidentialité</h3>
 <ul>
 <li><b>Ce que nous conservons</b> : ton adresse courriel, tes conversations (pour l’historique), ton forfait et le nombre de messages envoyés chaque jour. Tu peux supprimer une conversation avec la croix dans la liste.</li>
-<li><b>Alber Lite, Max et Code</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) ou, s’il est saturé, à un fournisseur de secours (Cerebras ou NVIDIA) pour générer la réponse. Quand tu demandes une image, la description de l’image est envoyée à NVIDIA (modèle FLUX) pour la créer, un titre ou un résumé. Quand Alber fait une recherche web, la requête de recherche (quelques mots tirés de ta question) est envoyée à un moteur de recherche (DuckDuckGo, ou Serper qui interroge Google). Quand il ouvre une page web (par exemple un lien que tu fournis), l’adresse est consultée depuis nos serveurs et le texte de la page est transmis à Groq pour rédiger la réponse.</li>
+<li><b>Alber Lite, Max et Code</b> : les messages de la conversation en cours sont envoyés à notre fournisseur d’IA (Groq) ou, s’il est saturé, à un fournisseur de secours (par exemple Cerebras, NVIDIA, Google, Mistral ou OpenRouter ; la liste complète est dans notre Politique de confidentialité). Dans Alber Code, ta demande et le code produit sont aussi envoyés à un second modèle d’IA pour relire et corriger le code pour générer la réponse. Quand tu demandes une image, la description de l’image est envoyée à NVIDIA (modèle FLUX) pour la créer, un titre ou un résumé. Quand Alber fait une recherche web, la requête de recherche (quelques mots tirés de ta question) est envoyée à un moteur de recherche (DuckDuckGo, ou Serper qui interroge Google). Quand il ouvre une page web (par exemple un lien que tu fournis), l’adresse est consultée depuis nos serveurs et le texte de la page est transmis à Groq pour rédiger la réponse.</li>
 <li><b>Fichiers, photos et vidéos joints</b> : ils sont lus dans ton navigateur. Avec Alber, le texte extrait et les images (pour une vidéo, quelques images extraites) sont envoyés à Groq avec ton message. Nous conservons dans l’historique le texte extrait (jusqu’à 20 000 caractères par fichier) et une vignette; le fichier original, l’image complète et la vidéo ne sont pas conservés. Les fichiers créés par Alber sont générés dans ton navigateur.</li>
 <li><b>Nouvelles et météo</b> : le sujet ou la ville que tu écris est envoyé à ces services pour obtenir les résultats. Si tu l’autorises, ta position approximative est utilisée pour la météo.</li>
 <li>Ne partage pas d’informations sensibles (mots de passe, numéros de carte, renseignements médicaux) dans tes messages.</li>
@@ -1156,7 +1156,7 @@ const TERMS_HTML = `
 <p>Ces conditions sont régies par les lois applicables dans la province canadienne où AlberLabs est établie, sous réserve de tes droits de consommateur.</p>
 ` + (CONTACT_EMAIL ? '<h3>Contact</h3><p>Pour toute question ou demande : <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a></p>' : "");
 const PRIV_HTML = `
-<p class="upd">Dernière mise à jour : 7 décembre 2026</p>
+<p class="upd">Dernière mise à jour : 19 décembre 2026</p>
 <p>Cette politique explique quels renseignements personnels Alber recueille, pourquoi, avec qui ils sont partagés et quels sont tes droits. Elle complète nos <button type="button" data-terms>Conditions d’utilisation</button>.</p>
 
 <h3>1. Qui est responsable</h3>
@@ -1192,6 +1192,9 @@ const PRIV_HTML = `
 <tr><td>Groq</td><td>Génération des réponses (Alber Lite, Max et Code)</td><td>Les messages de la conversation en cours (réponses, titres, résumés)</td></tr>
 <tr><td>Cerebras</td><td>Secours pour les réponses</td><td>Les messages de la conversation en cours</td></tr>
 <tr><td>NVIDIA</td><td>Création d’images ; secours pour les réponses</td><td>La description de l’image demandée ; les messages si le fournisseur principal est saturé</td></tr>
+<tr><td>Autres fournisseurs d’IA, selon ceux que nous activons (Google Gemini, Mistral, OpenRouter, SambaNova, Together, Hyperbolic, Fireworks, DeepSeek, Z.ai, Cohere, Cloudflare, GitHub Models, Novita, Chutes, Pollinations)</td><td>Secours pour les réponses ; relecture du code dans Alber Code</td><td>Les messages de la conversation en cours ; pour la relecture du code, ta demande et le fichier de code produit</td></tr>
+<tr><td>Autres moteurs de recherche (Tavily, Brave, Exa, Jina, Linkup, Firecrawl, SerpApi, Mojeek) et Wikipédia</td><td>Recherche web dans Alber</td><td>La requête de recherche formulée à partir de ta question</td></tr>
+<tr><td>OpenStreetMap (Overpass, Nominatim)</td><td>Lieux à proximité (restaurants, pharmacies…)</td><td>Ta position arrondie à environ 100 m, seulement si tu l’autorises ; elle n’est pas conservée</td></tr>
 <tr><td>Interac / ta banque</td><td>Paiement des abonnements</td><td>Montant, nom de l’expéditeur et message du virement, reçus par courriel</td></tr>
 <tr><td>Google</td><td>Connexion avec Google (facultatif); flux Google Actualités</td><td>Ton compte Google si tu choisis ce mode; le sujet des nouvelles demandées</td></tr>
 <tr><td>DuckDuckGo (ou Serper, résultats Google)</td><td>Recherche web dans Alber Lite</td><td>La requête de recherche formulée à partir de ta question</td></tr>
@@ -1200,6 +1203,7 @@ const PRIV_HTML = `
 <tr><td>Services de relais de flux (rss2json, allorigins)</td><td>Récupération des nouvelles</td><td>L’adresse du flux de nouvelles demandé</td></tr>
 <tr><td>GitHub Pages et réseaux de diffusion</td><td>Hébergement du site et des scripts</td><td>Données techniques de connexion (ex. adresse IP)</td></tr>
 </table></div>
+<p>Certains de ces fournisseurs, surtout sur leurs offres gratuites, peuvent conserver ou utiliser les données reçues selon leur propre politique. La liste exacte des fournisseurs actifs peut changer : nous la tenons à jour sur cette page.</p>
 <p>Chaque fournisseur applique sa propre politique de confidentialité, que nous t’invitons à consulter. Nous pouvons aussi divulguer des renseignements si la loi l’exige.</p>
 
 <h3>5. Où sont-ils traités</h3>
@@ -1378,18 +1382,18 @@ async function geoForMessage(messages) {
   }
   return await getPos();
 }
-async function cloudChat(messages, onText, kind = "chat", onSearch = null, mode = "lite", onSources = null) {
+async function cloudChat(messages, onText, kind = "chat", onSearch = null, mode = "lite", onSources = null, extra = null, onCut = null) {
   const { data } = await sb.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Session expirée, reconnecte-toi.");
   const location = kind === "chat" && mode !== "code" ? await geoForMessage(messages) : null;
-  const ctl = new AbortController(); if (kind === "chat") abortCtl = ctl;
+  const ctl = new AbortController(); if (kind !== "aux") abortCtl = ctl;
   let r;
   try {
     r = await fetch(SUPABASE_URL + "/functions/v1/groq-chat", {
       method: "POST", signal: ctl.signal,
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, apikey: SUPABASE_ANON_KEY },
-      body: JSON.stringify({ messages, kind, mode, ...(location ? { location } : {}) })
+      body: JSON.stringify({ messages, kind, mode, ...(location ? { location } : {}), ...(extra || {}) })
     });
   } catch (e) { if (e.name === "AbortError") return ""; throw e; }   // annulé avant la première réponse : pas une erreur
   if (r.status === 402) { const e = new Error("limite"); e.code = "limit"; throw e; }
@@ -1411,7 +1415,7 @@ async function cloudChat(messages, onText, kind = "chat", onSearch = null, mode 
       const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
       if (!line.startsWith("data:")) continue;
       const d = line.slice(5).trim(); if (d === "[DONE]") continue;
-      try { const j = JSON.parse(d); if (j.alber_status !== undefined) { onSearch?.(j.alber_status); continue; } if (j.alber_sources) { onSources?.(j.alber_sources); continue; } const t = j.choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
+      try { const j = JSON.parse(d); if (j.alber_status !== undefined) { onSearch?.(j.alber_status); continue; } if (j.alber_sources) { onSources?.(j.alber_sources); continue; } if (j.alber_cut) { onCut?.(); continue; } const t = j.choices?.[0]?.delta?.content; if (t) { acc += t; onText(acc); } } catch {}
     }
   } } catch (e) { if (e.name !== "AbortError") throw e; }
   return acc;
@@ -1895,10 +1899,9 @@ function stopGen() { stopReq = true; try { engine?.interruptGenerate(); } catch 
 let stopReq = false;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && generating) stopGen(); });
 
-/* ---------- Test automatique des jeux (Alber Code) : le jeu est lancé en cachette dans un cadre isolé ; si le navigateur y voit des erreurs, Alber Code les reçoit et corrige ---------- */
+/* ---------- Test du jeu : lancé en cachette dans un cadre isolé ---------- */
 const PV_PROBE = '<script>(function(){var ID="__ID__";function P(m){try{parent.postMessage({alberTest:ID,m:String(m).slice(0,300)},"*")}catch(x){}}addEventListener("error",function(e){P((e.message||"Erreur")+(e.lineno?" (ligne "+e.lineno+")":""))});addEventListener("unhandledrejection",function(e){var r=e.reason;P("Promesse rejetée : "+(r&&r.message||r))});addEventListener("load",function(){setTimeout(function(){try{var bs=[].slice.call(document.querySelectorAll("button,[role=button],a,.btn,div,span"));var b=bs.filter(function(x){return x.children.length<3&&/^[▶► ]*(jouer|play|start|commencer|démarrer|demarrer|rejouer|go)\\b/i.test((x.textContent||"").trim())})[0];if(b)b.click();["Enter"," "].forEach(function(k){document.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true}));document.dispatchEvent(new KeyboardEvent("keyup",{key:k,bubbles:true}))})}catch(x){P(x.message)}},700)})})();<\/script>';
 const withProbe = (html, id) => { const pr = PV_PROBE.replace("__ID__", id); const h = String(html); return /<head[^>]*>/i.test(h) ? h.replace(/<head[^>]*>/i, m => m + pr) : /<html[^>]*>/i.test(h) ? h.replace(/<html[^>]*>/i, m => m + pr) : pr + h; };
-const htmlOf = content => { for (const m of String(content).matchAll(FILE_RE)) if (/\.html?$/i.test(m[1].trim())) return { name: m[1].trim(), body: m[2] }; return null; };
 const TEST_IGNORE = /^Script error|ResizeObserver|NotAllowedError|AbortError|play\(\)|AudioContext|user (gesture|interact|activation)|[Ff]ullscreen|[Pp]ermission|vibrate/;
 function autoTest(html) {
   return new Promise(res => {
@@ -1914,16 +1917,85 @@ function autoTest(html) {
     fr.srcdoc = withBridge(withProbe(html, id)); document.body.appendChild(fr);
   });
 }
-let autoJob = null, autoFixN = 0;
-async function runAutoTest(job) {
-  const f = htmlOf(job.content); if (!f) return;
-  const note = document.createElement("div"); note.className = "stopped"; note.textContent = "🧪 Test automatique du jeu…"; job.el.appendChild(note);
-  const errs = await autoTest(f.body);
-  if (!errs.length) { note.textContent = "🧪 Test automatique : aucune erreur détectée au démarrage."; return; }
-  if (autoFixN >= 2 || generating || cur !== job.conv || !ready) { note.textContent = "🧪 Test automatique : " + errs.length + " erreur(s) détectée(s) (" + errs[0].slice(0, 120) + "). Demande à Alber Code de les corriger."; return; }
-  note.textContent = "🧪 Test automatique : " + errs.length + " erreur(s) détectée(s), correction en cours…";
-  box.value = "🧪 Test automatique : le navigateur a détecté ces erreurs en lançant ton code :\n" + errs.map(e => "- " + e).join("\n") + "\nTrouve la cause réelle, corrige tout et renvoie le FICHIER COMPLET (même nom), sans rien omettre.";
-  grow(); ask();
+/* ---------- Alber Code : suite d'un fichier coupé, relecture par un second modèle, correction et test du jeu.
+   Chaque étape est un appel séparé enchaîné par le navigateur : la limite de temps de Supabase (150 s en gratuit) ne les coupe plus. ---------- */
+const CONT_PROMPT = "Continue EXACTEMENT là où tu t’es arrêté : pas d’introduction, rien de répété, reprends au caractère suivant jusqu’à la fin du fichier et de son bloc de code.";
+const blockRe = () => new RegExp(FILE_RE.source, "g");
+const htmlBlock = content => { for (const m of String(content).matchAll(blockRe())) if (/\.html?$/i.test(m[1].trim())) return { name: m[1].trim(), body: m[2], closed: /\n```\n?$/.test(m[0]) }; return null; };
+const openFileBlock = t => { const lo = String(t).lastIndexOf("```file:"); return lo >= 0 && !/\n[ \t]*```/.test(t.slice(lo + 8)); };
+function replaceFile(content, name, body) {   // remet à jour le fichier « name » dans le message
+  let done = false;
+  return content.replace(blockRe(), (all, nm) => { if (done || nm.trim() !== name) return all; done = true; return "```file:" + nm.trim() + "\n" + body.replace(/\s+$/, "") + "\n```" + (/\n```\n$/.test(all) ? "\n" : ""); });
+}
+function codeProblems(code) {   // vérifications sans IA : syntaxe JavaScript, id absents du HTML, fichier coupé ou abrégé
+  const out = [];
+  for (const m of code.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/type\s*=\s*["']?(module|importmap|application\/(ld\+)?json)/i.test(m[1]) || m[2].trim().length < 20) continue;
+    try { new Function(m[2]); } catch (e) { if (e instanceof SyntaxError) { out.push("Erreur de syntaxe JavaScript : " + e.message); break; } }
+  }
+  const ids = new Set([...code.matchAll(/getElementById\(\s*["'`]([^"'`]+)["'`]\s*\)/g)].map(m => m[1]));
+  const miss = [...ids].filter(id => {
+    const e = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp("\\bid\\s*=\\s*[\"']?" + e + "[\"'\\s>]").test(code)) return false;
+    const q = (code.match(new RegExp("[\"'`]" + e + "[\"'`]", "g")) || []).length, c = (code.match(new RegExp("getElementById\\(\\s*[\"'`]" + e + "[\"'`]\\s*\\)", "g")) || []).length;
+    return q <= c;
+  });
+  if (miss.length) out.push("getElementById utilise des id qui n’existent pas dans le HTML : " + miss.slice(0, 8).join(", ") + ".");
+  if (/<html[\s>]/i.test(code) && !/<\/html>\s*$/i.test(code.trim())) out.push("Le fichier semble coupé : il ne se termine pas par </html>.");
+  if (/(reste inchangé|rest of (the )?code|\.\.\.\s*\/\/|\/\/\s*\.\.\.|à compléter|\bTODO\b)/i.test(code)) out.push("Le code contient des morceaux abrégés ou à compléter : tout doit être écrit en entier.");
+  return out;
+}
+const codeStep = (kind, extra, onText) => cloudChat([], onText || (() => {}), kind, null, "code", null, extra);
+const setNote = (el, t) => { let n = el.querySelector(":scope > .cnote"); if (!n) { n = document.createElement("div"); n.className = "stopped cnote"; el.appendChild(n); } n.textContent = t; };
+let codeJob = null;
+async function codeWork(job) {
+  const { conv, msg, el, request } = job;
+  const alive = () => cur === conv && !stopReq;
+  const rerender = () => { el.querySelector(".t").innerHTML = md(msg.content); };
+  setGen(true); stopReq = false;
+  try {
+    // 1) Fichier coupé par la limite de temps du serveur : on demande la suite (même message), jusqu'à 4 fois.
+    for (let n = 1; job.cut && n <= 4 && alive(); n++) {
+      setNote(el, "⏳ Le fichier est long : Alber continue l’écriture… (" + n + ")");
+      const M = MODES[loadedMode || modeKey]; let cut2 = false;
+      const part = await cloudChat([{ role: "system", content: M.system + personaBlock() + memBlock() }, ...apiMsgs(conv.messages.slice(-30), M), { role: "user", content: CONT_PROMPT }],
+        t => { el.querySelector(".t").innerHTML = md(msg.content + t); }, "cont", null, "code", null, null, () => { cut2 = true; });
+      if (!part.trim()) break;
+      msg.content += part; job.cut = cut2; rerender();
+    }
+    if (job.cut) { msg.content += "\n\n(Réponse interrompue : limite de temps du serveur. Écris « continue » pour la suite.)"; rerender(); setNote(el, "⚠️ Le fichier est très long : il n’est pas complet."); await persist(conv); return; }
+    msg.content = closeFile(closeImg(msg.content)); rerender(); await persist(conv);
+    // 2) Relecture + test du jeu, puis correction (2 tours au plus).
+    let f = htmlBlock(msg.content);
+    if (!f || !f.closed) { setNote(el, ""); el.querySelector(".cnote")?.remove(); return; }
+    for (let r = 1; r <= 2 && alive(); r++) {
+      const probs = []; let review = "";
+      if (r === 1) {
+        setNote(el, "🔎 Relecture du code par un second modèle…");
+        try { review = (await codeStep("review", { request, code: f.body, name: f.name })).trim(); } catch (e) { console.warn("relecture", e); }
+        if (!alive()) break;
+      }
+      probs.push(...codeProblems(f.body).map(x => "- " + x));
+      if (review && !/^\W*ok\b/i.test(review)) probs.push(review.slice(0, 3500));
+      setNote(el, "🧪 Test du jeu dans le navigateur…");
+      const errs = await autoTest(f.body);
+      if (!alive()) break;
+      probs.push(...errs.map(x => "- Erreur au lancement du jeu : " + x));
+      if (!probs.length) { setNote(el, "✅ Code relu et testé : aucune erreur détectée."); return; }
+      setNote(el, "🛠️ Alber corrige " + probs.length + " problème(s)… (" + r + "/2)");
+      let out;
+      try { out = await codeStep("fix", { request, code: f.body, name: f.name, problems: probs.join("\n") }, t => setNote(el, "🛠️ Alber réécrit le fichier… (" + t.split("\n").length + " lignes)")); }
+      catch (e) { setNote(el, "⚠️ Correction impossible : " + (e.message || e)); return; }
+      if (!alive()) break;
+      const nf = htmlBlock(out);
+      if (!nf || !nf.closed || nf.body.length < f.body.length * 0.7 || codeProblems(nf.body).length > codeProblems(f.body).length) { setNote(el, "⚠️ La correction n’a pas pu être appliquée : la version d’origine est gardée."); return; }
+      msg.content = replaceFile(msg.content, f.name, nf.body); rerender(); await persist(conv); f = htmlBlock(msg.content);
+    }
+    if (stopReq || cur !== conv) { setNote(el, "Relecture arrêtée."); return; }
+    const last = await autoTest(f.body);
+    setNote(el, last.length ? "⚠️ Il reste des erreurs au lancement (" + last[0].slice(0, 100) + "). Demande à Alber Code de les corriger." : "✅ Code corrigé et testé : aucune erreur détectée au lancement.");
+  } catch (e) { console.warn("code", e); setNote(el, "⚠️ " + (e.message || "Relecture impossible pour le moment.")); }
+  finally { setGen(false); renderList(); }
 }
 
 async function ask() {
@@ -1932,7 +2004,6 @@ async function ask() {
   if (pending.some(a => a.busy)) { flash("Lecture du fichier en cours…"); return; }
   if (pending.some(a => a.imgs?.length) && !MODES[loadedMode || modeKey].cloud) { flash("Alber Max et Alber Code ne voient pas les images ni les vidéos : passe à Alber Lite."); return; }
   if (MODES[loadedMode || modeKey].pro && !isPro()) { enforceAccess(); openSettings("Alber Max et Alber Code sont réservés aux abonnés Alber Pro."); return; }
-  if (text.startsWith("🧪")) autoFixN++; else autoFixN = 0;
   box.value = ""; grow(); flyPlane(); document.querySelectorAll(".sugg").forEach(x => x.remove());
   const atts = pending; pending = []; drawTray();
   const tt = text || atts[0]?.name || "";
@@ -1946,7 +2017,7 @@ async function ask() {
   });
   const el = msgEl("assistant", ""); if (isAlby()) el.querySelector(".t").innerHTML = '<span class="typ" role="status" aria-label="Alby écrit"><i></i><i></i><i></i></span>'; else { el.querySelector(".t").textContent = "Alber réfléchit…"; el.style.color = "var(--muted)"; } msgs.appendChild(el);
   const sc = $("scroll"); sc.scrollTop = sc.scrollHeight;
-  setGen(true); let acc = "", srcs = []; stopReq = false; autoImg = true;
+  setGen(true); let acc = "", srcs = [], cut = false; stopReq = false; autoImg = true;
   try {
     const conn = (loadedMode || modeKey) === "code" || atts.length ? null : matchConnector(text);
     if (conn) {
@@ -1968,7 +2039,7 @@ async function ask() {
       const sys = { role: "system", content: M.system + pin + personaBlock() + memBlock() + voiceHint() + (isAlby() ? "\n\nTu es Alby, l’assistant personnel dans Alber. Réponds comme dans des textos : court, chaleureux, direct." + albyHint() : "") };
       acc = await cloudChat([sys, ...apiMsgs(cur.messages.slice(-WIN), M)], t => { el.style.color = ""; el.querySelector(".t").innerHTML = md(t); sc.scrollTop = sc.scrollHeight; }, "chat",
         msg => { el.style.color = "var(--muted)"; el.querySelector(".t").textContent = msg; }, MODES[loadedMode || modeKey].api,
-        l => { srcs = cleanSources([...srcs, ...l.filter(n => !srcs.some(o => o.url === n.url))]); });
+        l => { srcs = cleanSources([...srcs, ...l.filter(n => !srcs.some(o => o.url === n.url))]); }, null, () => { cut = true; });
     }
     else {
       const r = await engine.chat.completions.create({
@@ -1978,7 +2049,8 @@ async function ask() {
       acc = r.choices[0]?.message?.content || "";
     }
     if (isAlby() && !stopReq) acc = await albyActions(acc, el);
-    acc = closeFile(closeImg(acc));
+    if (cut && openFileBlock(acc)) { /* fichier coupé : laissé ouvert, la suite est demandée automatiquement */ }
+    else { if (cut) { acc += "\n\n(Réponse interrompue : limite de temps du serveur. Écris « continue » pour la suite.)"; cut = false; } acc = closeFile(closeImg(acc)); }
     el.querySelector(".t").innerHTML = md(acc); sc.scrollTop = sc.scrollHeight;
     el.style.color = "";
     if (acc.trim()) hydrateImages(el, true);
@@ -1990,7 +2062,7 @@ async function ask() {
     }
     else if (acc.trim()) {
       cur.messages.push({ role: "assistant", content: acc, ...(srcs.length ? { sources: srcs } : {}) }); addActions(el, acc, cur.messages.length - 1); maybeAskTrain();
-      if ((loadedMode || modeKey) === "code" && !isAlby() && !stopReq && htmlOf(acc)) autoJob = { conv: c0, content: acc, el };
+      if ((loadedMode || modeKey) === "code" && !isAlby() && !stopReq && (cut || htmlBlock(acc))) codeJob = { conv: c0, msg: cur.messages[cur.messages.length - 1], el, request: text, cut };
       const c = cur; await persist(c); if (cloudNow && !text.startsWith("[COURRIELS]")) memLearn(c0, text);
       if (first && !cloudNow) makeTitle(tt, acc).then(async t => {   // modèle local : titre une fois la réponse finie (le moteur est occupé avant)
         if (!t) return; c.title = t; await persist(c); if (cur === c) $("ttl").textContent = t;
@@ -2005,7 +2077,7 @@ async function ask() {
     if (cur.messages.length) persist(cur); else dropSaved(cur);
   }
   autoImg = false; setGen(false); renderList(); if (!voiceOn) box.focus();
-  const job = autoJob; autoJob = null; if (job && cur === job.conv) runAutoTest(job);   // test du jeu une fois la réponse terminée
+  const job = codeJob; codeJob = null; if (job && cur === job.conv) codeWork(job);   // suite, relecture et test du code une fois la réponse terminée
 }
 $("comp").addEventListener("submit", e => { e.preventDefault(); if (generating) stopGen(); else ask(); });
 box.addEventListener("keydown", e => {
