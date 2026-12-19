@@ -5,26 +5,48 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1a2b">
+<script src="alber-theme.js"></script>
 <title>Alber · Admin</title>
 <style>
-:root{--bg:#07111f;--card:#0f1d33;--tx:#e8eefb;--mut:#8fa3c4;--ok:#3ddc97;--bad:#ff6b6b;--warn:#ffc85c;--ac:#6aa8ff;--bd:#1e3052;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:light){:root{--bg:#f4f7fc;--card:#fff;--tx:#0d1b33;--mut:#5a6b86;--ok:#13875a;--bad:#c93030;--warn:#a86b00;--ac:#1f6fe0;--bd:#d6dfee}}
+:root{color-scheme:dark;--bg:#0e1a2b;--side:#0a1422;--text:#e9eff7;--muted:#93a4ba;--line:#24364d;--accent:#79c7e8;--accent-t:#06141f;--card:#13233a;--hover:#1a2d47;--link:#8fd3ee;--ok:#5fd7a4;--bad:#ff8f8f;--warn:#f0c15a;--rb:12px;--display:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f8fb;--side:#edf1f6;--text:#142033;--muted:#58687d;--line:#d5dde8;--accent:#0b6f95;--accent-t:#fff;--card:#fff;--hover:#e3eaf2;--link:#0a5f82;--ok:#13744d;--bad:#b3372a;--warn:#8a5a00}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:0 0 4px}.mut{color:var(--mut);font-size:14px}
-.tabs{display:flex;gap:6px;margin:14px 0}
-.tabs button{flex:1;padding:10px 6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}
-.tabs button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}
-.amt{font-size:22px;font-weight:700}
-input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;margin:6px 0}
-input.d{width:80px}
-button.b{padding:10px 14px;border-radius:10px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--ac);color:#fff}
-button.b.ok{background:var(--ok);color:#04130c}button.b.no{background:transparent;border:1px solid var(--bd);color:var(--tx)}button.b.bad{background:var(--bad);color:#fff}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.bad{color:var(--bad);border-color:var(--bad)}
-.hidden{display:none}#msg{position:sticky;top:8px;z-index:5}.note{padding:10px 12px;border-radius:10px;margin:8px 0;background:var(--card);border:1px solid var(--ac)}.note.err{border-color:var(--bad)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-underline-offset:.18em}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mark{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:5.5;stroke-linecap:round;color:var(--accent)}
+html{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body{font-size:16px;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+.brand{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.brand .mark{width:26px;height:26px}
+h1{font-family:var(--display);font-size:24px;letter-spacing:-.02em;margin:0}
+.mut{color:var(--muted);font-size:14px}
+.tabs{display:flex;margin:20px 0 4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 1 auto;padding:11px 8px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--muted);font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
+.tabs button.on{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
+.card{margin:0;padding:16px 0;border-bottom:1px solid var(--line)}
+a.card:hover{background:var(--hover)}
+#login.card{border-bottom:0}
+.row{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}
+.amt{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+input{width:100%;padding:11px 12px;border-radius:max(0px,calc(var(--rb) - 2px));border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;margin:8px 0}
+input:focus{outline:0;border-color:var(--accent)}
+input.d{width:84px}
+button.b{padding:11px 16px;border-radius:max(0px,calc(var(--rb) - 2px));border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-t)}
+button.b:disabled{opacity:.5;cursor:default}
+button.b.ok{background:var(--ok);color:#04130c}
+button.b.no{background:none;border-color:var(--line);color:var(--text)}
+button.b.bad{background:var(--bad);color:#2a0a0a}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}
+.hidden{display:none}
+#msg{position:sticky;top:8px;z-index:5}
+.note{padding:10px 12px;margin:8px 0;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:max(0px,calc(var(--rb) - 2px))}
+.note.err{border-left-color:var(--bad)}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
@@ -32,7 +54,7 @@ button.b.ok{background:var(--ok);color:#04130c}button.b.no{background:transparen
 </head>
 <body>
 <main>
-  <h1>Alber · Administration</h1>
+  <div class="brand"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3V15.5M24 32.5V45M3 24H15.5M32.5 24H45M30 18l4.6-4.6M18 18l-4.6-4.6M30 30l4.6 4.6M18 30l-4.6 4.6"/></svg><h1>Administration d’Alber</h1></div>
   <div class="mut" id="who">Chargement…</div>
   <div id="msg"></div>
 

@@ -2,25 +2,55 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1a2b">
 <title>Alber : assistant IA en français</title>
 <meta name="description" content="Alber est un assistant IA en français qui écrit, programme, analyse des photos et des fichiers, et crée des images.">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script src="alber-theme.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--card:#0d1b2e;--text:#eaf2fb;--line:#22344d;--accent:#6ad5f2;--on:#062030}
-@media (prefers-color-scheme:light){:root{color-scheme:light;--bg:#f4f8fc;--card:#fff;--text:#0f1b2a;--line:#cfdbe8;--accent:#0b7aa3;--on:#fff}}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:32px 20px}
-h1{font-size:2rem;margin:0 0 8px}
-section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 20px;margin:20px 0}
-a{color:var(--accent)}
-.go{display:inline-block;background:var(--accent);color:var(--on);padding:12px 22px;border-radius:14px;font-weight:700;text-decoration:none}
+:root{color-scheme:dark;--bg:#0e1a2b;--side:#0a1422;--text:#e9eff7;--muted:#93a4ba;--line:#24364d;--accent:#79c7e8;--accent-t:#06141f;--card:#13233a;--hover:#1a2d47;--link:#8fd3ee;--ok:#5fd7a4;--bad:#ff8f8f;--warn:#f0c15a;--rb:12px;--display:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f8fb;--side:#edf1f6;--text:#142033;--muted:#58687d;--line:#d5dde8;--accent:#0b6f95;--accent-t:#fff;--card:#fff;--hover:#e3eaf2;--link:#0a5f82;--ok:#13744d;--bad:#b3372a;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-underline-offset:.18em}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mark{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:5.5;stroke-linecap:round;color:var(--accent)}
+main{max-width:40rem;margin:0 auto;padding:64px 20px 72px}
+.hero{display:flex;align-items:center;gap:16px}
+.hero .mark{width:clamp(48px,13vw,68px);height:clamp(48px,13vw,68px);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+h1{font-family:var(--display);font-size:clamp(52px,15vw,76px);line-height:1;letter-spacing:-.035em;margin:0}
+.lead{font-size:1.25rem;line-height:1.45;max-width:28em;margin:20px 0 28px}
+.go{display:inline-block;background:var(--accent);color:var(--accent-t);padding:13px 22px;border-radius:var(--rb);font-weight:600;text-decoration:none}
+.pick{margin:44px 0 0}
+.pick p{margin:0 0 12px;color:var(--muted);font-size:.95rem}
+#sw{display:flex;flex-wrap:wrap;gap:8px}
+#sw button{width:31px;height:31px;border:0;padding:0;border-radius:50%;background:var(--c);cursor:pointer;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+#sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}
+section{margin-top:56px}
+h2{font-family:var(--display);font-size:1.25rem;letter-spacing:-.01em;margin:0 0 12px}
+ul{list-style:none;margin:0;padding:0}
+li{padding:12px 0;border-top:1px solid var(--line);max-width:36em}
+li:last-child{border-bottom:1px solid var(--line)}
+section p{max-width:38em;margin:0}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:64px;font-size:.95rem}
 </style>
 </head>
 <body>
 <main>
+<div class="hero">
+<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3V15.5M24 32.5V45M3 24H15.5M32.5 24H45M30 18l4.6-4.6M18 18l-4.6-4.6M30 30l4.6 4.6M18 30l-4.6 4.6"/></svg>
 <h1>Alber</h1>
-<p>Un assistant d’intelligence artificielle en français, offert par AlberLabs.</p>
+</div>
+<p class="lead">Un assistant d’intelligence artificielle en français, offert par AlberLabs.</p>
 <a class="go" href="./">Ouvrir Alber</a>
+<div class="pick" role="group" aria-labelledby="pick-l">
+<p id="pick-l">Alber prend la couleur que tu choisis, aussi dans l’application.</p>
+<div id="sw"></div>
+</div>
 <section>
 <h2>Ce que fait Alber</h2>
 <ul>
@@ -33,7 +63,29 @@ a{color:var(--accent)}
 <h2>Courriels Gmail (facultatif)</h2>
 <p>Si tu connectes Gmail et que ton compte y est autorisé, Alber lit <b>en lecture seule</b> l’expéditeur, l’objet et un extrait de jusqu’à 8 courriels non lus, pour les résumer à ta demande. La liste s’affiche avant l’envoi. Si tu l’envoies, elle est transmise aux fournisseurs d’IA et conservée dans ta conversation jusqu’à ce que tu la supprimes. Alber ne peut ni envoyer ni supprimer de courriels.</p>
 </section>
-<p><a href="confidentialite.html">Politique de confidentialité</a> · <a href="conditions.html">Conditions d’utilisation</a></p>
+<footer><a href="confidentialite.html">Politique de confidentialité</a><a href="conditions.html">Conditions d’utilisation</a></footer>
 </main>
+<script>
+(function(){
+var NAMES={ocean:"Océan",rouge:"Rouge",orange:"Orange",jaune:"Jaune",vert:"Vert",indigo:"Indigo",violet:"Violet",rose:"Rose",graphite:"Graphite"};
+var box=document.getElementById("sw"),mark=document.querySelector(".hero .mark"),turn=0;
+function prefs(){try{return JSON.parse(localStorage.getItem("alber_prefs")||"{}")}catch(e){return{}}}
+var cur=prefs().color||"ocean";if(!albThemes.hasOwnProperty(cur))cur="ocean";
+function swatch(id){var T=albThemes[id];return T?"hsl("+T[0]+","+Math.round(85*T[1])+"%,62%)":"#79c7e8"}
+Object.keys(NAMES).forEach(function(id){
+  var b=document.createElement("button");b.type="button";b.style.setProperty("--c",swatch(id));
+  b.setAttribute("aria-label",NAMES[id]);b.title=NAMES[id];b.setAttribute("aria-pressed",String(id===cur));
+  b.onclick=function(){
+    cur=id;
+    var m=document.querySelector('meta[name="theme-color"]'),dark=document.documentElement.dataset.theme==="dark";
+    var bg=albColor(id,dark);if(m)m.content=bg;
+    try{var p=prefs();p.color=id;localStorage.setItem("alber_prefs",JSON.stringify(p))}catch(e){}
+    box.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+    turn+=45;mark.style.transform="rotate("+turn+"deg)";
+  };
+  box.appendChild(b);
+});
+})();
+</script>
 </body>
 </html>

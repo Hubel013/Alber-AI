@@ -7,30 +7,38 @@
 <meta name="robots" content="index,follow">
 <title>Politique de confidentialité — Alber</title>
 <style>
-:root{--bg:#07111f;--text:#edf5ff;--muted:#9aacc1;--line:#263951;--accent:#6bd6f4;--card:#0d1a2b}
+:root{color-scheme:dark;--bg:#0e1a2b;--side:#0a1422;--text:#e9eff7;--muted:#93a4ba;--line:#24364d;--accent:#79c7e8;--accent-t:#06141f;--card:#13233a;--hover:#1a2d47;--link:#8fd3ee;--ok:#5fd7a4;--bad:#ff8f8f;--warn:#f0c15a;--rb:12px;--display:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light;--bg:#f6f8fb;--side:#edf1f6;--text:#142033;--muted:#58687d;--line:#d5dde8;--accent:#0b6f95;--accent-t:#fff;--card:#fff;--hover:#e3eaf2;--link:#0a5f82;--ok:#13744d;--bad:#b3372a;--warn:#8a5a00}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
-a{color:var(--accent)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-size:14px}
-.brand{font-weight:700;letter-spacing:.2em;text-decoration:none;color:var(--text)}
-h1{font-size:26px;margin:0 0 4px}
-h2{font-size:18px;margin:30px 0 8px;color:var(--accent)}
-.upd{color:var(--muted);font-size:13px;margin:0 0 18px}
-ul{padding-left:22px}li{margin:6px 0}
-.tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;display:block;overflow-x:auto}
-.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-.tbl th{background:var(--card)}
-.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:14px}
-@media (prefers-color-scheme:light){:root{--bg:#f4f8fc;--text:#0f1b2a;--muted:#5a6b80;--line:#cfdbe8;--accent:#0b7aa3;--card:#fff}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+a{color:var(--link);text-underline-offset:.18em}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mark{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:5.5;stroke-linecap:round;color:var(--accent)}
+main{max-width:40rem;margin:0 auto;padding:24px 20px 72px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:32px;font-size:14px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:-.01em;text-decoration:none;color:var(--text)}
+.brand .mark{width:22px;height:22px}
+h1{font-family:var(--display);font-size:clamp(28px,7vw,38px);line-height:1.1;letter-spacing:-.025em;margin:0 0 8px}
+h2,h3{font-family:var(--display);font-size:1.2rem;line-height:1.25;margin:36px 0 8px}
+p,ul{margin:8px 0}ul{padding-left:22px}li{margin:6px 0}
+.upd{color:var(--muted);font-size:14px;margin:0 0 20px}
+.tblw{overflow-x:auto;margin:12px 0}
+table,.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl{display:block;overflow-x:auto;margin:10px 0}
+th,td,.tbl th,.tbl td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th,.tbl th{background:var(--card)}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:max(0px,calc(var(--rb) - 2px));padding:12px 14px;color:var(--muted);font-size:14px}
 </style>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="shortcut icon" href="icon-192.png">
+<script src="alber-theme.js"></script>
+<meta name="theme-color" content="#0e1a2b">
 </head>
 <body>
 <main>
-<div class="top"><a class="brand" href="./">ALBER</a><a href="./">← Retour à l’app</a></div>
+<div class="top"><a class="brand" href="./"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3V15.5M24 32.5V45M3 24H15.5M32.5 24H45M30 18l4.6-4.6M18 18l-4.6-4.6M30 30l4.6 4.6M18 30l-4.6 4.6"/></svg>Alber</a><a href="./">← Retour à l’app</a></div>
 <h1>Politique de confidentialité</h1>
 <p class="upd">Dernière mise à jour : 19 décembre 2026</p>
 
