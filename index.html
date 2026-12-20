@@ -378,6 +378,43 @@ body.alby #hello::before{display:none}
 #hello img.alby3d{margin:0 0 8px}
 .bar b{font-family:var(--display)}
 button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Fonctions en plus : organiser, modifier, aperçu, commandes */
+.ci button.x{font-size:18px;line-height:1}
+.ci.pin button.t::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:middle}
+.lab.fxf{display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer}
+.m.u{position:relative}
+.m.u .act{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:2px;opacity:0;transition:opacity .15s}
+.m.u:hover .act,.m.u .act:focus-within{opacity:1}
+@media (hover:none){.m.u .act{opacity:.65}}
+.m.u .act button{display:grid;place-items:center;width:32px;height:32px;color:var(--muted);border-radius:var(--rb4)}
+.m.u .act button:hover{background:var(--hover);color:var(--text)}
+.m.u.editing{width:100%;max-width:100%}
+.m.a .act .fxv{display:inline-flex;align-items:center;gap:2px;margin-right:6px}
+.m.a .act .fxv button{padding:2px 6px;font-size:16px;line-height:1;text-decoration:none!important}
+.fxta{width:100%;margin-top:6px;padding:10px;border-radius:var(--rb);background:var(--bg);color:var(--text);border:1px solid var(--line);font:inherit;resize:vertical}
+.fxta:focus{outline:0;border-color:var(--accent)}
+.fxedit{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.fxedit button{padding:8px 14px;border-radius:var(--rb);font-weight:600}
+.fxedit .fxok{background:var(--accent);color:var(--accent-t)}.fxedit .fxno{border:1px solid var(--line)}
+.cb{margin:8px 0;border:1px solid var(--line);border-radius:var(--rb2);overflow:hidden;background:var(--pre)}
+.cb pre{margin:0;border:0;border-radius:0}
+.cbh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 6px 3px 12px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.cbs{display:flex;gap:2px}.cbh button{padding:5px 8px;border-radius:var(--rb4);color:var(--muted)}.cbh button:hover{background:var(--hover);color:var(--text)}
+#compwrap{position:relative}
+#cmdm{position:absolute;left:14px;right:14px;bottom:calc(100% - 8px);max-width:760px;margin:0 auto;max-height:42vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--rb);padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:30}
+#cmdm button{display:flex;gap:10px;align-items:baseline;width:100%;padding:9px 12px;border-radius:var(--rb2);text-align:left}
+#cmdm button.on,#cmdm button:hover{background:var(--hover)}#cmdm b{font-weight:600;flex:none}
+#cmdm small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#panel{flex:0 0 min(46%,640px);display:flex;flex-direction:column;min-width:0;background:var(--bg);border-left:1px solid var(--line)}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#ph-t{flex:1;font-family:var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phs,.pha{display:flex;gap:2px}.ph button{padding:6px 10px;border-radius:var(--rb4);color:var(--muted);font-size:14px}
+.ph button:hover{background:var(--hover);color:var(--text)}.phs button.on{color:var(--text);background:var(--hover)}
+#pb{flex:1;min-height:0;overflow:auto}#pb iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+#pb pre{margin:0;padding:14px;border:0;border-radius:0;min-height:100%}.pmd{padding:16px;white-space:pre-wrap}
+@media (max-width:999px){#panel{position:fixed;inset:0;z-index:80;flex:none;border:0;padding-top:env(safe-area-inset-top)}}
+.fxtpl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.fxtpl button{color:var(--muted);padding:4px 8px}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -465,6 +502,10 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px sol
     <div class="seg" id="seg-persona" data-key="persona"><button data-v="none">Neutre</button><button data-v="friendly">Amical</button><button data-v="pro">Pro</button><button data-v="funny">Drôle</button><button data-v="teacher">Pédagogue</button><button data-v="short">Concis</button></div>
     <textarea id="s-persona" rows="3" maxlength="500" placeholder="Ex. : Tutoie-moi, appelle-moi Max, donne des exemples de hockey…" aria-label="Consignes personnelles" style="margin-top:8px;width:100%;resize:vertical;padding:10px;border-radius:var(--rb);background:var(--bg);color:inherit;border:1px solid var(--line);font:inherit;font-size:14px;line-height:1.4"></textarea>
     <span class="hint">Choisis un style et/ou écris tes propres consignes : elles sont ajoutées aux instructions d’Alber dans toutes tes conversations, sur cet appareil. Elles ne changent pas ses règles de sécurité.</span>
+    <h4>Modèles de consignes</h4>
+    <div id="tpl-list"></div>
+    <div class="acts"><button id="tpl-add" type="button" class="btn alt">Ajouter un modèle</button></div>
+    <span class="hint">Tape « / » dans la zone de message pour utiliser les modèles et les commandes d’Alber.</span>
     <h4>Mémoire d’Alber</h4>
     <label class="kv" style="cursor:pointer;gap:12px"><span>Se souvenir de nos conversations</span><input id="s-mem" type="checkbox" style="width:22px;height:22px;padding:0;flex:none"></label>
 <label class="kv" style="cursor:pointer;gap:12px"><span>Utiliser ma position (restaurants et lieux à proximité)</span><input id="s-geo" type="checkbox" style="width:22px;height:22px;padding:0;flex:none"></label>
@@ -714,7 +755,7 @@ function md(src) {
   src = src.replace(FILE_RE, (all, name, body) => { slots.push(fileCard(name.trim(), body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
   src = src.replace(IMG_RE, (all, body) => { slots.push(imgCard(body, /\n```\n?$/.test(all))); return "\uE000" + (slots.length - 1) + "\uE001"; });
   return src.split("```").map((p, i) => {
-    if (i % 2) { const nl = p.indexOf("\n"); return "<pre><code>" + esc((nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, "")) + "</code></pre>"; }
+    if (i % 2) { const nl = p.indexOf("\n"); return fxCode(nl >= 0 ? p.slice(0, nl) : "", (nl >= 0 ? p.slice(nl + 1) : p).replace(/\n$/, "")); }
     let h = tableize(esc(i ? p.replace(/^\n/, "") : p));
     return h.replace(/`([^`\n]+)`/g, "<code>$1</code>")
             .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
@@ -2010,7 +2051,7 @@ async function codeWork(job) {
   finally { setGen(false); renderList(); }
 }
 
-async function ask() {
+async function ask(opts) {
   const text = box.value.trim(); if ((!text && !pending.length) || !ready || generating) return;
   if (!pending.length && window.eggCmd?.(text)) return;   // secrets d'Alber : commandes « / » traitées sur place, sans compter de message
   if (pending.some(a => a.busy)) { flash("Lecture du fichier en cours…"); return; }
@@ -2019,10 +2060,11 @@ async function ask() {
   box.value = ""; grow(); flyPlane(); document.querySelectorAll(".sugg").forEach(x => x.remove());
   const atts = pending; pending = []; drawTray();
   const tt = text || atts[0]?.name || "";
+  if (opts?.cut != null) { cur.messages.splice(opts.cut); cur.keepTitle = true; }   // modifier un message ou régénérer : on repart de ce message
   cur.messages.push({ role: "user", content: text, ...(atts.length ? { att: atts } : {}) });
-  if (cur.messages.length === 1) cur.title = isAlby() ? "Alby" : tt.length > 48 ? tt.slice(0, 48) + "…" : tt;
+  if (cur.messages.length === 1 && !cur.keepTitle) cur.title = isAlby() ? "Alby" : tt.length > 48 ? tt.slice(0, 48) + "…" : tt;
   $("ttl").textContent = cur.title; renderMsgs();
-  const c0 = cur, first = cur.messages.length === 1, cloudNow = !!MODES[loadedMode || modeKey].cloud;
+  const c0 = cur, first = cur.messages.length === 1 && !cur.keepTitle, cloudNow = !!MODES[loadedMode || modeKey].cloud;
   persist(c0);   // sauvegardée dès l'envoi : elle apparaît tout de suite dans la liste
   if (first && cloudNow && !isAlby()) makeTitle(tt, "").then(async t => {   // titre généré tout de suite (en parallèle de la réponse)
     if (!t) return; c0.title = t; if (cur === c0) $("ttl").textContent = t; await persist(c0);
@@ -3039,6 +3081,328 @@ sb.auth.onAuthStateChange((event, session) => {
   };
   $("app").appendChild(b);
 })();
+
+/* ---------- Fonctions en plus : organiser, modifier / régénérer, aperçu du code, commandes « / » et modèles ---------- */
+const fxGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const fxPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+Object.assign(I18N, {
+  "Épinglées": { en: "Pinned", es: "Fijadas" }, "Résultats": { en: "Results", es: "Resultados" }, "Récentes": { en: "Recent", es: "Recientes" },
+  "Options": { en: "Options", es: "Opciones" }, "Épingler": { en: "Pin", es: "Fijar" }, "Détacher": { en: "Unpin", es: "Desfijar" },
+  "Renommer": { en: "Rename", es: "Renombrar" }, "Ranger dans": { en: "Move to", es: "Mover a" }, "Nouveau dossier…": { en: "New folder…", es: "Nueva carpeta…" },
+  "Retirer du dossier": { en: "Remove from folder", es: "Quitar de la carpeta" }, "Partager": { en: "Share", es: "Compartir" },
+  "Exporter (Markdown)": { en: "Export (Markdown)", es: "Exportar (Markdown)" }, "Supprimer": { en: "Delete", es: "Eliminar" },
+  "Nouveau nom de la conversation": { en: "New conversation name", es: "Nuevo nombre de la conversación" }, "Nom du dossier": { en: "Folder name", es: "Nombre de la carpeta" },
+  "Conversation copiée.": { en: "Conversation copied.", es: "Conversación copiada." }, "Impossible de copier.": { en: "Couldn’t copy.", es: "No se pudo copiar." },
+  "Rien à partager pour l’instant.": { en: "Nothing to share yet.", es: "Nada que compartir todavía." },
+  "Envoie d’abord un message : la conversation n’est pas encore enregistrée.": { en: "Send a message first: the conversation isn’t saved yet.", es: "Envía primero un mensaje: la conversación aún no está guardada." },
+  "Impossible de renommer la conversation.": { en: "Couldn’t rename the conversation.", es: "No se pudo renombrar la conversación." },
+  "Modifier": { en: "Edit", es: "Editar" }, "Régénérer": { en: "Regenerate", es: "Regenerar" }, "Envoyer": { en: "Send", es: "Enviar" }, "Annuler": { en: "Cancel", es: "Cancelar" },
+  "Version précédente": { en: "Previous version", es: "Versión anterior" }, "Version suivante": { en: "Next version", es: "Versión siguiente" },
+  "Le message n’a pas pu être renvoyé : l’ancienne version est conservée.": { en: "The message couldn’t be resent: the previous version was kept.", es: "No se pudo reenviar el mensaje: se conservó la versión anterior." },
+  "Aperçu": { en: "Preview", es: "Vista previa" }, "Code": { en: "Code", es: "Código" }, "Copier": { en: "Copy", es: "Copiar" }, "Copié": { en: "Copied", es: "Copiado" },
+  "Télécharger": { en: "Download", es: "Descargar" }, "Fermer": { en: "Close", es: "Cerrar" },
+  "Modèles de consignes": { en: "Prompt templates", es: "Plantillas de instrucciones" }, "Ajouter un modèle": { en: "Add a template", es: "Añadir una plantilla" },
+  "Tape « / » dans la zone de message pour utiliser les modèles et les commandes d’Alber.": { en: "Type “/” in the message box to use templates and Alber’s commands.", es: "Escribe «/» en el cuadro de mensaje para usar las plantillas y los comandos de Alber." },
+  "Nom du modèle (un mot)": { en: "Template name (one word)", es: "Nombre de la plantilla (una palabra)" }, "Texte du modèle": { en: "Template text", es: "Texto de la plantilla" },
+  "Il faut un nom et un texte.": { en: "A name and a text are needed.", es: "Hacen falta un nombre y un texto." }, "Modèle enregistré : tape /": { en: "Template saved: type /", es: "Plantilla guardada: escribe /" },
+  "Aucun modèle perso pour l’instant.": { en: "No custom templates yet.", es: "Aún no hay plantillas propias." },
+  "Résumer un texte": { en: "Summarize a text", es: "Resumir un texto" }, "Traduire un texte": { en: "Translate a text", es: "Traducir un texto" }, "Corriger l’orthographe": { en: "Fix spelling", es: "Corregir la ortografía" },
+  "Reformuler plus clairement": { en: "Rewrite more clearly", es: "Reformular con más claridad" }, "Expliquer simplement": { en: "Explain simply", es: "Explicar con sencillez" }, "Rédiger un courriel": { en: "Write an email", es: "Redactar un correo" },
+  "Faire un plan": { en: "Make a plan", es: "Hacer un plan" }, "Trouver des idées": { en: "Find ideas", es: "Buscar ideas" }, "Me poser un quiz": { en: "Quiz me", es: "Hacerme un cuestionario" }, "Trouver un bug": { en: "Find a bug", es: "Encontrar un error" },
+  "Nouvelle conversation": { en: "New conversation", es: "Nueva conversación" }, "Renommer la conversation": { en: "Rename the conversation", es: "Renombrar la conversación" }, "Épingler ou détacher": { en: "Pin or unpin", es: "Fijar o desfijar" },
+  "Ranger dans un dossier": { en: "Move to a folder", es: "Mover a una carpeta" }, "Exporter en Markdown": { en: "Export as Markdown", es: "Exportar como Markdown" }, "Régénérer la dernière réponse": { en: "Regenerate the last answer", es: "Regenerar la última respuesta" },
+  "Créer un modèle de consigne": { en: "Create a prompt template", es: "Crear una plantilla" }, "Voir les commandes": { en: "Show commands", es: "Ver los comandos" },
+  "Modèle perso": { en: "My template", es: "Plantilla propia" }
+});
+
+/* Organiser : épingler, dossiers (gardés sur cet appareil), renommer, partager, exporter */
+const fxOrg = { pins: [], folder: {}, closed: {}, ...fxGet("alber_org", {}) };
+const fxSaveOrg = () => fxPut("alber_org", fxOrg);
+const fxSlug = t => String(t || "conversation").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 40) || "conversation";
+const fxSaved = () => !!cur && convs.some(c => c.id === cur.id);
+async function fxLoad(c) {
+  if (cur && cur.id === c.id) return cur;
+  const { data } = await sb.from("conversations").select("id,title,messages").eq("id", c.id).maybeSingle();
+  return data ? { id: data.id, title: data.title, messages: data.messages || [] } : null;
+}
+function fxPin(c) { const i = fxOrg.pins.indexOf(c.id); if (i >= 0) fxOrg.pins.splice(i, 1); else fxOrg.pins.unshift(c.id); fxSaveOrg(); renderList(); }
+async function fxRename(c, name) {
+  if (!c) return;
+  const known = convs.find(x => x.id === c.id);
+  if (!known) return flash(tr("Envoie d’abord un message : la conversation n’est pas encore enregistrée."));
+  let n = name; if (n == null || n === "") n = prompt(tr("Nouveau nom de la conversation"), known.title);
+  n = String(n || "").replace(/\s+/g, " ").trim().slice(0, 80); if (!n || n === known.title) return;
+  const { error } = await sb.from("conversations").update({ title: n }).eq("id", c.id);
+  if (error) { console.error(error); return flash(tr("Impossible de renommer la conversation.")); }
+  known.title = n; if (cur && cur.id === c.id) { cur.title = n; $("ttl").textContent = n; } renderList();
+}
+function fxMove(c, name) {
+  if (!c) return;
+  let n = name; if (n === undefined) n = prompt(tr("Nom du dossier"), fxOrg.folder[c.id] || "");
+  if (n == null) return; n = String(n).replace(/\s+/g, " ").trim().slice(0, 30);
+  if (n) fxOrg.folder[c.id] = n; else delete fxOrg.folder[c.id];
+  fxSaveOrg(); renderList();
+}
+async function fxShare(c) {
+  const full = await fxLoad(c); if (!full || !full.messages.length) return flash(tr("Rien à partager pour l’instant."));
+  const text = convMarkdown(full);
+  try { if (navigator.share) { await navigator.share({ title: full.title, text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); flash(tr("Conversation copiée.")); } catch { flash(tr("Impossible de copier.")); }
+}
+async function fxExport(c) {
+  const full = await fxLoad(c); if (!full || !full.messages.length) return flash("Rien à exporter pour l’instant.");
+  try { await downloadFile("alber-" + fxSlug(full.title) + ".md", convMarkdown(full)); } catch (e) { console.error(e); flash("Export impossible : " + (e.message || e)); }
+}
+function fxMenu(c, anchor) {
+  document.querySelectorAll(".expm").forEach(x => x.remove());
+  const m = document.createElement("div"); m.className = "expm"; const r = anchor.getBoundingClientRect();
+  m.style.top = Math.min(r.bottom + 4, innerHeight - 60) + "px"; m.style.left = Math.max(8, Math.min(r.left - 150, innerWidth - 250)) + "px"; m.style.right = "auto"; m.style.maxHeight = "70vh"; m.style.overflowY = "auto";
+  const add = (label, fn, danger) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (danger) b.style.color = "var(--err)"; b.onclick = e => { e.stopPropagation(); m.remove(); fn(); }; m.appendChild(b); };
+  add(tr(fxOrg.pins.includes(c.id) ? "Détacher" : "Épingler"), () => fxPin(c));
+  add(tr("Renommer"), () => fxRename(c));
+  [...new Set(Object.values(fxOrg.folder))].sort().filter(f => f !== fxOrg.folder[c.id]).slice(0, 6).forEach(f => add(tr("Ranger dans") + " « " + f + " »", () => fxMove(c, f)));
+  add(tr("Nouveau dossier…"), () => fxMove(c));
+  if (fxOrg.folder[c.id]) add(tr("Retirer du dossier"), () => fxMove(c, ""));
+  add(tr("Partager"), () => fxShare(c));
+  add(tr("Exporter (Markdown)"), () => fxExport(c));
+  add(tr("Supprimer"), () => { if (confirm("Supprimer cette conversation ?")) removeConv(c.id); }, true);
+  document.body.appendChild(m);
+  setTimeout(() => document.addEventListener("click", () => m.remove(), { once: true }), 0);
+}
+function fxRow(c) {
+  const row = document.createElement("div"); row.className = "ci" + (cur && cur.id === c.id ? " on" : "") + (fxOrg.pins.includes(c.id) ? " pin" : "");
+  const t = document.createElement("button"); t.className = "t"; t.textContent = c.title; t.onclick = () => openConv(c.id);
+  const x = document.createElement("button"); x.className = "x"; x.textContent = "⋯"; x.setAttribute("aria-label", tr("Options")); x.title = tr("Options");
+  x.onclick = e => { e.stopPropagation(); fxMenu(c, x); };
+  row.append(t, x); return row;
+}
+renderList = function () {
+  const list = $("list"); list.replaceChildren();
+  const nq = norm(query.trim());
+  let items = convs.filter(c => !isAlbyConv(c));
+  if (nq) items = items.filter(c => norm(c.title).includes(nq) || (searchHits && searchHits.has(c.id)));
+  const lab = txt => { const l = document.createElement("div"); l.className = "lab"; l.textContent = txt; list.appendChild(l); };
+  if (!items.length) { if (nq) { lab(tr("Résultats")); const n = document.createElement("div"); n.className = "none"; n.textContent = "Aucune conversation trouvée."; list.appendChild(n); } return; }
+  if (nq) { lab(tr("Résultats")); items.forEach(c => list.appendChild(fxRow(c))); return; }
+  const pinned = items.filter(c => fxOrg.pins.includes(c.id)), rest = items.filter(c => !fxOrg.pins.includes(c.id)), byF = {};
+  rest.forEach(c => { const f = fxOrg.folder[c.id]; if (f) (byF[f] = byF[f] || []).push(c); });
+  if (pinned.length) { lab(tr("Épinglées")); pinned.forEach(c => list.appendChild(fxRow(c))); }
+  Object.keys(byF).sort((a, b) => a.localeCompare(b)).forEach(f => {
+    const closed = !!fxOrg.closed[f], h = document.createElement("button"); h.type = "button"; h.className = "lab fxf";
+    h.textContent = (closed ? "▸ " : "▾ ") + f + " (" + byF[f].length + ")"; h.setAttribute("aria-expanded", String(!closed));
+    h.onclick = () => { fxOrg.closed[f] = !closed; fxSaveOrg(); renderList(); }; list.appendChild(h);
+    if (!closed) byF[f].forEach(c => list.appendChild(fxRow(c)));
+  });
+  const loose = rest.filter(c => !fxOrg.folder[c.id]);
+  if (loose.length) { lab(tr("Récentes")); loose.forEach(c => list.appendChild(fxRow(c))); }
+};
+{ const _rc = removeConv; removeConv = async function (id) { await _rc(id); if (!convs.some(c => c.id === id)) { fxOrg.pins = fxOrg.pins.filter(x => x !== id); delete fxOrg.folder[id]; fxSaveOrg(); } }; }
+
+/* Modifier un message, régénérer une réponse, passer d'une version à l'autre */
+async function fxSend(idx, text, atts, prev) {
+  if (generating || !ready) return;
+  const backup = cur.messages.slice(idx), first = backup[0];
+  box.value = text; grow(); pending = (atts || []).slice(); drawTray();
+  await ask({ cut: idx });
+  if (cur.messages[idx] === first) { if (box.value === text) { box.value = ""; grow(); } pending = []; drawTray(); return; }   // refusé avant l'envoi : rien n'a bougé
+  const ok = cur.messages.length > idx + 1 && cur.messages[idx]?.role === "user" && cur.messages[idx + 1]?.role === "assistant";
+  if (!ok) { cur.messages.splice(idx); cur.messages.push(...backup); await persist(cur); renderMsgs(); flash(tr("Le message n’a pas pu être renvoyé : l’ancienne version est conservée.")); return; }
+  if (prev) {
+    const m = cur.messages[idx + 1];
+    m.versions = [...prev.versions, m.content]; m.vsrc = [...prev.vsrc, m.sources || null]; m.v = m.versions.length - 1;
+    await persist(cur); const sc = $("scroll"), y = sc.scrollTop; renderMsgs(); sc.scrollTop = y;
+  }
+}
+async function fxRegen() {
+  if (generating || !ready || !cur) return;
+  const n = cur.messages.length, a = cur.messages[n - 1], u = cur.messages[n - 2];
+  if (!a || a.role !== "assistant" || !u || u.role !== "user") return;
+  const prev = a.versions ? { versions: a.versions.slice(), vsrc: (a.vsrc || []).slice() } : { versions: [a.content], vsrc: [a.sources || null] };
+  await fxSend(n - 2, u.content || "", u.att, prev);
+}
+async function fxVersion(idx, dir) {
+  if (generating) return; const m = cur.messages[idx]; if (!m?.versions) return;
+  m.v = (m.v + dir + m.versions.length) % m.versions.length; m.content = m.versions[m.v];
+  if (m.vsrc?.[m.v]) m.sources = m.vsrc[m.v]; else delete m.sources;
+  const sc = $("scroll"), y = sc.scrollTop; renderMsgs(); sc.scrollTop = y; persist(cur);
+}
+function fxEdit(d, idx) {
+  if (generating) return;
+  const m = cur.messages[idx]; if (!m) return;
+  const t = d.querySelector(".t"), act = d.querySelector(".act");
+  const ta = document.createElement("textarea"); ta.className = "fxta"; ta.value = m.content || ""; ta.rows = Math.min(8, Math.max(2, (m.content || "").split("\n").length));
+  const bar = document.createElement("div"); bar.className = "fxedit";
+  const mk = (txt, cls) => { const b = document.createElement("button"); b.type = "button"; b.textContent = tr(txt); b.className = cls; return b; };
+  const no = mk("Annuler", "fxno"), ok = mk("Envoyer", "fxok"); bar.append(no, ok);
+  t.classList.add("hidden"); act?.classList.add("hidden"); d.classList.add("editing"); d.append(ta, bar); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  no.onclick = () => { ta.remove(); bar.remove(); d.classList.remove("editing"); t.classList.remove("hidden"); act?.classList.remove("hidden"); };
+  ok.onclick = () => { const v = ta.value.trim(); if (!v && !(m.att || []).length) return; fxSend(idx, v, m.att, null); };
+}
+{
+  const _msgEl = msgEl;
+  msgEl = function (role, content, att, idx, sources) {
+    const d = _msgEl(role, content, att, idx, sources);
+    if (role === "user" && idx != null && content && !isAlby() && !(cur && cur.messages[idx]?.content?.startsWith?.("[COURRIELS]"))) {
+      const a = document.createElement("div"); a.className = "act";
+      const b = document.createElement("button"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>'; b.setAttribute("aria-label", tr("Modifier")); b.title = tr("Modifier"); b.onclick = () => fxEdit(d, idx); a.appendChild(b); d.appendChild(a);
+    }
+    return d;
+  };
+  const _addActions = addActions;
+  addActions = function (d, content, idx) {
+    _addActions(d, content, idx);
+    const a = d.querySelector(".act"), m = cur && idx != null ? cur.messages[idx] : null;
+    if (!a || !m || m.role !== "assistant" || isAlby()) return;
+    if (idx === cur.messages.length - 1 && cur.messages[idx - 1]?.role === "user" && !String(cur.messages[idx - 1].content || "").startsWith("[COURRIELS]")) {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = tr("Régénérer"); b.onclick = fxRegen; a.firstElementChild?.after(b);
+    }
+    if (m.versions?.length > 1) {
+      const n = document.createElement("span"); n.className = "fxv";
+      const mk = (txt, dir, label) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", tr(label)); b.onclick = () => fxVersion(idx, dir); return b; };
+      const c = document.createElement("span"); c.textContent = (m.v + 1) + "/" + m.versions.length;
+      n.append(mk("‹", -1, "Version précédente"), c, mk("›", 1, "Version suivante")); a.prepend(n);
+    }
+  };
+}
+
+/* Blocs de code : copier, télécharger, aperçu dans un panneau */
+const FX_EXT = { javascript: "js", js: "js", typescript: "ts", ts: "ts", python: "py", py: "py", html: "html", htm: "html", css: "css", json: "json", svg: "svg", markdown: "md", md: "md", bash: "sh", sh: "sh", shell: "sh", sql: "sql", java: "java", c: "c", cpp: "cpp", "c++": "cpp", csharp: "cs", "c#": "cs", cs: "cs", go: "go", rust: "rs", rs: "rs", php: "php", ruby: "rb", rb: "rb", yaml: "yml", yml: "yml", xml: "xml", kotlin: "kt", swift: "swift", csv: "csv" };
+function fxCode(lang, code) {
+  lang = String(lang || "").trim().toLowerCase().replace(/[^a-z0-9+#.-]/g, "").slice(0, 16);
+  const prev = /^(html?|svg|markdown|md)$/.test(lang);
+  return '<div class="cb"><div class="cbh"><span>' + (lang || "code") + '</span><span class="cbs">' + (prev ? '<button type="button" data-cb="prev">' + tr("Aperçu") + "</button>" : "") + '<button type="button" data-cb="dl">' + tr("Télécharger") + '</button><button type="button" data-cb="cp">' + tr("Copier") + '</button></span></div><pre><code>' + esc(code) + "</code></pre></div>";
+}
+const fxPanel = document.createElement("aside"); fxPanel.id = "panel"; fxPanel.className = "hidden";
+fxPanel.innerHTML = '<div class="ph"><b id="ph-t"></b><div class="phs"><button type="button" data-p="view" class="on"></button><button type="button" data-p="code"></button></div><div class="pha"><button type="button" data-p="cp"></button><button type="button" data-p="dl"></button><button type="button" data-p="x">✕</button></div></div><div id="pb"></div>';
+$("app").appendChild(fxPanel);
+let fxP = null;
+function fxPanelDraw() {
+  const b = $("pb"), p = fxP; b.replaceChildren();
+  fxPanel.querySelector('[data-p="view"]').classList.toggle("on", p.mode === "view"); fxPanel.querySelector('[data-p="code"]').classList.toggle("on", p.mode === "code");
+  if (p.mode === "code") { const pre = document.createElement("pre"), c = document.createElement("code"); c.textContent = p.code; pre.appendChild(c); b.appendChild(pre); return; }
+  if (/^html?$/.test(p.lang)) { const fr = document.createElement("iframe"); fr.setAttribute("sandbox", "allow-scripts allow-pointer-lock allow-forms"); fr.setAttribute("allow", "autoplay; fullscreen"); fr.srcdoc = withBridge(p.code); b.appendChild(fr); }
+  else if (p.lang === "svg") { const fr = document.createElement("iframe"); fr.setAttribute("sandbox", ""); fr.srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#fff">' + p.code; b.appendChild(fr); }
+  else { const d = document.createElement("div"); d.className = "pmd t"; d.innerHTML = md(p.code); b.appendChild(d); }
+}
+function fxPanelOpen(lang, code) {
+  fxP = { lang, code, mode: "view" }; $("ph-t").textContent = lang === "svg" ? "SVG" : /^html?$/.test(lang) ? "HTML" : "Markdown";
+  const L = { view: "Aperçu", code: "Code", cp: "Copier", dl: "Télécharger" };
+  Object.keys(L).forEach(k => { fxPanel.querySelector('[data-p="' + k + '"]').textContent = tr(L[k]); });
+  fxPanel.classList.remove("hidden"); document.body.classList.add("panel-on"); fxPanelDraw();
+}
+const fxPanelClose = () => { fxPanel.classList.add("hidden"); document.body.classList.remove("panel-on"); $("pb").replaceChildren(); fxP = null; };
+fxPanel.addEventListener("click", async e => {
+  const b = e.target.closest("[data-p]"); if (!b || !fxP) return; const k = b.dataset.p;
+  if (k === "x") return fxPanelClose();
+  if (k === "view" || k === "code") { fxP.mode = k; return fxPanelDraw(); }
+  if (k === "cp") { try { await navigator.clipboard.writeText(fxP.code); b.textContent = tr("Copié"); setTimeout(() => b.textContent = tr("Copier"), 1500); } catch {} return; }
+  if (k === "dl") { try { await downloadFile("alber." + (FX_EXT[fxP.lang] || "txt"), fxP.code); } catch (err) { flash("Export impossible : " + (err.message || err)); } }
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && fxP) fxPanelClose(); });
+msgs.addEventListener("click", async e => {
+  const b = e.target.closest("[data-cb]"); if (!b) return;
+  const cb = b.closest(".cb"), code = cb.querySelector("code").textContent, lang = cb.querySelector(".cbh span").textContent;
+  if (b.dataset.cb === "prev") return fxPanelOpen(lang === "htm" ? "html" : lang === "markdown" ? "md" : lang, code);
+  if (b.dataset.cb === "cp") { try { await navigator.clipboard.writeText(code); b.textContent = tr("Copié"); setTimeout(() => b.textContent = tr("Copier"), 1500); } catch {} return; }
+  try { await downloadFile("alber." + (FX_EXT[lang] || "txt"), code); } catch (err) { flash("Export impossible : " + (err.message || err)); }
+});
+
+/* Commandes « / » et modèles de consignes */
+const fxName = s => norm(String(s || "")).replace(/^\/+/, "").replace(/[^a-z0-9_-]+/g, "-").replace(/^-|-$/g, "").slice(0, 20);
+const fxTpls = () => fxGet("alber_tpl", []).filter(t => t && t.n && t.t);
+const FX_TPL = [
+  ["/résumer", "Résumer un texte", "Résume le texte suivant en quelques points clés :\n\n"],
+  ["/traduire", "Traduire un texte", "Traduis le texte suivant en anglais (dis-moi si tu préfères une autre langue) :\n\n"],
+  ["/corriger", "Corriger l’orthographe", "Corrige l’orthographe et la grammaire de ce texte, sans en changer le sens :\n\n"],
+  ["/reformuler", "Reformuler plus clairement", "Reformule ce texte de façon plus claire et plus naturelle :\n\n"],
+  ["/expliquer", "Expliquer simplement", "Explique-moi simplement, avec un exemple :\n\n"],
+  ["/courriel", "Rédiger un courriel", "Rédige un courriel clair et poli. Contexte et objectif :\n\n"],
+  ["/plan", "Faire un plan", "Fais-moi un plan détaillé et réaliste pour :\n\n"],
+  ["/idées", "Trouver des idées", "Donne-moi 10 idées originales pour :\n\n"],
+  ["/quiz", "Me poser un quiz", "Pose-moi un quiz de 5 questions, une à la fois, sur :\n\n"],
+  ["/déboguer", "Trouver un bug", "Trouve le bug dans ce code, explique-le et donne la version corrigée :\n\n"]
+].map(([c, d, tpl]) => ({ c, d, tpl }));
+function fxNewTpl(arg) {
+  let n, t; const i = (arg || "").indexOf(":");
+  if (i > 0) { n = arg.slice(0, i); t = arg.slice(i + 1); } else { n = prompt(tr("Nom du modèle (un mot)"), ""); if (!n) return; t = prompt(tr("Texte du modèle"), ""); }
+  n = fxName(n); t = String(t || "").trim().slice(0, 2000); if (!n || !t) return flash(tr("Il faut un nom et un texte."));
+  const l = fxTpls().filter(x => fxName(x.n) !== n); l.push({ n, t }); fxPut("alber_tpl", l.slice(-30)); fxRenderTpl(); flash(tr("Modèle enregistré : tape /") + n);
+}
+function fxHelp() {
+  const all = fxCmdAll().map(c => "**" + c.c + "** : " + c.d + (c.mine ? " (" + tr("Modèle perso") + ")" : "")).join("\n");
+  $("hello")?.remove(); msgs.appendChild(msgEl("user", "/aide")); msgs.appendChild(msgEl("assistant", all)); $("scroll").scrollTop = $("scroll").scrollHeight;
+}
+const FX_ACT = [
+  { c: "/nouveau", d: "Nouvelle conversation", run: () => newConv() },
+  { c: "/renommer", d: "Renommer la conversation", arg: true, run: a => fxRename(cur, a) },
+  { c: "/épingler", d: "Épingler ou détacher", run: () => fxSaved() ? fxPin(cur) : flash(tr("Envoie d’abord un message : la conversation n’est pas encore enregistrée.")) },
+  { c: "/dossier", d: "Ranger dans un dossier", arg: true, run: a => fxSaved() ? fxMove(cur, a || undefined) : flash(tr("Envoie d’abord un message : la conversation n’est pas encore enregistrée.")) },
+  { c: "/exporter", d: "Exporter en Markdown", run: () => cur && fxExport(cur) },
+  { c: "/régénérer", d: "Régénérer la dernière réponse", run: () => fxRegen() },
+  { c: "/modèle", d: "Créer un modèle de consigne", arg: true, run: a => fxNewTpl(a) },
+  { c: "/aide", d: "Voir les commandes", run: () => fxHelp() }
+];
+function fxCmdAll() { return [...FX_TPL.map(x => ({ ...x, d: tr(x.d) })), ...FX_ACT.map(x => ({ ...x, d: tr(x.d) })), ...fxTpls().map(t => ({ c: "/" + fxName(t.n), d: t.t.replace(/\s+/g, " ").slice(0, 60), tpl: t.t, mine: true }))]; }
+const fxMenuEl = document.createElement("div"); fxMenuEl.id = "cmdm"; fxMenuEl.className = "hidden"; fxMenuEl.setAttribute("role", "listbox"); $("compwrap").appendChild(fxMenuEl);
+let fxSel = 0, fxList = [];
+const fxHide = () => { fxMenuEl.classList.add("hidden"); fxList = []; };
+function fxUpdate() {
+  const v = box.value;
+  if (!/^\/\S*$/.test(v) || generating) return fxHide();
+  const q = norm(v); fxList = fxCmdAll().filter(c => norm(c.c).startsWith(q));
+  if (!fxList.length) return fxHide();
+  fxSel = Math.min(fxSel, fxList.length - 1); fxMenuEl.replaceChildren();
+  fxList.forEach((c, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "option"); b.className = i === fxSel ? "on" : "";
+    const n = document.createElement("b"), s = document.createElement("small"); n.textContent = c.c; s.textContent = c.d; b.append(n, s);
+    b.onmousedown = e => e.preventDefault(); b.onclick = () => fxPick(c); fxMenuEl.appendChild(b);
+  });
+  fxMenuEl.classList.remove("hidden"); fxMenuEl.querySelector(".on")?.scrollIntoView({ block: "nearest" });
+}
+function fxPick(c) {
+  fxHide();
+  if (c.tpl) { box.value = c.tpl; grow(); box.focus(); box.setSelectionRange(box.value.length, box.value.length); return; }
+  if (c.arg) { box.value = c.c + " "; grow(); box.focus(); return; }
+  box.value = ""; grow(); c.run("");
+}
+box.addEventListener("input", () => { fxSel = 0; fxUpdate(); });
+$("comp").addEventListener("keydown", e => {
+  if (!fxList.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); fxSel = (fxSel + (e.key === "ArrowDown" ? 1 : -1) + fxList.length) % fxList.length; fxUpdate(); }
+  else if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") { e.preventDefault(); e.stopImmediatePropagation(); fxPick(fxList[fxSel]); }
+  else if (e.key === "Escape") { e.stopPropagation(); fxHide(); }
+}, true);
+document.addEventListener("click", e => { if (!e.target.closest("#cmdm") && e.target !== box) fxHide(); });
+{
+  const _egg = window.eggCmd;
+  window.eggCmd = text => {
+    const m = /^\/(\S+)(?:\s+([\s\S]*))?$/.exec(String(text).trim());
+    if (m) {
+      const k = norm("/" + m[1]), arg = (m[2] || "").trim(), c = fxCmdAll().find(x => norm(x.c) === k);
+      if (c) {
+        fxHide();
+        if (c.tpl) { box.value = c.tpl + arg; grow(); if (arg) setTimeout(() => sendBtn.click(), 0); else { box.focus(); box.setSelectionRange(box.value.length, box.value.length); } return true; }
+        box.value = ""; grow(); c.run(arg); return true;
+      }
+    }
+    return _egg ? _egg(text) : false;
+  };
+}
+
+/* Réglages : gérer ses modèles */
+function fxRenderTpl() {
+  const l = $("tpl-list"); if (!l) return; l.replaceChildren();
+  const t = fxTpls();
+  if (!t.length) { const p = document.createElement("div"); p.className = "hint"; p.textContent = tr("Aucun modèle perso pour l’instant."); l.appendChild(p); return; }
+  t.forEach(x => {
+    const r = document.createElement("div"); r.className = "fxtpl";
+    const n = document.createElement("span"); n.textContent = "/" + fxName(x.n); const del = document.createElement("button"); del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label", tr("Supprimer"));
+    del.onclick = () => { fxPut("alber_tpl", fxTpls().filter(y => fxName(y.n) !== fxName(x.n))); fxRenderTpl(); };
+    r.append(n, del); l.appendChild(r);
+  });
+}
+$("tpl-add")?.addEventListener("click", () => fxNewTpl(""));
+fxRenderTpl(); applyLang(); renderList();
 
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
